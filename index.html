@@ -113,17 +113,14 @@
       transform: scale(0.97);
     }
 
-    /* Full-Screen Custom Cosmic Background + Slow Nebula Drift */
-    .bg-photo-layer {
+    /* Full-Screen Custom Blue Milky Way Backdrop + Slow Nebula Drift */
+    body > .bg-photo-layer {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 0;
       background-color: #0A1026;
-      background-image:
-        radial-gradient(ellipse 68% 48% at 24% 22%, rgba(20, 43, 82, 0.45) 0%, transparent 68%),
-        radial-gradient(ellipse 60% 42% at 78% 76%, rgba(125, 211, 252, 0.14) 0%, transparent 65%),
-        url('./assets/cosmic-bg.jpg');
+      background-image: url('./assets/blue-milky-way-galaxy-4k-7y.jpg') !important;
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -143,7 +140,7 @@
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(ellipse at 50% 45%, rgba(10, 16, 38, 0.34) 0%, rgba(10, 16, 38, 0.46) 72%, rgba(6, 11, 29, 0.64) 100%);
+        radial-gradient(ellipse at 50% 45%, rgba(10, 16, 38, 0.26) 0%, rgba(10, 16, 38, 0.42) 72%, rgba(6, 11, 29, 0.58) 100%);
     }
 
     /* Subtle Rotating Background Orbital Celestial Accent */
@@ -174,8 +171,8 @@
       justify-content: center;
       overflow: hidden;
       background:
-        radial-gradient(ellipse 70% 55% at 50% 46%, rgba(20, 43, 82, 0.65) 0%, rgba(10, 16, 38, 0.94) 68%, #060B1D 100%),
-        url('./assets/cosmic-bg.jpg') center/cover no-repeat;
+        radial-gradient(ellipse 70% 55% at 50% 46%, rgba(20, 43, 82, 0.56) 0%, rgba(10, 16, 38, 0.86) 68%, #060B1D 100%),
+        url('./assets/blue-milky-way-galaxy-4k-7y.jpg') center/cover no-repeat;
       cursor: pointer;
       opacity: 1;
       transform: scale(1);
@@ -2552,34 +2549,63 @@
     }
 
     /* ============================================================
-       STARLIT METEOR SPLASH INTRO (~3.0s) + WEBAUDIO CHIME SYNTH
+       SHARED WEBAUDIO ENGINE + 3.0s SPLASH CHIME + GALAXY SOUNDSCAPE
        ============================================================ */
+    let sharedAudioCtx = null;
+
+    function getSharedAudioCtx() {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+      if (!sharedAudioCtx) {
+        try { sharedAudioCtx = new AudioCtx(); } catch (_) { return null; }
+      }
+      return sharedAudioCtx;
+    }
+
     const splashCtrl = {
       active: false,
       rafId: null,
       timerId: null,
       hideTimerId: null,
-      audioCtx: null,
       soundPlayed: false,
+      activeNodes: [],
       muted: localStorage.getItem('oyasumi_sound_muted') === '1',
     };
 
+    const ambientAudio = {
+      wantEnabled: localStorage.getItem('oyasumi_ambient_audio') === 'on',
+      running: false,
+      masterGain: null,
+      nodes: [],
+      chimeTimer: null,
+    };
+
+    function stopSplashChime() {
+      const old = splashCtrl.activeNodes;
+      splashCtrl.activeNodes = [];
+      old.forEach((n) => {
+        try { if (typeof n.stop === 'function') n.stop(); } catch (_) {}
+        try { if (typeof n.disconnect === 'function') n.disconnect(); } catch (_) {}
+      });
+    }
+
     function playOyasumiChime() {
       if (splashCtrl.muted || splashCtrl.soundPlayed) return;
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
+      const ctx = getSharedAudioCtx();
+      if (!ctx) return;
+
+      if (ctx.state === 'suspended') {
+        ctx.resume().then(() => {
+          if (ctx.state === 'running' && !splashCtrl.soundPlayed && !splashCtrl.muted) {
+            playOyasumiChime();
+          }
+        }).catch(() => {});
+        return;
+      }
+      if (ctx.state !== 'running') return;
 
       try {
-        if (!splashCtrl.audioCtx) splashCtrl.audioCtx = new AudioCtx();
-        const ctx = splashCtrl.audioCtx;
-        if (ctx.state === 'suspended') {
-          ctx.resume().then(() => {
-            if (ctx.state === 'running' && !splashCtrl.soundPlayed) playOyasumiChime();
-          }).catch(() => {});
-          return;
-        }
-        if (ctx.state !== 'running') return;
-
+        stopSplashChime();
         splashCtrl.soundPlayed = true;
         const now = ctx.currentTime;
         const master = ctx.createGain();
@@ -2587,6 +2613,7 @@
         master.gain.linearRampToValueAtTime(0.22, now + 0.06);
         master.gain.exponentialRampToValueAtTime(0.0008, now + 2.9);
         master.connect(ctx.destination);
+        const created = [master];
 
         // Dreamy celesta Cmaj9 arpeggio (C5, E5, G5, B5, D6, E6)
         const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1318.51];
@@ -2616,6 +2643,7 @@
           over.start(t0);
           osc.stop(t0 + 1.65);
           over.stop(t0 + 1.65);
+          created.push(osc, over);
         });
 
         // Subtle shimmer pad swell
@@ -2631,6 +2659,7 @@
           pg.connect(master);
           pad.start(now);
           pad.stop(now + 2.8);
+          created.push(pad);
         });
 
         // Faint meteor whoosh (filtered noise sweep)
@@ -2657,6 +2686,9 @@
         ng.connect(master);
         noise.start(now + 0.15);
         noise.stop(now + 0.8);
+        created.push(noise);
+
+        splashCtrl.activeNodes = created;
       } catch (_) {}
     }
 
@@ -2682,6 +2714,9 @@
       splashCtrl.hideTimerId = setTimeout(() => {
         el.classList.add('hidden');
         el.classList.remove('exiting');
+        if (ambientAudio.wantEnabled && !ambientAudio.running) {
+          startAmbientSoundscape();
+        }
       }, 480);
     }
 
@@ -2698,6 +2733,7 @@
 
       if (splashCtrl.hideTimerId) { clearTimeout(splashCtrl.hideTimerId); splashCtrl.hideTimerId = null; }
       stopSplashAnim();
+      stopSplashChime();
       splashCtrl.active = true;
       splashCtrl.soundPlayed = false;
 
@@ -2796,72 +2832,32 @@
       splashCtrl.timerId = setTimeout(dismissSplash, 3000);
     }
 
-    function bindSplashControls() {
-      const el = document.getElementById('splashOverlay');
-      const muteBtn = document.getElementById('splashMuteBtn');
-      const replayBtn = document.getElementById('replaySplashBtn');
-
-      muteBtn?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        splashCtrl.muted = !splashCtrl.muted;
-        localStorage.setItem('oyasumi_sound_muted', splashCtrl.muted ? '1' : '0');
-        updateSplashMuteUI();
-        if (!splashCtrl.muted) playOyasumiChime();
-      });
-
-      el?.addEventListener('click', () => {
-        playOyasumiChime();
-        dismissSplash();
-      });
-
-      replayBtn?.addEventListener('click', () => {
-        startSplash(true);
-      });
-
-      // Seamless audio unlock on first gesture if autoplay was blocked
-      const unlockOnce = () => {
-        if (splashCtrl.active && !splashCtrl.soundPlayed && !splashCtrl.muted) {
-          playOyasumiChime();
-        }
-      };
-      window.addEventListener('pointerdown', unlockOnce, { once: true, passive: true });
-      window.addEventListener('keydown', unlockOnce, { once: true });
-    }
-
-    /* ============================================================
-       SOOTHING GALAXY SOUNDSCAPE (PURE WEBAUDIO, DEFAULT OFF)
-       ============================================================ */
-    const ambientAudio = {
-      running: false,
-      ctx: null,
-      masterGain: null,
-      nodes: [],
-      chimeTimer: null,
-    };
-
     function updateAmbientAudioUI() {
       const btn = document.getElementById('ambientAudioBtn');
       if (!btn) return;
-      btn.classList.toggle('active', ambientAudio.running);
-      btn.setAttribute('aria-pressed', String(ambientAudio.running));
+      btn.classList.toggle('active', ambientAudio.wantEnabled);
+      btn.setAttribute('aria-pressed', String(ambientAudio.wantEnabled));
     }
 
     function scheduleAmbientBell() {
-      if (!ambientAudio.running || !ambientAudio.ctx || !ambientAudio.masterGain) return;
+      if (!ambientAudio.running || !ambientAudio.masterGain) return;
+      const ctx = getSharedAudioCtx();
+      if (!ctx || ctx.state !== 'running') return;
       const delayMs = 6200 + Math.random() * 5200;
       ambientAudio.chimeTimer = setTimeout(() => {
-        if (!ambientAudio.running || !ambientAudio.ctx) return;
+        if (!ambientAudio.running || !ambientAudio.masterGain) return;
+        const c = getSharedAudioCtx();
+        if (!c || c.state !== 'running') return;
         try {
-          const ctx = ambientAudio.ctx;
-          const now = ctx.currentTime;
+          const now = c.currentTime;
           const scale = [587.33, 659.25, 783.99, 987.77, 1174.66]; // D5, E5, G5, B5, D6
           const freq = scale[Math.floor(Math.random() * scale.length)];
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
+          const osc = c.createOscillator();
+          const gain = c.createGain();
           osc.type = 'sine';
           osc.frequency.setValueAtTime(freq, now);
           gain.gain.setValueAtTime(0.0001, now);
-          gain.gain.linearRampToValueAtTime(0.04, now + 0.08);
+          gain.gain.linearRampToValueAtTime(0.055, now + 0.08);
           gain.gain.exponentialRampToValueAtTime(0.0003, now + 2.6);
           osc.connect(gain);
           gain.connect(ambientAudio.masterGain);
@@ -2872,44 +2868,37 @@
       }, delayMs);
     }
 
-    function startAmbientSoundscape() {
+    function buildAmbientNodes(ctx) {
       if (ambientAudio.running) return;
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-
       try {
-        if (!ambientAudio.ctx) ambientAudio.ctx = new AudioCtx();
-        const ctx = ambientAudio.ctx;
-        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-
         const now = ctx.currentTime;
         const master = ctx.createGain();
         master.gain.setValueAtTime(0.0001, now);
-        master.gain.linearRampToValueAtTime(0.16, now + 1.6);
+        master.gain.linearRampToValueAtTime(0.10, now + 1.4);
         master.connect(ctx.destination);
 
         // Warm low-pass filter with slow LFO breathing
         const filter = ctx.createBiquadFilter();
         filter.type = 'lowpass';
-        filter.frequency.setValueAtTime(380, now);
-        filter.Q.setValueAtTime(1.2, now);
+        filter.frequency.setValueAtTime(420, now);
+        filter.Q.setValueAtTime(1.1, now);
         filter.connect(master);
 
         const lfo = ctx.createOscillator();
         const lfoGain = ctx.createGain();
         lfo.type = 'sine';
         lfo.frequency.setValueAtTime(0.06, now);
-        lfoGain.gain.setValueAtTime(140, now);
+        lfoGain.gain.setValueAtTime(150, now);
         lfo.connect(lfoGain);
         lfoGain.connect(filter.frequency);
         lfo.start(now);
 
         // Detuned warm fifths pad (C3, G3, C4, G4)
         const voices = [
-          { freq: 130.81, type: 'sine', gain: 0.24, detune: 0 },
-          { freq: 196.00, type: 'triangle', gain: 0.12, detune: 3 },
-          { freq: 261.63, type: 'sine', gain: 0.14, detune: -4 },
-          { freq: 392.00, type: 'sine', gain: 0.08, detune: 5 },
+          { freq: 130.81, type: 'sine', gain: 0.30, detune: 0 },
+          { freq: 196.00, type: 'triangle', gain: 0.16, detune: 3 },
+          { freq: 261.63, type: 'sine', gain: 0.18, detune: -4 },
+          { freq: 392.00, type: 'sine', gain: 0.10, detune: 5 },
         ];
 
         const created = [lfo];
@@ -2929,15 +2918,34 @@
         ambientAudio.masterGain = master;
         ambientAudio.nodes = created;
         ambientAudio.running = true;
-        localStorage.setItem('oyasumi_ambient_audio', 'on');
-        updateAmbientAudioUI();
         scheduleAmbientBell();
       } catch (_) {}
     }
 
+    function startAmbientSoundscape() {
+      ambientAudio.wantEnabled = true;
+      localStorage.setItem('oyasumi_ambient_audio', 'on');
+      updateAmbientAudioUI();
+
+      if (ambientAudio.running) return;
+      const ctx = getSharedAudioCtx();
+      if (!ctx) return;
+
+      if (ctx.state === 'suspended') {
+        ctx.resume().then(() => {
+          if (ctx.state === 'running' && ambientAudio.wantEnabled && !ambientAudio.running) {
+            buildAmbientNodes(ctx);
+          }
+        }).catch(() => {});
+        return;
+      }
+      if (ctx.state === 'running') {
+        buildAmbientNodes(ctx);
+      }
+    }
+
     function stopAmbientSoundscape() {
-      if (!ambientAudio.running) return;
-      ambientAudio.running = false;
+      ambientAudio.wantEnabled = false;
       localStorage.setItem('oyasumi_ambient_audio', 'off');
       updateAmbientAudioUI();
 
@@ -2946,32 +2954,88 @@
         ambientAudio.chimeTimer = null;
       }
 
+      if (!ambientAudio.running) return;
+      ambientAudio.running = false;
+
       const nodesToStop = ambientAudio.nodes;
       const master = ambientAudio.masterGain;
       ambientAudio.nodes = [];
       ambientAudio.masterGain = null;
 
       try {
-        if (ambientAudio.ctx && master) {
-          const now = ambientAudio.ctx.currentTime;
+        const ctx = getSharedAudioCtx();
+        if (ctx && master) {
+          const now = ctx.currentTime;
           master.gain.cancelScheduledValues(now);
           master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
-          master.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+          master.gain.exponentialRampToValueAtTime(0.0001, now + 0.65);
           setTimeout(() => {
             nodesToStop.forEach((n) => { try { n.stop(); } catch (_) {} });
-          }, 820);
+            try { master.disconnect(); } catch (_) {}
+          }, 720);
         } else {
           nodesToStop.forEach((n) => { try { n.stop(); } catch (_) {} });
         }
       } catch (_) {}
     }
 
+    function unlockSharedAudio() {
+      const ctx = getSharedAudioCtx();
+      if (!ctx) return;
+      const onUnlocked = () => {
+        if (splashCtrl.active && !splashCtrl.soundPlayed && !splashCtrl.muted) {
+          playOyasumiChime();
+        }
+        if (ambientAudio.wantEnabled && !ambientAudio.running) {
+          buildAmbientNodes(ctx);
+        }
+      };
+      if (ctx.state === 'suspended') {
+        ctx.resume().then(onUnlocked).catch(() => {});
+      } else if (ctx.state === 'running') {
+        onUnlocked();
+      }
+    }
+
+    function bindSplashControls() {
+      const el = document.getElementById('splashOverlay');
+      const muteBtn = document.getElementById('splashMuteBtn');
+      const replayBtn = document.getElementById('replaySplashBtn');
+
+      muteBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        splashCtrl.muted = !splashCtrl.muted;
+        localStorage.setItem('oyasumi_sound_muted', splashCtrl.muted ? '1' : '0');
+        updateSplashMuteUI();
+        if (splashCtrl.muted) stopSplashChime();
+        else unlockSharedAudio();
+      });
+
+      el?.addEventListener('click', () => {
+        unlockSharedAudio();
+        dismissSplash();
+      });
+
+      replayBtn?.addEventListener('click', () => {
+        unlockSharedAudio();
+        startSplash(true);
+      });
+
+      // Unlock shared WebAudio context on very first gesture anywhere on the page
+      ['pointerdown', 'click', 'keydown'].forEach((evtName) => {
+        window.addEventListener(evtName, unlockSharedAudio, { passive: true });
+      });
+    }
+
     function bindAmbientAudio() {
       const btn = document.getElementById('ambientAudioBtn');
       if (!btn) return;
       updateAmbientAudioUI();
+      if (ambientAudio.wantEnabled) {
+        startAmbientSoundscape();
+      }
       btn.addEventListener('click', () => {
-        if (ambientAudio.running) stopAmbientSoundscape();
+        if (ambientAudio.wantEnabled) stopAmbientSoundscape();
         else startAmbientSoundscape();
       });
     }
