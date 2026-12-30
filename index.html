@@ -1059,8 +1059,16 @@
       font-weight: 600;
     }
 
-    .cal-day.selected { border-color: var(--gold-soft); background: rgba(240, 215, 154, 0.18); color: var(--gold-soft); font-weight: 700; }
+    .cal-day.has-data.no-sleep {
+      color: #93C5FD;
+      background: rgba(147, 197, 253, 0.08);
+      border: 1px dashed rgba(224, 198, 143, 0.42);
+      font-weight: 500;
+    }
+
+    .cal-day.selected { border-color: var(--gold-soft); border-style: solid; background: rgba(240, 215, 154, 0.18); color: var(--gold-soft); font-weight: 700; }
     .cal-dot { width: 4px; height: 4px; border-radius: 50%; margin-top: 2px; }
+    .cal-dot.hollow { background: transparent !important; border: 1px solid #93C5FD; width: 5px; height: 5px; }
 
     /* Row 3: Sleep History */
     .log-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
@@ -1134,6 +1142,7 @@
     .tag-gold { background: rgba(240, 215, 154, 0.18); border: 1px solid rgba(240, 215, 154, 0.48); color: var(--gold-soft); }
     .tag-sapphire { background: rgba(147, 197, 253, 0.16); border: 1px solid rgba(147, 197, 253, 0.42); color: #BFDBFE; }
     .tag-alert { background: var(--alert-bg); border: 1px solid var(--alert-border); color: var(--alert-text); }
+    .tag-nosleep { background: rgba(147, 197, 253, 0.10); border: 1px dashed rgba(224, 198, 143, 0.46); color: #93C5FD; }
 
     /* Tiny ? Term Help Button + Smart Popover */
     .term-help {
@@ -2022,7 +2031,18 @@
       return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
     }
 
-    function getScoreTheme(score, totalMin) {
+    function getScoreTheme(score, totalMin, isNoSleep = false) {
+      if (isNoSleep) {
+        return {
+          stroke: '#93C5FD',
+          glow: 'rgba(147,197,253,0.36)',
+          aura: 'rgba(147,197,253,0.16)',
+          auraOuter: 'rgba(224,198,143,0.12)',
+          text: '#93C5FD',
+          label: 'No Sleep',
+          cls: 'tag-nosleep',
+        };
+      }
       if ((score != null && Number(score) < 65) || (totalMin != null && Number(totalMin) < 360)) {
         return {
           stroke: '#93C5FD',
@@ -2095,21 +2115,29 @@
       const win7 = allRecords.slice(idx, idx + 7);
       const count = Math.max(1, win7.length);
 
-      const totalMin = Number(rec.totalMinutes || 0);
-      const deepMin = Number(rec.deepMinutes || 0);
-      const remMin = Number(rec.remMinutes || 0);
-      const awakeMin = Number(rec.awakeMinutes || 0);
+      const isNoSleep = Boolean(rec.isNoSleep);
+      const noSleepCount7 = win7.filter((r) => r.isNoSleep).length;
+      const loggedWin7 = win7.filter((r) => !r.isNoSleep);
+
+      const totalMin = isNoSleep ? 0 : Number(rec.totalMinutes || 0);
+      const deepMin = isNoSleep ? 0 : Number(rec.deepMinutes || 0);
+      const remMin = isNoSleep ? 0 : Number(rec.remMinutes || 0);
+      const awakeMin = isNoSleep ? 0 : Number(rec.awakeMinutes || 0);
       const restRatio = totalMin > 0 ? Math.round(((deepMin + remMin) / totalMin) * 100) : 0;
 
-      const avgTotal7 = Math.round(win7.reduce((s, r) => s + Number(r.totalMinutes || 0), 0) / count);
+      // Missing nights count as 0h slept (adding full 7h 30m to 7-day debt)
+      const avgTotal7 = Math.round(win7.reduce((s, r) => s + (r.isNoSleep ? 0 : Number(r.totalMinutes || 0)), 0) / count);
       const debt = getDebt7(idx);
 
-      const bedOffsets = win7.map((r) => parseBedtimeOffset(r.sleepStart)).filter((v) => v !== null);
-      const wakeOffsets = win7.map((r) => parseBedtimeOffset(r.sleepEnd)).filter((v) => v !== null);
+      // Compute bedtime/wake baseline from logged nights (fallback to all logged records, then 23:30)
+      const fallbackLogged = allRecords.filter((r) => !r.isNoSleep).slice(0, 7);
+      const timingPool = loggedWin7.length ? loggedWin7 : fallbackLogged;
+      const bedOffsets = timingPool.map((r) => parseBedtimeOffset(r.sleepStart)).filter((v) => v !== null);
+      const wakeOffsets = timingPool.map((r) => parseBedtimeOffset(r.sleepEnd)).filter((v) => v !== null);
       const avgBedOff = bedOffsets.length
         ? Math.round(bedOffsets.reduce((s, v) => s + v, 0) / bedOffsets.length)
         : 330; // 23:30 fallback
-      const lastBedOff = parseBedtimeOffset(rec.sleepStart) ?? avgBedOff;
+      const lastBedOff = (!isNoSleep ? parseBedtimeOffset(rec.sleepStart) : null) ?? avgBedOff;
       const bedSpreadMin = bedOffsets.length >= 2
         ? Math.round(Math.max(...bedOffsets) - Math.min(...bedOffsets))
         : 0;
@@ -2117,29 +2145,30 @@
         ? Math.round(wakeOffsets.reduce((s, v) => s + v, 0) / wakeOffsets.length)
         : avgBedOff + 465;
 
-      const rhrVals = win7.map((r) => r.restingHr).filter((v) => v != null && !isNaN(Number(v))).map(Number);
+      const rhrVals = timingPool.map((r) => r.restingHr).filter((v) => v != null && !isNaN(Number(v))).map(Number);
       const avgRhr7 = rhrVals.length ? Math.round(rhrVals.reduce((s, v) => s + v, 0) / rhrVals.length) : null;
-      const rhrDelta = rec.restingHr != null && avgRhr7 != null ? Math.round(Number(rec.restingHr) - avgRhr7) : null;
+      const rhrDelta = !isNoSleep && rec.restingHr != null && avgRhr7 != null ? Math.round(Number(rec.restingHr) - avgRhr7) : null;
 
-      // Recommended Bedtime: gently shift earlier by 30–45m (up to 60m on severe debt + late rhythm)
+      // Recommended Bedtime: gently shift earlier (capped safely at -60m and >= 22:00)
       const anchorBed = Math.round(avgBedOff * 0.6 + lastBedOff * 0.4);
       const severeDebt = debt.isDebt && debt.abs >= 240;
       const modDebt = debt.isDebt && debt.abs >= 90;
       let shiftMin = 0;
-      if (severeDebt && anchorBed > 420) shiftMin = 60;
+      if ((isNoSleep || noSleepCount7 >= 1) && anchorBed > 390) shiftMin = 60;
+      else if (isNoSleep || noSleepCount7 >= 1) shiftMin = 45;
+      else if (severeDebt && anchorBed > 420) shiftMin = 60;
       else if (severeDebt || anchorBed > 450) shiftMin = 45;
       else if (modDebt || anchorBed > 390) shiftMin = 35;
       else if (anchorBed > 345) shiftMin = 20;
 
-      // Keep target realistic (don't pull earlier than 22:00 unless user already sleeps earlier)
-      const floorBed = Math.min(240, anchorBed);
+      const floorBed = Math.min(240, anchorBed); // never earlier than 22:00 unless habitual
       const rawRecBed = Math.max(floorBed, anchorBed - shiftMin);
       const recBedOff = Math.round(rawRecBed / 5) * 5;
 
       // Recommended Wake Time: full 90-min sleep cycles + 15m fall-asleep buffer
       let cycles = 5; // 7h 30m
-      if (debt.isDebt && debt.abs >= 270 && recBedOff + 555 <= avgWakeOff + 75) {
-        cycles = 6; // 9h 00m recovery night when debt is high and wake anchor allows
+      if ((isNoSleep || (debt.isDebt && debt.abs >= 270)) && recBedOff + 555 <= avgWakeOff + 75) {
+        cycles = 6; // 9h 00m recovery night when debt/sleeplessness is high and wake anchor allows
       }
       const targetSleepMin = cycles * 90;
       const recWakeOff = Math.round((recBedOff + targetSleepMin + 15) / 5) * 5;
@@ -2147,9 +2176,10 @@
       const windDownClock = fmtOffsetClock(recBedOff - 45);
       const caffeineClock = fmtOffsetClock(recBedOff - 480);
 
-      // Estimated recovery gain
       let recoveryOutlook = 'Maintains your recovery surplus for steady morning clarity.';
-      if (debt.isDebt) {
+      if (isNoSleep) {
+        recoveryOutlook = `Priority rebound night — ${fmtDuration(targetSleepMin)} tonight starts rebuilding after a 0h sleepless night.`;
+      } else if (debt.isDebt) {
         const nightlyGain = Math.max(30, targetSleepMin - Math.min(450, avgTotal7));
         const paydown = Math.min(debt.abs, nightlyGain);
         recoveryOutlook = `Trims ~${fmtDuration(paydown)} off your ${count}D debt with a deeper restorative rebound.`;
@@ -2159,6 +2189,8 @@
 
       return {
         count,
+        isNoSleep,
+        noSleepCount7,
         totalMin,
         deepMin,
         remMin,
@@ -2187,10 +2219,12 @@
 
       const score = rec.sleepScore != null ? Number(rec.sleepScore) : null;
       const pred = computeSleepPrediction(idx);
-      const theme = getScoreTheme(score, pred.totalMin);
+      const theme = getScoreTheme(score, pred.totalMin, pred.isNoSleep);
 
       let summaryLine = '';
-      if (theme.label === 'Deficit') {
+      if (pred.isNoSleep) {
+        summaryLine = 'No sleep recorded (0h) — counted as a sleepless night (+7h 30m debt). Tonight is a priority recovery reset.';
+      } else if (theme.label === 'Deficit') {
         summaryLine = pred.totalMin < 360
           ? `Short night at ${fmtDuration(pred.totalMin)} — tonight's window prioritizes recovery.`
           : `Scored ${score} (${fmtDuration(pred.totalMin)}) — an earlier lights-out will restore balance.`;
@@ -2200,23 +2234,30 @@
         summaryLine = `Balanced night at ${score ?? '—'} points and ${fmtDuration(pred.totalMin)} — small timing tweaks will lift recovery.`;
       }
 
+      const sleeplessNote = pred.noSleepCount7 > 0
+        ? ` · includes ${pred.noSleepCount7} No Sleep (0h) ${pred.noSleepCount7 === 1 ? 'night' : 'nights'}`
+        : '';
       const debtLine = pred.debt.isDebt
-        ? `${fmtDuration(pred.debt.abs)} deficit (vs. 7h 30m/night)`
+        ? `${fmtDuration(pred.debt.abs)} deficit (vs. 7h 30m/night${sleeplessNote})`
         : `+${fmtDuration(pred.debt.abs)} surplus (vs. 7h 30m/night)`;
 
       const stageNote = pred.awakeMin >= 20 ? `, ${pred.awakeMin}m awake` : '';
+      const stageLine = pred.isNoSleep
+        ? '0% (0h logged — sleepless night)'
+        : `${pred.restRatio}% (${pred.deepMin + pred.remMin}m restorative${stageNote})`;
       const rhrPart = pred.rhrDelta != null
         ? ` · RHR${helpBtn('rhr')} ${rec.restingHr} bpm (${pred.rhrDelta > 0 ? '+' : ''}${pred.rhrDelta} vs ${pred.count}D avg)`
-        : (rec.restingHr != null ? ` · RHR${helpBtn('rhr')} ${rec.restingHr} bpm` : '');
+        : (!pred.isNoSleep && rec.restingHr != null ? ` · RHR${helpBtn('rhr')} ${rec.restingHr} bpm` : '');
       const shiftPart = pred.shiftMin > 0
         ? `Shift ${pred.shiftMin}m earlier`
         : 'On rhythm';
       const spreadPart = pred.bedSpreadMin > 0 ? ` (${fmtDuration(pred.bedSpreadMin)} spread)` : '';
 
-      // Personalized concise closing paragraph (1–2 actionable cues tied to tonight's computed bedtime)
       const cues = [];
       cues.push(`Start winding down at ${pred.windDownClock} (dim screens, warm light) and keep your last caffeine before ${pred.caffeineClock}.`);
-      if (pred.rhrDelta != null && pred.rhrDelta >= 3) {
+      if (pred.isNoSleep) {
+        cues.push('Skip heavy evening stimulation and protect a full uninterrupted sleep window tonight to stabilize your circadian rhythm.');
+      } else if (pred.rhrDelta != null && pred.rhrDelta >= 3) {
         cues.push(`Your resting HR sits +${pred.rhrDelta} bpm above your ${pred.count}-day baseline — favor gentle stretching over intense late workouts tonight.`);
       } else if (pred.awakeMin >= 20 || pred.restRatio < 34) {
         cues.push('Keep the room cool and dark to reduce awakenings and deepen your first two 90-minute cycles.');
@@ -2272,7 +2313,7 @@
 
           <ul class="letter-stats">
             <li><strong>Sleep Debt (${pred.count}D)${helpBtn('sleepDebt')}:</strong> ${debtLine}</li>
-            <li><strong>Deep${helpBtn('deep')} + REM${helpBtn('rem')}:</strong> ${pred.restRatio}% (${pred.deepMin + pred.remMin}m restorative${stageNote})</li>
+            <li><strong>Deep${helpBtn('deep')} + REM${helpBtn('rem')}:</strong> ${stageLine}</li>
             <li><strong>Circadian &amp; RHR:</strong> ${shiftPart}${spreadPart}${rhrPart}</li>
           </ul>
           <p class="letter-advice">${cues.join(' ')}</p>
@@ -2296,11 +2337,12 @@
       document.getElementById('prevNightBtn').disabled = idx >= allRecords.length - 1;
       document.getElementById('nextNightBtn').disabled = idx <= 0;
 
-      const score = rec.sleepScore != null ? Math.max(0, Math.min(100, Number(rec.sleepScore))) : null;
+      const isNoSleep = Boolean(rec.isNoSleep);
+      const score = isNoSleep ? 0 : (rec.sleepScore != null ? Math.max(0, Math.min(100, Number(rec.sleepScore))) : null);
       const r = 55, circ = 2 * Math.PI * r;
       const off = score !== null ? circ * (1 - score / 100) : circ;
-      const th = getScoreTheme(score, rec.totalMinutes);
-      const win = rec.sleepStart || rec.sleepEnd ? `${rec.sleepStart || '--:--'} – ${rec.sleepEnd || '--:--'}` : '—';
+      const th = getScoreTheme(score, rec.totalMinutes, isNoSleep);
+      const win = isNoSleep ? 'No Sleep' : (rec.sleepStart || rec.sleepEnd ? `${rec.sleepStart || '--:--'} – ${rec.sleepEnd || '--:--'}` : '—');
 
       const deep = Number(rec.deepMinutes || 0);
       const light = Number(rec.lightMinutes || 0);
@@ -2353,8 +2395,8 @@
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="margin-bottom:2px">
               <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" fill="${th.stroke}" />
             </svg>
-            <div class="score-value" style="color:${th.text}">${score !== null ? score : '—'}</div>
-            <div class="score-label">Score</div>
+            <div class="score-value" style="color:${th.text}">${isNoSleep ? '0h' : (score !== null ? score : '—')}</div>
+            <div class="score-label">${isNoSleep ? 'No Sleep' : 'Score'}</div>
           </div>
         </div>
 
@@ -2393,13 +2435,13 @@
       document.getElementById('kpiGrid').innerHTML = `
         <article class="glass kpi-card">
           <div class="kpi-kicker">Score${helpBtn('sleepScore')}</div>
-          <div class="kpi-num" style="color:${th.text}">${rec.sleepScore ?? '—'}</div>
+          <div class="kpi-num" style="color:${th.text}">${isNoSleep ? '0' : (rec.sleepScore ?? '—')}</div>
           <div class="kpi-meta">${th.label}</div>
         </article>
         <article class="glass kpi-card">
           <div class="kpi-kicker">Duration</div>
-          <div class="kpi-num">${fmtDuration(rec.totalMinutes)}</div>
-          <div class="kpi-meta">Awake${helpBtn('awake')} ${awake}m</div>
+          <div class="kpi-num">${isNoSleep ? '0h' : fmtDuration(rec.totalMinutes)}</div>
+          <div class="kpi-meta">${isNoSleep ? 'Sleepless night' : `Awake${helpBtn('awake')} ${awake}m`}</div>
         </article>
         <article class="glass kpi-card">
           <div class="kpi-kicker">RHR${helpBtn('rhr')}</div>
@@ -2545,8 +2587,10 @@
         const iso = `${calYear}-${String(calMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
         const rec = byDate[iso];
         if (rec) {
-          const th = getScoreTheme(rec.sleepScore, rec.totalMinutes);
-          cells += `<button class="cal-day has-data ${iso === selectedDate ? 'selected' : ''}" data-date="${iso}" type="button" title="${iso}: Score ${rec.sleepScore ?? '—'}">${day}<span class="cal-dot" style="background:${th.stroke}"></span></button>`;
+          const th = getScoreTheme(rec.sleepScore, rec.totalMinutes, rec.isNoSleep);
+          const extraCls = rec.isNoSleep ? 'no-sleep' : '';
+          const tip = rec.isNoSleep ? `${iso}: No Sleep (0h)` : `${iso}: Score ${rec.sleepScore ?? '—'}`;
+          cells += `<button class="cal-day has-data ${extraCls} ${iso === selectedDate ? 'selected' : ''}" data-date="${iso}" data-nosleep="${rec.isNoSleep ? '1' : '0'}" type="button" title="${tip}">${day}<span class="cal-dot ${rec.isNoSleep ? 'hollow' : ''}" style="background:${th.stroke}"></span></button>`;
         } else {
           cells += `<div class="cal-day">${day}</div>`;
         }
@@ -2574,7 +2618,10 @@
         renderCalendar();
       });
       box.querySelectorAll('.cal-day.has-data').forEach((btn) => {
-        btn.addEventListener('click', () => selectNight(btn.dataset.date));
+        btn.addEventListener('click', () => {
+          selectNight(btn.dataset.date);
+          if (btn.dataset.nosleep === '1') openLetterModal();
+        });
       });
     }
 
@@ -2596,15 +2643,18 @@
 
       tbody.innerHTML = list
         .map((r) => {
-          const th = getScoreTheme(r.sleepScore, r.totalMinutes);
-          const win = r.sleepStart || r.sleepEnd ? `${r.sleepStart || '--:--'} – ${r.sleepEnd || '--:--'}` : '—';
+          const th = getScoreTheme(r.sleepScore, r.totalMinutes, r.isNoSleep);
+          const win = r.isNoSleep ? 'No Sleep' : (r.sleepStart || r.sleepEnd ? `${r.sleepStart || '--:--'} – ${r.sleepEnd || '--:--'}` : '—');
+          const scoreBadge = r.isNoSleep
+            ? `<span class="tag ${th.cls}">No Sleep</span>`
+            : `<span class="tag num-font ${th.cls}">${r.sleepScore != null && Number(r.sleepScore) >= 80 ? '★ ' : ''}${r.sleepScore ?? '—'}</span>`;
           return `
-            <tr class="${r.date === selectedDate ? 'selected' : ''}" data-date="${esc(r.date)}">
+            <tr class="${r.date === selectedDate ? 'selected' : ''}" data-date="${esc(r.date)}" data-nosleep="${r.isNoSleep ? '1' : '0'}">
               <td class="td-date">${fmtShortDate(r.date)}</td>
-              <td><span class="tag num-font ${th.cls}">${r.sleepScore != null && Number(r.sleepScore) >= 80 ? '★ ' : ''}${r.sleepScore ?? '—'}</span></td>
-              <td class="num-font"><strong style="color:var(--swan)">${fmtDuration(r.totalMinutes)}</strong></td>
+              <td>${scoreBadge}</td>
+              <td class="num-font"><strong style="color:${r.isNoSleep ? '#93C5FD' : 'var(--swan)'}">${r.isNoSleep ? '0h' : fmtDuration(r.totalMinutes)}</strong></td>
               <td class="num-font">${win}</td>
-              <td class="num-font">${r.deepMinutes ?? 0} / ${r.lightMinutes ?? 0} / ${r.remMinutes ?? 0}m</td>
+              <td class="num-font">${r.isNoSleep ? '—' : `${r.deepMinutes ?? 0} / ${r.lightMinutes ?? 0} / ${r.remMinutes ?? 0}m`}</td>
               <td class="num-font">${r.restingHr != null ? `${r.restingHr} bpm` : '—'}</td>
               <td class="num-font">${r.avgSpo2 != null ? `${r.avgSpo2}%` : '—'}</td>
             </tr>
@@ -2614,20 +2664,23 @@
 
       cards.innerHTML = list
         .map((r) => {
-          const th = getScoreTheme(r.sleepScore, r.totalMinutes);
-          const win = r.sleepStart || r.sleepEnd ? `${r.sleepStart || '--:--'} – ${r.sleepEnd || '--:--'}` : '—';
+          const th = getScoreTheme(r.sleepScore, r.totalMinutes, r.isNoSleep);
+          const win = r.isNoSleep ? 'No Sleep (0h)' : (r.sleepStart || r.sleepEnd ? `${r.sleepStart || '--:--'} – ${r.sleepEnd || '--:--'}` : '—');
+          const scoreBadge = r.isNoSleep
+            ? `<span class="tag ${th.cls}">No Sleep</span>`
+            : `<span class="tag ${th.cls}">${r.sleepScore != null && Number(r.sleepScore) >= 80 ? '★ ' : ''}${r.sleepScore ?? '—'}</span>`;
           return `
-            <article class="log-card ${r.date === selectedDate ? 'selected' : ''}" data-date="${esc(r.date)}">
+            <article class="log-card ${r.date === selectedDate ? 'selected' : ''}" data-date="${esc(r.date)}" data-nosleep="${r.isNoSleep ? '1' : '0'}">
               <div class="log-card-top">
                 <div>
                   <div style="font-weight:600;font-size:14px">${fmtFullDate(r.date)}</div>
-                  <div style="font-size:12px;color:var(--text-muted)">${win}</div>
+                  <div style="font-size:12px;color:${r.isNoSleep ? '#93C5FD' : 'var(--text-muted)'}">${win}</div>
                 </div>
-                <span class="tag ${th.cls}">${r.sleepScore != null && Number(r.sleepScore) >= 80 ? '★ ' : ''}${r.sleepScore ?? '—'}</span>
+                ${scoreBadge}
               </div>
               <div class="log-card-stats">
-                <div><span>Duration</span><strong class="num-font">${fmtDuration(r.totalMinutes)}</strong></div>
-                <div><span>Deep${helpBtn('deep')} / REM${helpBtn('rem')}</span><strong class="num-font">${r.deepMinutes ?? 0}m / ${r.remMinutes ?? 0}m</strong></div>
+                <div><span>Duration</span><strong class="num-font">${r.isNoSleep ? '0h' : fmtDuration(r.totalMinutes)}</strong></div>
+                <div><span>Deep${helpBtn('deep')} / REM${helpBtn('rem')}</span><strong class="num-font">${r.isNoSleep ? '0m / 0m' : `${r.deepMinutes ?? 0}m / ${r.remMinutes ?? 0}m`}</strong></div>
                 <div><span>RHR${helpBtn('rhr')}</span><strong class="num-font">${r.restingHr != null ? r.restingHr + ' bpm' : '—'}</strong></div>
               </div>
             </article>
@@ -2639,6 +2692,7 @@
         el.addEventListener('click', (e) => {
           if (e.target.closest('.term-help')) return;
           selectNight(el.dataset.date);
+          if (el.dataset.nosleep === '1') openLetterModal();
         });
       });
     }
@@ -3399,6 +3453,50 @@
       }
     }
 
+    function fillMissingAsNoSleep(rawList) {
+      const cleaned = rawList.filter((r) => r && r.date);
+      if (!cleaned.length) return [];
+      const byDate = {};
+      cleaned.forEach((r) => { byDate[r.date] = { ...r, isNoSleep: false }; });
+      const sortedDates = Object.keys(byDate).sort();
+      const firstIso = sortedDates[0];
+      const latestIso = sortedDates[sortedDates.length - 1];
+      const now = new Date();
+      const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const endIso = todayIso > latestIso ? todayIso : latestIso;
+
+      const [sy, sm, sd] = firstIso.split('-').map(Number);
+      const [ey, em, ed] = endIso.split('-').map(Number);
+      const cur = new Date(sy, sm - 1, sd);
+      const end = new Date(ey, em - 1, ed);
+      const filled = [];
+      while (cur <= end) {
+        const iso = `${cur.getFullYear()}-${String(cur.getMonth() + 1).padStart(2, '0')}-${String(cur.getDate()).padStart(2, '0')}`;
+        if (byDate[iso]) {
+          filled.push(byDate[iso]);
+        } else {
+          filled.push({
+            date: iso,
+            sleepScore: 0,
+            totalMinutes: 0,
+            deepMinutes: 0,
+            lightMinutes: 0,
+            remMinutes: 0,
+            awakeMinutes: 0,
+            avgHr: null,
+            restingHr: null,
+            avgSpo2: null,
+            sleepStart: '',
+            sleepEnd: '',
+            note: '',
+            isNoSleep: true,
+          });
+        }
+        cur.setDate(cur.getDate() + 1);
+      }
+      return filled.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+    }
+
     async function init() {
       bindSplashControls();
       bindAmbientAudio();
@@ -3418,9 +3516,7 @@
         payload = { updatedAt: null, records: [] };
       }
 
-      allRecords = [...payload.records]
-        .filter((r) => r && r.date)
-        .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+      allRecords = fillMissingAsNoSleep(payload.records);
 
       if (!allRecords.length) {
         renderEmptyState();
@@ -3428,7 +3524,8 @@
       }
 
       bindEvents();
-      selectNight(allRecords[0].date);
+      const firstLogged = allRecords.find((r) => !r.isNoSleep);
+      selectNight(firstLogged ? firstLogged.date : allRecords[0].date);
     }
 
     init();

@@ -444,6 +444,94 @@ def merge_records(existing: list[dict[str, Any]], incoming: list[dict[str, Any]]
     return merged
 
 
+def parse_bedtime_offset_min(hhmm: str) -> int | None:
+    """Chuyển HH:MM sang số phút lệch từ 18:00 (23:00=300, 01:00=420)."""
+    if not hhmm or ":" not in hhmm:
+        return None
+    parts = hhmm.strip().split(":")
+    try:
+        mins = int(parts[0]) * 60 + int(parts[1])
+    except ValueError:
+        return None
+    return mins - 18 * 60 if mins >= 18 * 60 else mins + 6 * 60
+
+
+def fmt_offset_hhmm(offset_min: float) -> str:
+    total = (int(round(offset_min)) + 18 * 60) % (24 * 60)
+    return f"{total // 60:02d}:{total % 60:02d}"
+
+
+def compute_bedtime_plan(records: list[dict[str, Any]]) -> dict[str, Any] | None:
+    """
+    Tính nợ ngủ 7 ngày gần nhất (mọi ngày thiếu bản ghi tính 0h = +7h30 nợ)
+    và gợi ý giờ đi ngủ / thức dậy tối nay theo chu kỳ 90 phút.
+    """
+    by_date = {r["date"]: r for r in records if r.get("date")}
+    if not by_date:
+        return None
+
+    earliest = date.fromisoformat(min(by_date.keys()))
+    today = get_vietnam_today()
+    win_start = max(earliest, today - timedelta(days=6))
+
+    total_7 = 0
+    days_count = 0
+    no_sleep_days = 0
+    logged_bed_offsets: list[int] = []
+    logged_wake_offsets: list[int] = []
+
+    cur = win_start
+    while cur <= today:
+        iso = cur.isoformat()
+        rec = by_date.get(iso)
+        days_count += 1
+        if rec is None:
+            no_sleep_days += 1
+        else:
+            total_7 += int(rec.get("totalMinutes") or 0)
+            bo = parse_bedtime_offset_min(str(rec.get("sleepStart") or ""))
+            wo = parse_bedtime_offset_min(str(rec.get("sleepEnd") or ""))
+            if bo is not None:
+                logged_bed_offsets.append(bo)
+            if wo is not None:
+                logged_wake_offsets.append(wo)
+        cur += timedelta(days=1)
+
+    debt_diff = total_7 - 450 * days_count
+    is_debt = debt_diff < 0
+    debt_abs = abs(debt_diff)
+
+    avg_bed = round(sum(logged_bed_offsets) / len(logged_bed_offsets)) if logged_bed_offsets else 330
+    last_bed = logged_bed_offsets[-1] if logged_bed_offsets else avg_bed
+    avg_wake = round(sum(logged_wake_offsets) / len(logged_wake_offsets)) if logged_wake_offsets else avg_bed + 465
+
+    anchor_bed = round(avg_bed * 0.6 + last_bed * 0.4)
+    if no_sleep_days >= 1 and anchor_bed > 390:
+        shift = 60
+    elif no_sleep_days >= 1 or (is_debt and debt_abs >= 240) or anchor_bed > 450:
+        shift = 45
+    elif (is_debt and debt_abs >= 90) or anchor_bed > 390:
+        shift = 35
+    elif anchor_bed > 345:
+        shift = 20
+    else:
+        shift = 0
+
+    floor_bed = min(240, anchor_bed)
+    rec_bed = round(max(floor_bed, anchor_bed - shift) / 5) * 5
+    cycles = 6 if ((no_sleep_days >= 1 or (is_debt and debt_abs >= 270)) and rec_bed + 555 <= avg_wake + 75) else 5
+    rec_wake = round((rec_bed + cycles * 90 + 15) / 5) * 5
+
+    return {
+        "days": days_count,
+        "noSleepDays": no_sleep_days,
+        "debtMinutes": -debt_abs if is_debt else debt_abs,
+        "bedtime": fmt_offset_hhmm(rec_bed),
+        "waketime": fmt_offset_hhmm(rec_wake),
+        "cycles": cycles,
+    }
+
+
 def save_sleep_json(output_path: Path, records: list[dict[str, Any]], is_demo: bool = False) -> None:
     """Ghi danh sách bản ghi đã chuẩn hóa vào `data/sleep.json`."""
     output_path.parent.mkdir(parents=True, exist_ok=True)
@@ -458,6 +546,14 @@ def save_sleep_json(output_path: Path, records: list[dict[str, Any]], is_demo: b
     }
     output_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(f"[OK] Đã lưu {len(records)} bản ghi vào {output_path}")
+    plan = compute_bedtime_plan(records)
+    if plan:
+        debt_m = plan["debtMinutes"]
+        debt_str = f"-{abs(debt_m) // 60}h{abs(debt_m) % 60:02d}m" if debt_m < 0 else f"+{debt_m // 60}h{debt_m % 60:02d}m"
+        print(
+            f"[PLAN] {plan['days']}D Debt={debt_str} (No Sleep={plan['noSleepDays']}) | "
+            f"Tonight: {plan['bedtime']} → {plan['waketime']} ({plan['cycles']} cycles)"
+        )
 
 
 def push_to_apps_script(url: str, records: list[dict[str, Any]]) -> None:
