@@ -1,36 +1,34 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0A1026" />
+  <meta name="theme-color" content="#060B1D" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>OYASUMI TRACKLOG — Celestial Sanctuary</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@500;600;700&family=Mali:ital,wght@0,400;0,500;0,600;1,400&family=Quicksand:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <style>
     :root {
-      --bg-deep: #0A1026;
+      --bg-deep: #060B1D;
       --bg-royal: #112250;
       --bg-midnight: #142B52;
       --sapphire: #3C507D;
-      --sapphire-glow: #67B7E1;
+      --ice-blue: #93C5FD;
       --gold: #E0C68F;
       --gold-soft: #F0D79A;
       --swan: #F8F6EE;
-      --shellstone: #E2E8F0;
       --text-sub: #E2E8F0;
-      --text-muted: rgba(226, 232, 240, 0.72);
+      --text-muted: rgba(226, 232, 240, 0.7);
 
       --alert-bg: rgba(240, 166, 184, 0.16);
       --alert-border: rgba(240, 166, 184, 0.44);
       --alert-text: #F7B8C6;
 
-      --glass-bg: rgba(14, 26, 62, 0.3);
       --glass-border: rgba(240, 215, 154, 0.22);
       --glass-border-hi: rgba(240, 215, 154, 0.56);
       --glass-inner: inset 0 1px 0 rgba(240, 215, 154, 0.15);
@@ -39,18 +37,12 @@
       --radius-md: 16px;
       --radius-sm: 12px;
 
-      --font-display: 'Dancing Script', cursive;
-      --font-astro: 'Mali', 'Quicksand', sans-serif;
-      --font-sans: 'Quicksand', -apple-system, BlinkMacSystemFont, sans-serif;
+      /* Editorial serif + clean UI font variables (override locally if desired) */
+      --font-display: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
+      --font-astro: 'Cormorant Garamond', Georgia, serif;
+      --font-cinzel: 'Cinzel', 'Cormorant Garamond', serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
-
-    /* Nếu bạn chép file font Việt hóa local vào ./fonts/, bỏ ghi chú @font-face dưới đây:
-    @font-face {
-      font-family: 'FairyCustom';
-      src: url('./fonts/iCiel-Fairy-Tales.woff2') format('woff2');
-      font-display: swap;
-    }
-    */
 
     * {
       box-sizing: border-box;
@@ -90,7 +82,7 @@
         radial-gradient(ellipse 58% 42% at 78% 20%, rgba(37, 99, 235, 0.28) 0%, transparent 64%),
         radial-gradient(ellipse 54% 38% at 62% 72%, rgba(45, 212, 191, 0.18) 0%, transparent 64%),
         radial-gradient(ellipse 46% 32% at 32% 76%, rgba(139, 92, 246, 0.22) 0%, transparent 65%),
-        conic-gradient(from 215deg at 52% 46%, rgba(10, 16, 38, 0.2) 0deg, rgba(60, 80, 125, 0.26) 75deg, rgba(240, 215, 154, 0.14) 130deg, rgba(109, 40, 217, 0.22) 210deg, rgba(45, 212, 191, 0.14) 285deg, rgba(10, 16, 38, 0.2) 360deg),
+        conic-gradient(from 215deg at 52% 46%, rgba(10, 16, 38, 0.2) 0deg, rgba(60, 80, 125, 0.26) 75deg, rgba(240, 215, 154, 0.14) 130deg, rgba(109, 40, 217, 0.22) 210deg, rgba(147, 197, 253, 0.16) 285deg, rgba(10, 16, 38, 0.2) 360deg),
         linear-gradient(160deg, #060B1D 0%, #0D1638 45%, #131B45 78%, #09122B 100%);
       animation: galaxyDrift 78s ease-in-out infinite alternate;
       will-change: transform;
@@ -118,7 +110,6 @@
       background: radial-gradient(ellipse at 50% 44%, transparent 44%, rgba(4, 7, 20, 0.68) 100%);
     }
 
-    /* Ambient Sky Canvas + Aurora */
     #skyCanvas {
       position: fixed;
       inset: 0;
@@ -135,9 +126,9 @@
       height: 62vh;
       pointer-events: none;
       z-index: 0;
-      opacity: 0.68;
+      opacity: 0.66;
       background:
-        radial-gradient(ellipse 46% 36% at 24% 28%, rgba(45, 212, 191, 0.14) 0%, transparent 72%),
+        radial-gradient(ellipse 46% 36% at 24% 28%, rgba(147, 197, 253, 0.14) 0%, transparent 72%),
         radial-gradient(ellipse 52% 40% at 74% 22%, rgba(240, 215, 154, 0.13) 0%, transparent 72%),
         radial-gradient(ellipse 44% 34% at 50% 44%, rgba(139, 92, 246, 0.18) 0%, transparent 70%);
       filter: blur(36px);
@@ -152,22 +143,23 @@
     }
 
     body.fx-off #skyCanvas { opacity: 0.2; }
-    body.fx-off .aurora-layer { opacity: 0.3; }
+    body.fx-off .aurora-layer { opacity: 0.28; }
     body.fx-off .galaxy-layer,
     body.fx-off .aurora-layer,
     body.fx-off .orbit-ring-cw,
-    body.fx-off .orbit-ring-ccw { animation: none !important; }
+    body.fx-off .orbit-ring-ccw,
+    body.fx-off .flare-pulse { animation: none !important; }
 
     @media (prefers-reduced-motion: reduce) {
       .galaxy-layer, .aurora-layer, .orbit-ring-cw, .orbit-ring-ccw, .reveal,
-      .letter-modal.open .letter-sheet, .letter-sparkle {
+      .letter-modal.open .letter-sheet, .letter-sparkle, .flare-pulse {
         animation: none !important;
         opacity: 1 !important;
         transform: none !important;
       }
     }
 
-    /* Clean Spacious Shell: Slim Sidebar + Wide Main Workspace */
+    /* Spacious Layout Shell */
     .dashboard {
       position: relative;
       z-index: 1;
@@ -240,7 +232,7 @@
       align-items: center;
       gap: 11px;
       padding: 2px 4px 14px;
-      border-bottom: 1px solid rgba(224, 198, 143, 0.16);
+      border-bottom: 1px solid rgba(224, 198, 143, 0.18);
     }
 
     .brand-icon {
@@ -249,27 +241,28 @@
       border-radius: 50%;
       display: grid;
       place-items: center;
-      background: radial-gradient(circle at 30% 30%, rgba(240, 215, 154, 0.25), rgba(17, 34, 80, 0.8));
-      border: 1px solid rgba(224, 198, 143, 0.46);
-      box-shadow: 0 0 16px rgba(240, 215, 154, 0.2);
+      background: radial-gradient(circle at 30% 30%, rgba(240, 215, 154, 0.25), rgba(17, 34, 80, 0.72));
+      border: 1px solid rgba(240, 215, 154, 0.48);
+      box-shadow: 0 0 16px rgba(240, 215, 154, 0.22);
       flex-shrink: 0;
     }
 
     .brand-title {
-      font-family: var(--font-display);
-      font-size: 26px;
-      font-weight: 700;
+      font-family: var(--font-cinzel);
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
       color: var(--gold-soft);
-      line-height: 1.05;
-      text-shadow: 0 0 14px rgba(240, 215, 154, 0.28);
+      line-height: 1.1;
+      text-shadow: 0 0 14px rgba(240, 215, 154, 0.3);
     }
 
     .brand-sub {
       font-family: var(--font-astro);
       font-style: italic;
-      font-size: 11px;
-      letter-spacing: 0.05em;
-      color: var(--shellstone);
+      font-size: 12.5px;
+      letter-spacing: 0.08em;
+      color: var(--text-sub);
       margin-top: 2px;
     }
 
@@ -288,19 +281,16 @@
       color: var(--text-sub);
       text-decoration: none;
       font-size: 13.5px;
-      font-weight: 600;
+      font-weight: 500;
       border: 1px solid transparent;
       transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
     }
 
-    .side-link:hover {
-      background: rgba(224, 198, 143, 0.1);
-      color: var(--swan);
-    }
+    .side-link:hover { background: rgba(224, 198, 143, 0.1); color: var(--swan); }
 
     .side-link.active {
-      background: linear-gradient(135deg, rgba(224, 198, 143, 0.2), rgba(60, 80, 125, 0.36));
-      border-color: rgba(240, 215, 154, 0.34);
+      background: linear-gradient(135deg, rgba(224, 198, 143, 0.2), rgba(60, 80, 125, 0.34));
+      border-color: rgba(240, 215, 154, 0.36);
       color: var(--gold-soft);
     }
 
@@ -314,9 +304,9 @@
       justify-content: space-between;
       padding: 10px 13px;
       border-radius: var(--radius-sm);
-      background: rgba(10, 16, 38, 0.44);
-      border: 1px solid rgba(224, 198, 143, 0.22);
-      color: var(--shellstone);
+      background: rgba(10, 18, 43, 0.42);
+      border: 1px solid rgba(240, 215, 154, 0.24);
+      color: var(--text-sub);
       font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 600;
@@ -325,7 +315,7 @@
     }
 
     .fx-toggle:hover, .fx-toggle.active {
-      border-color: rgba(240, 215, 154, 0.46);
+      border-color: rgba(240, 215, 154, 0.48);
       color: var(--gold-soft);
     }
 
@@ -337,7 +327,6 @@
       min-width: 0;
     }
 
-    /* Clean Borderless Top Header */
     .top-bar {
       display: flex;
       flex-wrap: wrap;
@@ -345,7 +334,7 @@
       justify-content: space-between;
       gap: 12px;
       padding: 4px 2px 14px;
-      border-bottom: 1px solid rgba(224, 198, 143, 0.16);
+      border-bottom: 1px solid rgba(240, 215, 154, 0.16);
     }
 
     .top-title-group {
@@ -358,8 +347,8 @@
 
     .top-date {
       font-family: var(--font-display);
-      font-size: clamp(26px, 3vw, 34px);
-      font-weight: 700;
+      font-size: clamp(22px, 2.6vw, 29px);
+      font-weight: 600;
       color: var(--swan);
       line-height: 1.15;
       text-shadow: 0 2px 14px rgba(4, 8, 22, 0.65);
@@ -369,8 +358,8 @@
       display: inline-flex;
       align-items: center;
       gap: 3px;
-      background: rgba(10, 16, 38, 0.52);
-      border: 1px solid rgba(224, 198, 143, 0.24);
+      background: rgba(10, 18, 43, 0.48);
+      border: 1px solid rgba(240, 215, 154, 0.24);
       border-radius: 999px;
       padding: 3px;
     }
@@ -382,34 +371,24 @@
       color: var(--swan);
       font-family: var(--font-sans);
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
       padding: 4px 10px;
       border-radius: 999px;
       cursor: pointer;
     }
 
-    .nav-btn:hover:not(:disabled) {
-      background: rgba(224, 198, 143, 0.18);
-      color: var(--gold-soft);
-    }
-
+    .nav-btn:hover:not(:disabled) { background: rgba(240, 215, 154, 0.18); color: var(--gold-soft); }
     .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 
-    .top-controls {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
+    .top-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
     .search-box { position: relative; display: flex; align-items: center; }
 
     .search-input {
-      width: 185px;
+      width: 195px;
       padding: 7px 12px 7px 30px;
       border-radius: 999px;
-      border: 1px solid rgba(224, 198, 143, 0.24);
-      background: rgba(10, 16, 38, 0.52);
+      border: 1px solid rgba(240, 215, 154, 0.24);
+      background: rgba(10, 18, 43, 0.48);
       color: var(--swan);
       font-family: var(--font-sans);
       font-size: 12.5px;
@@ -427,8 +406,8 @@
       gap: 7px;
       padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(10, 16, 38, 0.52);
-      border: 1px solid rgba(224, 198, 143, 0.24);
+      background: rgba(10, 18, 43, 0.48);
+      border: 1px solid rgba(240, 215, 154, 0.24);
       font-size: 12px;
       color: var(--text-sub);
       white-space: nowrap;
@@ -442,12 +421,8 @@
       box-shadow: 0 0 8px rgba(240, 215, 154, 0.85);
     }
 
-    /* Row 1: Unified Lunar Orbit Hero + 4 Clean KPI Cards */
-    .overview-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
+    /* Row 1: Unified Lunar Orbit Hero + 4 Compact KPIs */
+    .overview-stack { display: flex; flex-direction: column; gap: 16px; }
 
     .hero-card {
       padding: 24px 28px;
@@ -457,14 +432,14 @@
       align-items: center;
       background:
         radial-gradient(520px 240px at 14% 20%, rgba(224, 198, 143, 0.14) 0%, transparent 66%),
-        radial-gradient(520px 240px at 88% 12%, rgba(103, 183, 225, 0.14) 0%, transparent 68%),
+        radial-gradient(520px 240px at 88% 12%, rgba(147, 197, 253, 0.14) 0%, transparent 68%),
         linear-gradient(155deg, rgba(20, 43, 82, 0.36) 0%, rgba(10, 18, 43, 0.28) 100%);
     }
 
     .lunar-stage {
       position: relative;
-      width: 184px;
-      height: 184px;
+      width: 186px;
+      height: 186px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
@@ -479,10 +454,21 @@
       pointer-events: none;
     }
 
-    .orbit-ring-cw { transform-origin: 92px 92px; animation: orbitCW 38s linear infinite; }
-    .orbit-ring-ccw { transform-origin: 92px 92px; animation: orbitCCW 52s linear infinite; }
+    .orbit-ring-cw { transform-origin: 93px 93px; animation: orbitCW 38s linear infinite; }
+    .orbit-ring-ccw { transform-origin: 93px 93px; animation: orbitCCW 52s linear infinite; }
     @keyframes orbitCW { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     @keyframes orbitCCW { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+
+    .flare-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: flarePulse 3.6s ease-in-out infinite alternate;
+    }
+
+    @keyframes flarePulse {
+      0% { opacity: 0.45; transform: scale(0.84); }
+      100% { opacity: 1; transform: scale(1.16); }
+    }
 
     .score-ring-svg {
       width: 132px;
@@ -492,7 +478,7 @@
       z-index: 2;
     }
 
-    .score-ring-track { fill: none; stroke: rgba(217, 200, 194, 0.14); stroke-width: 6; }
+    .score-ring-track { fill: none; stroke: rgba(226, 232, 240, 0.14); stroke-width: 6; }
     .score-ring-progress {
       fill: none;
       stroke-width: 6;
@@ -517,23 +503,19 @@
       font-weight: 700;
       line-height: 0.95;
       font-variant-numeric: tabular-nums;
+      text-shadow: 0 2px 14px rgba(4, 8, 22, 0.6);
     }
 
     .score-label {
       font-family: var(--font-astro);
-      font-size: 10.5px;
-      letter-spacing: 0.14em;
+      font-size: 11px;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: var(--shellstone);
+      color: var(--text-sub);
       margin-top: 4px;
     }
 
-    .hero-info {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      min-width: 0;
-    }
+    .hero-info { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 
     .hero-head-row {
       display: flex;
@@ -552,12 +534,8 @@
       color: var(--text-sub);
     }
 
-    .hero-window-row strong {
-      color: var(--swan);
-      font-size: 16px;
-    }
+    .hero-window-row strong { color: var(--swan); font-size: 16px; }
 
-    /* Single Prominent Sleep Letter Button */
     .hero-letter-btn {
       appearance: none;
       display: inline-flex;
@@ -565,12 +543,12 @@
       gap: 8px;
       padding: 9px 18px;
       border-radius: 999px;
-      background: linear-gradient(135deg, rgba(224, 198, 143, 0.24), rgba(60, 80, 125, 0.44));
+      background: linear-gradient(135deg, rgba(240, 215, 154, 0.24), rgba(60, 80, 125, 0.42));
       border: 1px solid rgba(240, 215, 154, 0.52);
       color: var(--gold-soft);
       font-family: var(--font-sans);
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
       cursor: pointer;
       white-space: nowrap;
       transition: transform 0.18s ease, box-shadow 0.18s ease;
@@ -579,28 +557,23 @@
     @media (hover: hover) {
       .hero-letter-btn:hover {
         transform: translateY(-1px);
-        box-shadow: 0 0 20px rgba(240, 215, 154, 0.26);
+        box-shadow: 0 0 22px rgba(240, 215, 154, 0.28);
       }
     }
 
-    /* Clean Borderless Sleep Stages Strip inside Hero */
     .stages-bar {
       display: flex;
       width: 100%;
       height: 14px;
       border-radius: 999px;
       overflow: hidden;
-      background: rgba(10, 16, 38, 0.65);
-      border: 1px solid rgba(224, 198, 143, 0.2);
+      background: rgba(10, 18, 43, 0.62);
+      border: 1px solid rgba(240, 215, 154, 0.2);
       gap: 2px;
       padding: 2px;
     }
 
-    .stage-seg {
-      height: 100%;
-      border-radius: 999px;
-      transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1);
-    }
+    .stage-seg { height: 100%; border-radius: 999px; transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
 
     .stages-legend {
       display: flex;
@@ -610,18 +583,14 @@
       color: var(--text-sub);
     }
 
-    .stage-leg-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
+    .stage-leg-item { display: inline-flex; align-items: center; gap: 6px; }
     .stage-leg-item strong { color: var(--swan); }
 
     .hero-note-line {
       font-family: var(--font-astro);
-      font-size: 13px;
-      color: var(--shellstone);
+      font-style: italic;
+      font-size: 14.5px;
+      color: var(--text-sub);
     }
 
     /* 4 Compact KPI Cards */
@@ -631,18 +600,15 @@
       gap: 14px;
     }
 
-    .kpi-card {
-      padding: 16px 18px;
-      border-radius: var(--radius-md);
-    }
+    .kpi-card { padding: 16px 18px; border-radius: var(--radius-md); }
 
     .kpi-kicker {
       font-family: var(--font-astro);
-      font-size: 12px;
-      letter-spacing: 0.05em;
+      font-size: 13px;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--shellstone);
-      margin-bottom: 6px;
+      color: var(--text-sub);
+      margin-bottom: 5px;
     }
 
     .kpi-num {
@@ -667,7 +633,7 @@
       text-overflow: ellipsis;
     }
 
-    /* Row 2: Trend Chart (Left) + Mini Monthly Calendar (Right) */
+    /* Row 2: Trend Chart + Mini Monthly Calendar */
     .mid-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.75fr) minmax(272px, 1fr);
@@ -688,8 +654,8 @@
 
     .section-title {
       font-family: var(--font-display);
-      font-size: 25px;
-      font-weight: 700;
+      font-size: 20px;
+      font-weight: 600;
       color: var(--swan);
       line-height: 1.15;
       text-shadow: 0 1px 12px rgba(4, 8, 22, 0.6);
@@ -697,14 +663,14 @@
 
     .section-sub {
       font-family: var(--font-astro);
-      font-size: 12px;
-      color: var(--shellstone);
+      font-size: 13.5px;
+      color: var(--text-muted);
     }
 
     .pill-group {
       display: inline-flex;
-      background: rgba(10, 16, 38, 0.52);
-      border: 1px solid rgba(224, 198, 143, 0.24);
+      background: rgba(10, 18, 43, 0.5);
+      border: 1px solid rgba(240, 215, 154, 0.24);
       border-radius: 999px;
       padding: 2px;
       gap: 2px;
@@ -725,46 +691,19 @@
     }
 
     .pill-btn.active {
-      background: linear-gradient(135deg, rgba(224, 198, 143, 0.28), rgba(60, 80, 125, 0.44));
+      background: linear-gradient(135deg, rgba(240, 215, 154, 0.26), rgba(60, 80, 125, 0.44));
       color: var(--gold-soft);
       box-shadow: inset 0 0 0 1px rgba(240, 215, 154, 0.44);
     }
 
-    .trend-svg {
-      width: 100%;
-      height: 224px;
-      display: block;
-      overflow: visible;
-    }
-
-    .chart-legend {
-      display: flex;
-      gap: 16px;
-      margin-top: 10px;
-      font-size: 12px;
-      color: var(--shellstone);
-      flex-wrap: wrap;
-    }
-
+    .trend-svg { width: 100%; height: 224px; display: block; overflow: visible; }
+    .chart-legend { display: flex; gap: 16px; margin-top: 10px; font-size: 12px; color: var(--text-sub); flex-wrap: wrap; }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; }
     .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 
     /* Mini Monthly Calendar */
-    .cal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 12px;
-    }
-
-    .cal-title {
-      font-family: var(--font-display);
-      font-size: 24px;
-      font-weight: 700;
-      color: var(--swan);
-      line-height: 1.15;
-    }
-
+    .cal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+    .cal-title { font-family: var(--font-display); font-size: 19px; font-weight: 600; color: var(--swan); line-height: 1.15; }
     .cal-nav { display: inline-flex; gap: 5px; }
 
     .cal-nav-btn {
@@ -772,9 +711,9 @@
       width: 28px;
       height: 28px;
       border-radius: 50%;
-      border: 1px solid rgba(224, 198, 143, 0.24);
-      background: rgba(10, 16, 38, 0.5);
-      color: var(--shellstone);
+      border: 1px solid rgba(240, 215, 154, 0.24);
+      background: rgba(10, 18, 43, 0.48);
+      color: var(--text-sub);
       cursor: pointer;
       display: grid;
       place-items: center;
@@ -792,7 +731,7 @@
 
     .cal-dow {
       font-family: var(--font-astro);
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--text-muted);
       padding-bottom: 4px;
     }
@@ -802,7 +741,7 @@
       border-radius: 9px;
       border: 1px solid transparent;
       background: transparent;
-      color: rgba(217, 200, 194, 0.32);
+      color: rgba(226, 232, 240, 0.3);
       font-family: var(--font-sans);
       font-size: 12px;
       display: flex;
@@ -813,38 +752,23 @@
 
     .cal-day.has-data {
       color: var(--swan);
-      background: rgba(10, 16, 38, 0.44);
-      border-color: rgba(224, 198, 143, 0.18);
+      background: rgba(10, 18, 43, 0.42);
+      border-color: rgba(240, 215, 154, 0.2);
       cursor: pointer;
       font-weight: 600;
     }
 
-    .cal-day.has-data:hover {
-      border-color: var(--gold-soft);
-      background: rgba(224, 198, 143, 0.16);
-    }
-
-    .cal-day.selected {
-      border-color: var(--gold-soft);
-      background: rgba(224, 198, 143, 0.24);
-      color: var(--gold-soft);
-      font-weight: 700;
-    }
-
+    .cal-day.has-data:hover { border-color: var(--gold-soft); background: rgba(240, 215, 154, 0.16); }
+    .cal-day.selected { border-color: var(--gold-soft); background: rgba(240, 215, 154, 0.24); color: var(--gold-soft); font-weight: 700; }
     .cal-dot { width: 4px; height: 4px; border-radius: 50%; margin-top: 2px; }
 
-    /* Row 3: Single Clean Sleep History Table / Mobile Cards */
-    .log-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
+    /* Row 3: Sleep History */
+    .log-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
     .select-sort {
       appearance: none;
-      background: rgba(10, 16, 38, 0.56);
-      border: 1px solid rgba(224, 198, 143, 0.26);
+      background: rgba(10, 18, 43, 0.54);
+      border: 1px solid rgba(240, 215, 154, 0.26);
       color: var(--swan);
       font-family: var(--font-sans);
       font-size: 12px;
@@ -860,40 +784,35 @@
     }
 
     .log-table-wrap { width: 100%; overflow-x: auto; }
-
-    .log-table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 13px;
-    }
+    .log-table { width: 100%; border-collapse: collapse; font-size: 13px; }
 
     .log-table th {
       text-align: left;
       font-family: var(--font-astro);
-      font-size: 11.5px;
+      font-size: 12.5px;
       font-weight: 600;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--shellstone);
+      color: var(--text-sub);
       padding: 10px 10px;
-      border-bottom: 1px solid rgba(224, 198, 143, 0.2);
+      border-bottom: 1px solid rgba(240, 215, 154, 0.2);
       white-space: nowrap;
     }
 
     .log-table td {
       padding: 11px 10px;
-      border-bottom: 1px solid rgba(217, 200, 194, 0.08);
+      border-bottom: 1px solid rgba(226, 232, 240, 0.09);
       color: var(--text-sub);
       white-space: nowrap;
     }
 
     .log-table tbody tr { cursor: pointer; transition: background 0.15s ease; }
     @media (hover: hover) {
-      .log-table tbody tr:hover { background: rgba(224, 198, 143, 0.1); }
+      .log-table tbody tr:hover { background: rgba(240, 215, 154, 0.1); }
     }
-    .log-table tbody tr.selected { background: rgba(224, 198, 143, 0.15); }
+    .log-table tbody tr.selected { background: rgba(240, 215, 154, 0.15); }
     .log-table tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--gold-soft); }
-    .log-table td.td-date { color: var(--swan); font-weight: 700; }
+    .log-table td.td-date { color: var(--swan); font-weight: 600; }
     .log-table td.td-note { white-space: normal; max-width: 210px; font-size: 12px; color: var(--text-muted); }
 
     .log-cards { display: none; flex-direction: column; gap: 10px; }
@@ -908,51 +827,15 @@
       cursor: pointer;
     }
 
-    .log-card.selected {
-      border-color: var(--glass-border-hi);
-      background: rgba(224, 198, 143, 0.13);
-    }
-
-    .log-card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .log-card-stats {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(217, 200, 194, 0.1);
-      font-size: 12px;
-      color: var(--text-sub);
-    }
-
-    .log-card-stats span {
-      display: block;
-      font-family: var(--font-astro);
-      font-size: 10.5px;
-      text-transform: uppercase;
-      color: var(--shellstone);
-    }
+    .log-card.selected { border-color: var(--glass-border-hi); background: rgba(240, 215, 154, 0.13); }
+    .log-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .log-card-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 8px; border-top: 1px solid rgba(226, 232, 240, 0.1); font-size: 12px; color: var(--text-sub); }
+    .log-card-stats span { display: block; font-family: var(--font-astro); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
 
     /* Badges */
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 3px 10px;
-      border-radius: 999px;
-      font-size: 11px;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-
-    .tag-gold { background: rgba(224, 198, 143, 0.18); border: 1px solid rgba(240, 215, 154, 0.48); color: var(--gold-soft); }
-    .tag-sapphire { background: rgba(103, 183, 225, 0.16); border: 1px solid rgba(103, 183, 225, 0.42); color: #B4E0F8; }
+    .tag { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .tag-gold { background: rgba(240, 215, 154, 0.18); border: 1px solid rgba(240, 215, 154, 0.48); color: var(--gold-soft); }
+    .tag-sapphire { background: rgba(147, 197, 253, 0.16); border: 1px solid rgba(147, 197, 253, 0.42); color: #BFDBFE; }
     .tag-alert { background: var(--alert-bg); border: 1px solid var(--alert-border); color: var(--alert-text); }
 
     /* Tiny ? Term Help Button + Smart Popover */
@@ -966,8 +849,8 @@
       margin-left: 4px;
       padding: 0;
       border-radius: 50%;
-      border: 1px solid rgba(224, 198, 143, 0.42);
-      background: rgba(224, 198, 143, 0.1);
+      border: 1px solid rgba(240, 215, 154, 0.42);
+      background: rgba(240, 215, 154, 0.1);
       color: var(--gold-soft);
       font-family: var(--font-sans);
       font-size: 10px;
@@ -991,11 +874,11 @@
       max-width: min(310px, calc(100vw - 24px));
       padding: 8px 12px;
       border-radius: 10px;
-      background: rgba(10, 16, 38, 0.96);
+      background: rgba(8, 14, 34, 0.96);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid rgba(240, 215, 154, 0.48);
-      box-shadow: 0 12px 30px rgba(2, 5, 16, 0.72), 0 0 18px rgba(224, 198, 143, 0.12);
+      box-shadow: 0 12px 30px rgba(2, 5, 16, 0.72), 0 0 18px rgba(224, 198, 143, 0.14);
       color: var(--swan);
       font-family: var(--font-sans);
       font-size: 12px;
@@ -1008,14 +891,14 @@
     }
 
     .term-popover.visible { opacity: 1; visibility: visible; transform: translateY(0); }
-    .term-popover strong { color: var(--gold-soft); font-weight: 700; }
+    .term-popover strong { color: var(--gold-soft); font-weight: 600; }
 
     /* Chart Tooltip */
     .tooltip {
       position: fixed;
       z-index: 70;
       pointer-events: none;
-      background: rgba(10, 16, 38, 0.94);
+      background: rgba(8, 14, 34, 0.94);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
       border: 1px solid rgba(240, 215, 154, 0.48);
@@ -1031,7 +914,7 @@
     }
 
     .tooltip.visible { opacity: 1; transform: translateY(0); }
-    .tooltip-title { font-family: var(--font-display); color: var(--gold-soft); font-size: 18px; margin-bottom: 4px; }
+    .tooltip-title { font-family: var(--font-display); color: var(--gold-soft); font-size: 14px; margin-bottom: 4px; }
     .tooltip-row { display: flex; justify-content: space-between; gap: 12px; color: var(--text-sub); }
     .tooltip-row strong { color: var(--swan); }
 
@@ -1066,20 +949,19 @@
       backdrop-filter: blur(22px) saturate(145%);
       -webkit-backdrop-filter: blur(22px) saturate(145%);
       background:
-        radial-gradient(2px 2px at 14% 22%, rgba(248, 246, 238, 0.55) 50%, transparent 100%),
-        radial-gradient(1.5px 1.5px at 78% 18%, rgba(240, 215, 154, 0.65) 50%, transparent 100%),
-        radial-gradient(1.5px 1.5px at 88% 68%, rgba(248, 246, 238, 0.45) 50%, transparent 100%),
-        radial-gradient(1.5px 1.5px at 22% 84%, rgba(240, 215, 154, 0.42) 50%, transparent 100%),
-        radial-gradient(1px 1px at 56% 12%, rgba(248, 246, 238, 0.5) 50%, transparent 100%),
+        radial-gradient(2px 2px at 14% 22%, rgba(248, 246, 238, 0.6) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 78% 18%, rgba(240, 215, 154, 0.7) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 88% 68%, rgba(147, 197, 253, 0.55) 50%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 22% 84%, rgba(240, 215, 154, 0.45) 50%, transparent 100%),
         radial-gradient(420px 220px at 86% 8%, rgba(139, 92, 246, 0.24) 0%, transparent 72%),
-        radial-gradient(380px 240px at 12% 92%, rgba(45, 212, 191, 0.16) 0%, transparent 70%),
-        radial-gradient(320px 180px at 50% 0%, rgba(240, 215, 154, 0.12) 0%, transparent 72%),
-        linear-gradient(162deg, rgba(11, 18, 43, 0.58) 0%, rgba(30, 27, 75, 0.52) 48%, rgba(20, 43, 82, 0.48) 100%);
-      border: 1px solid rgba(240, 215, 154, 0.46);
+        radial-gradient(380px 240px at 12% 92%, rgba(147, 197, 253, 0.16) 0%, transparent 70%),
+        radial-gradient(320px 180px at 50% 0%, rgba(240, 215, 154, 0.13) 0%, transparent 72%),
+        linear-gradient(162deg, rgba(11, 18, 43, 0.6) 0%, rgba(30, 27, 75, 0.54) 48%, rgba(20, 43, 82, 0.5) 100%);
+      border: 1px solid rgba(240, 215, 154, 0.48);
       box-shadow:
         inset 0 0 0 6px rgba(11, 18, 43, 0.34),
         inset 0 0 0 7px rgba(224, 198, 143, 0.2),
-        0 0 38px rgba(224, 198, 143, 0.16),
+        0 0 38px rgba(224, 198, 143, 0.18),
         0 28px 72px rgba(2, 4, 14, 0.72);
       transform: translateY(18px) scale(0.95);
       transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
@@ -1093,26 +975,26 @@
     @keyframes letterGlowPulse {
       0% {
         box-shadow:
-          inset 0 0 0 6px rgba(11, 18, 43, 0.48),
+          inset 0 0 0 6px rgba(11, 18, 43, 0.34),
           inset 0 0 0 7px rgba(240, 215, 154, 0.34),
           0 0 56px rgba(240, 215, 154, 0.32),
-          0 28px 72px rgba(2, 4, 14, 0.78);
+          0 28px 72px rgba(2, 4, 14, 0.72);
       }
       100% {
         box-shadow:
-          inset 0 0 0 6px rgba(11, 18, 43, 0.48),
-          inset 0 0 0 7px rgba(224, 198, 143, 0.22),
-          0 0 38px rgba(224, 198, 143, 0.16),
-          0 28px 72px rgba(2, 4, 14, 0.78);
+          inset 0 0 0 6px rgba(11, 18, 43, 0.34),
+          inset 0 0 0 7px rgba(224, 198, 143, 0.2),
+          0 0 38px rgba(224, 198, 143, 0.18),
+          0 28px 72px rgba(2, 4, 14, 0.72);
       }
     }
 
     .letter-cosmic-bg { position: absolute; inset: 0; pointer-events: none; overflow: hidden; border-radius: inherit; z-index: 0; }
-    .letter-sparkle { position: absolute; color: var(--gold-soft); font-size: 13px; text-shadow: 0 0 10px rgba(240, 215, 154, 0.85); animation: cosmicSparkle 4.2s ease-in-out infinite alternate; pointer-events: none; }
-    .letter-sparkle.s1 { top: 20px; right: 64px; font-size: 12px; animation-delay: -0.6s; }
-    .letter-sparkle.s2 { top: 68px; right: 24px; font-size: 9px; opacity: 0.65; animation-delay: -2.1s; }
-    .letter-sparkle.s3 { bottom: 56px; left: 20px; font-size: 11px; opacity: 0.7; animation-delay: -1.3s; }
-    @keyframes cosmicSparkle { 0% { opacity: 0.28; transform: scale(0.86); } 100% { opacity: 0.92; transform: scale(1.12); } }
+    .letter-sparkle { position: absolute; animation: cosmicSparkle 4s ease-in-out infinite alternate; pointer-events: none; }
+    .letter-sparkle.s1 { top: 20px; right: 64px; color: #F0D79A; font-size: 13px; text-shadow: 0 0 12px rgba(240, 215, 154, 0.9); animation-delay: -0.6s; }
+    .letter-sparkle.s2 { top: 66px; right: 24px; color: #93C5FD; font-size: 10px; text-shadow: 0 0 10px rgba(147, 197, 253, 0.9); animation-delay: -2.1s; }
+    .letter-sparkle.s3 { bottom: 56px; left: 20px; color: #F8F6EE; font-size: 11px; text-shadow: 0 0 10px rgba(248, 246, 238, 0.85); animation-delay: -1.3s; }
+    @keyframes cosmicSparkle { 0% { opacity: 0.28; transform: scale(0.84); } 100% { opacity: 0.96; transform: scale(1.16); } }
 
     .letter-body-wrap { position: relative; z-index: 2; }
     .letter-close {
@@ -1123,9 +1005,9 @@
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      border: 1px solid rgba(224, 198, 143, 0.34);
+      border: 1px solid rgba(240, 215, 154, 0.34);
       background: rgba(11, 18, 43, 0.68);
-      color: var(--shellstone);
+      color: var(--text-sub);
       font-size: 20px;
       line-height: 1;
       display: grid;
@@ -1134,35 +1016,22 @@
     }
     .letter-close:hover { border-color: var(--gold-soft); color: var(--gold-soft); }
     .letter-ornament { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-    .letter-greeting { font-family: var(--font-display); font-size: clamp(26px, 4vw, 34px); font-weight: 700; color: var(--gold-soft); text-shadow: 0 0 18px rgba(240, 215, 154, 0.36); margin-bottom: 12px; padding-right: 36px; line-height: 1.2; }
-    .letter-summary { font-family: var(--font-astro); font-size: 14.5px; color: var(--swan); line-height: 1.78; margin-bottom: 18px; }
-    .letter-stats { list-style: none; display: flex; flex-direction: column; gap: 9px; padding: 15px 17px; margin-bottom: 18px; border-radius: var(--radius-sm); background: rgba(10, 16, 38, 0.52); border: 1px solid rgba(224, 198, 143, 0.24); }
-    .letter-stats li { font-size: 13.5px; color: #DDE6F3; line-height: 1.62; padding-left: 16px; position: relative; }
+    .letter-greeting { font-family: var(--font-display); font-size: clamp(21px, 3vw, 26px); font-weight: 600; color: var(--gold-soft); text-shadow: 0 0 18px rgba(240, 215, 154, 0.36); margin-bottom: 12px; padding-right: 36px; line-height: 1.25; }
+    .letter-summary { font-size: 14.5px; color: var(--swan); line-height: 1.75; margin-bottom: 18px; }
+    .letter-stats { list-style: none; display: flex; flex-direction: column; gap: 9px; padding: 15px 17px; margin-bottom: 18px; border-radius: var(--radius-sm); background: rgba(10, 18, 43, 0.48); border: 1px solid rgba(240, 215, 154, 0.24); }
+    .letter-stats li { font-size: 13.5px; color: #E2E8F0; line-height: 1.62; padding-left: 16px; position: relative; }
     .letter-stats li::before { content: '✦'; position: absolute; left: 0; top: 0; color: var(--gold-soft); font-size: 10px; }
     .letter-stats strong { color: var(--swan); }
-    .letter-advice { font-family: var(--font-astro); font-size: 14px; color: var(--swan); line-height: 1.8; margin-bottom: 22px; }
-    .letter-sign { font-family: var(--font-display); font-size: 26px; font-weight: 600; color: var(--gold-soft); text-shadow: 0 0 14px rgba(240, 215, 154, 0.42); text-align: right; margin-bottom: 14px; }
-    .letter-disclaimer { font-size: 11px; color: var(--text-muted); line-height: 1.5; border-top: 1px solid rgba(224, 198, 143, 0.16); padding-top: 10px; text-align: center; }
+    .letter-advice { font-size: 14px; color: var(--swan); line-height: 1.78; margin-bottom: 22px; }
+    .letter-sign { font-family: var(--font-cinzel); font-size: 15px; letter-spacing: 0.12em; color: var(--gold-soft); text-shadow: 0 0 14px rgba(240, 215, 154, 0.44); text-align: right; margin-bottom: 14px; }
+    .letter-disclaimer { font-size: 11px; color: var(--text-muted); line-height: 1.5; border-top: 1px solid rgba(240, 215, 154, 0.16); padding-top: 10px; text-align: center; }
 
     .empty-state { grid-column: 1 / -1; text-align: center; padding: 54px 20px; }
 
     /* ================= RESPONSIVE ================= */
     @media (max-width: 960px) {
-      .dashboard {
-        grid-template-columns: 1fr;
-        padding: 14px 14px 30px;
-        gap: 16px;
-      }
-      .sidebar {
-        position: static;
-        min-height: auto;
-        padding: 14px 16px;
-        flex-direction: row;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-      }
+      .dashboard { grid-template-columns: 1fr; padding: 14px 14px 30px; gap: 16px; }
+      .sidebar { position: static; min-height: auto; padding: 14px 16px; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
       .brand { border-bottom: none; padding: 0; }
       .side-nav { flex-direction: row; flex-wrap: wrap; gap: 4px; }
       .side-link { padding: 7px 11px; font-size: 12.5px; }
@@ -1173,13 +1042,7 @@
     }
 
     @media (max-width: 768px) {
-      .hero-card {
-        grid-template-columns: 1fr;
-        justify-items: center;
-        text-align: center;
-        padding: 20px 16px;
-        gap: 18px;
-      }
+      .hero-card { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 20px 16px; gap: 18px; }
       .hero-head-row, .hero-window-row, .stages-legend { justify-content: center; }
       .log-table-wrap { display: none; }
       .log-cards { display: flex; }
@@ -1201,14 +1064,14 @@
           <stop offset="0%" stop-color="#6D28D9" stop-opacity="0.32" />
           <stop offset="32%" stop-color="#2563EB" stop-opacity="0.34" />
           <stop offset="56%" stop-color="#F0D79A" stop-opacity="0.22" />
-          <stop offset="78%" stop-color="#2DD4BF" stop-opacity="0.22" />
+          <stop offset="78%" stop-color="#93C5FD" stop-opacity="0.22" />
           <stop offset="100%" stop-color="#1E1B4B" stop-opacity="0.1" />
         </linearGradient>
       </defs>
       <g filter="url(#nebulaBlur)">
         <path d="M-120,680 C240,510 490,260 860,210 C1140,170 1340,80 1560,120 L1560,340 C1280,320 1040,420 740,520 C420,630 160,820 -120,860 Z" fill="url(#milkyBand)" />
         <ellipse cx="420" cy="310" rx="280" ry="130" transform="rotate(-24 420 310)" fill="rgba(139,92,246,0.24)" />
-        <ellipse cx="1040" cy="540" rx="310" ry="140" transform="rotate(-18 1040 540)" fill="rgba(45,212,191,0.18)" />
+        <ellipse cx="1040" cy="540" rx="310" ry="140" transform="rotate(-18 1040 540)" fill="rgba(147,197,253,0.18)" />
         <ellipse cx="760" cy="380" rx="220" ry="90" transform="rotate(-20 760 380)" fill="rgba(240,215,154,0.15)" />
       </g>
     </svg>
@@ -1219,16 +1082,16 @@
 
   <div class="dashboard" id="dashboardRoot">
     <!-- SLIM LEFT SIDEBAR -->
-    <aside class="glass sidebar reveal" style="--delay:0ms" aria-label="Điều hướng">
+    <aside class="glass sidebar reveal" style="--delay:0ms" aria-label="Navigation">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
             <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" fill="#F0D79A" stroke="#E0C68F" stroke-width="1.1" stroke-linejoin="round" />
-            <circle cx="17.8" cy="5.5" r="1.2" fill="#F8F6EE" />
+            <path d="M18 3.6 L18.5 5.2 L20.1 5.7 L18.5 6.2 L18 7.8 L17.5 6.2 L15.9 5.7 L17.5 5.2 Z" fill="#F8F6EE" />
           </svg>
         </div>
         <div>
-          <div class="brand-title">Oyasumi</div>
+          <div class="brand-title">OYASUMI</div>
           <div class="brand-sub">Celestial Tracklog</div>
         </div>
       </div>
@@ -1241,8 +1104,8 @@
 
       <div class="side-spacer"></div>
 
-      <button class="fx-toggle active" id="fxToggle" type="button" aria-pressed="true">
-        <span>✦ Sky FX</span>
+      <button class="fx-toggle active" id="fxToggle" type="button" aria-pressed="true" title="Toggle Ambient Sky FX">
+        <span>✦ Ambient Sky FX</span>
         <span id="fxLabel">On</span>
       </button>
     </aside>
@@ -1252,16 +1115,16 @@
       <!-- Clean Top Header -->
       <header class="top-bar reveal" style="--delay:50ms">
         <div class="top-title-group">
-          <h1 class="top-date" id="topDateTitle">Đang tải...</h1>
-          <div class="top-nav-mini" aria-label="Chuyển đêm">
-            <button class="nav-btn" id="prevNightBtn" title="Đêm trước">←</button>
-            <button class="nav-btn" id="nextNightBtn" title="Đêm sau">→</button>
+          <h1 class="top-date" id="topDateTitle">Loading...</h1>
+          <div class="top-nav-mini" aria-label="Switch night">
+            <button class="nav-btn" id="prevNightBtn" title="Previous night" aria-label="Previous night">←</button>
+            <button class="nav-btn" id="nextNightBtn" title="Next night" aria-label="Next night">→</button>
           </div>
         </div>
         <div class="top-controls">
           <div class="search-box">
             <span class="search-icon" aria-hidden="true">⌕</span>
-            <input class="search-input" id="searchInput" type="search" placeholder="Tìm ngày / ghi chú..." aria-label="Tìm ngày hoặc ghi chú" />
+            <input class="search-input" id="searchInput" type="search" placeholder="Search date or note..." aria-label="Search date or note" />
           </div>
           <div class="latest-pill">
             <span class="latest-dot"></span>
@@ -1281,19 +1144,19 @@
         <article class="glass lift card-pad">
           <div class="section-head">
             <div>
-              <h2 class="section-title">Xu hướng giấc ngủ</h2>
-              <div class="section-sub">Sleep Score &amp; Thời lượng ngủ theo ngày</div>
+              <h2 class="section-title">Sleep Trends</h2>
+              <div class="section-sub">Sleep Score &amp; Total Duration by Night</div>
             </div>
             <div class="pill-group" id="rangePills">
-              <button class="pill-btn active" data-days="7">7 ngày</button>
-              <button class="pill-btn" data-days="30">30 ngày</button>
-              <button class="pill-btn" data-days="0">Tất cả</button>
+              <button class="pill-btn active" data-days="7">7D</button>
+              <button class="pill-btn" data-days="30">30D</button>
+              <button class="pill-btn" data-days="0">All</button>
             </div>
           </div>
           <svg id="trendChart" class="trend-svg" viewBox="0 0 640 224" preserveAspectRatio="none"></svg>
           <div class="chart-legend">
-            <span class="legend-item"><i class="dot" style="background:#F0D79A"></i> Sleep Score<button type="button" class="term-help" data-term="sleepScore" aria-label="Giải thích Sleep Score">?</button></span>
-            <span class="legend-item"><i class="dot" style="background:#67B7E1"></i> Thời lượng (giờ)</span>
+            <span class="legend-item"><i class="dot" style="background:#F0D79A"></i> Sleep Score<button type="button" class="term-help" data-term="sleepScore" aria-label="Explain Sleep Score">?</button></span>
+            <span class="legend-item"><i class="dot" style="background:#93C5FD"></i> Duration (hours)</span>
           </div>
         </article>
 
@@ -1301,22 +1164,22 @@
       </section>
 
       <!-- Row 3: Single Clean Sleep History -->
-      <section class="glass card-pad reveal" id="secHistory" style="--delay:220ms" aria-label="Lịch sử giấc ngủ">
+      <section class="glass card-pad reveal" id="secHistory" style="--delay:220ms" aria-label="Sleep History">
         <div class="section-head">
           <div>
-            <h2 class="section-title">Lịch sử giấc ngủ</h2>
-            <div class="section-sub" id="historyMeta">Bấm vào một đêm để xem chi tiết</div>
+            <h2 class="section-title">Sleep History</h2>
+            <div class="section-sub" id="historyMeta">Select any night to inspect details</div>
           </div>
           <div class="log-controls">
             <div class="pill-group" id="filterPills">
-              <button class="pill-btn active" data-filter="all">Tất cả</button>
+              <button class="pill-btn active" data-filter="all">All</button>
               <button class="pill-btn" data-filter="star">★ ≥ 80</button>
               <button class="pill-btn" data-filter="short">&lt; 6h</button>
             </div>
-            <select class="select-sort" id="sortSelect" aria-label="Sắp xếp">
-              <option value="newest">Mới nhất</option>
-              <option value="score_desc">Điểm cao nhất</option>
-              <option value="score_asc">Điểm thấp nhất</option>
+            <select class="select-sort" id="sortSelect" aria-label="Sort sleep history">
+              <option value="newest">Newest</option>
+              <option value="score_desc">Highest Score</option>
+              <option value="score_asc">Lowest Score</option>
             </select>
           </div>
         </div>
@@ -1325,14 +1188,14 @@
           <table class="log-table">
             <thead>
               <tr>
-                <th>Ngày</th>
-                <th>Điểm<button type="button" class="term-help" data-term="sleepScore" aria-label="Giải thích Sleep Score">?</button></th>
-                <th>Tổng ngủ</th>
-                <th>Khung giờ<button type="button" class="term-help" data-term="sleepWindow" aria-label="Giải thích Giờ ngủ">?</button></th>
-                <th>Deep<button type="button" class="term-help" data-term="deep" aria-label="Giải thích Deep">?</button> / Light<button type="button" class="term-help" data-term="light" aria-label="Giải thích Light">?</button> / REM<button type="button" class="term-help" data-term="rem" aria-label="Giải thích REM">?</button></th>
-                <th>RHR<button type="button" class="term-help" data-term="rhr" aria-label="Giải thích RHR">?</button> / Avg<button type="button" class="term-help" data-term="avgHr" aria-label="Giải thích Avg HR">?</button></th>
-                <th>SpO2<button type="button" class="term-help" data-term="spo2" aria-label="Giải thích SpO2">?</button></th>
-                <th>Ghi chú</th>
+                <th>Date</th>
+                <th>Score<button type="button" class="term-help" data-term="sleepScore" aria-label="Explain Sleep Score">?</button></th>
+                <th>Duration</th>
+                <th>Window<button type="button" class="term-help" data-term="sleepWindow" aria-label="Explain Sleep Window">?</button></th>
+                <th>Deep<button type="button" class="term-help" data-term="deep" aria-label="Explain Deep Sleep">?</button> / Light<button type="button" class="term-help" data-term="light" aria-label="Explain Light Sleep">?</button> / REM<button type="button" class="term-help" data-term="rem" aria-label="Explain REM Sleep">?</button></th>
+                <th>RHR<button type="button" class="term-help" data-term="rhr" aria-label="Explain Resting HR">?</button> / Avg<button type="button" class="term-help" data-term="avgHr" aria-label="Explain Avg HR">?</button></th>
+                <th>SpO2<button type="button" class="term-help" data-term="spo2" aria-label="Explain SpO2">?</button></th>
+                <th>Note</th>
               </tr>
             </thead>
             <tbody id="logTableBody"></tbody>
@@ -1363,7 +1226,7 @@
     let calMonth = null;
 
     /* ============================================================
-       AMBIENT SKY CANVAS (3-LAYER STARS + SHOOTING STARS)
+       AMBIENT SKY CANVAS: 3-LAYER STARS + CROSS-FLARES + SHOOTERS
        ============================================================ */
     const skyState = { enabled: true, rafId: null, stars: [], shooters: [], nextShooterAt: 0, w: 0, h: 0 };
 
@@ -1385,20 +1248,24 @@
       }
 
       function buildStars() {
-        const count = Math.max(55, Math.min(130, Math.round((skyState.w * skyState.h) / 13000)));
+        const count = Math.max(60, Math.min(140, Math.round((skyState.w * skyState.h) / 12200)));
+        const palette = ['#F8F6EE', '#F0D79A', '#93C5FD'];
         const stars = [];
         for (let i = 0; i < count; i++) {
           const layer = i % 3;
-          const isGold = layer === 2 && i % 4 === 0;
+          const color = layer === 2 ? palette[i % 3] : (i % 5 === 0 ? '#93C5FD' : '#F8F6EE');
+          const isFlare = layer === 2 && i % 9 === 0;
+          const isSparkle = layer === 2 && !isFlare && i % 3 === 0;
           stars.push({
             x: Math.random() * skyState.w,
             y: Math.random() * skyState.h,
-            r: layer === 0 ? 0.7 + Math.random() * 0.5 : layer === 1 ? 1.0 + Math.random() * 0.6 : 1.5 + Math.random() * 0.8,
-            baseAlpha: layer === 0 ? 0.24 : layer === 1 ? 0.46 : 0.76,
+            r: layer === 0 ? 0.7 + Math.random() * 0.45 : layer === 1 ? 1.0 + Math.random() * 0.6 : 1.5 + Math.random() * 0.85,
+            baseAlpha: layer === 0 ? 0.25 : layer === 1 ? 0.48 : 0.82,
             phase: Math.random() * Math.PI * 2,
-            speed: 0.4 + Math.random() * 1.1,
-            sparkle: layer === 2 && i % 3 === 0,
-            color: isGold ? '#F0D79A' : '#F8F6EE',
+            speed: 0.45 + Math.random() * 1.15,
+            sparkle: isSparkle,
+            flare: isFlare,
+            color,
           });
         }
         skyState.stars = stars;
@@ -1423,11 +1290,12 @@
           y: skyState.h * (0.04 + Math.random() * 0.26),
           vx: -Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
-          len: 95 + Math.random() * 70,
+          len: 100 + Math.random() * 75,
           life: 0,
           maxLife: 0.65 + Math.random() * 0.35,
+          tint: Math.random() > 0.45 ? '240,215,154' : '147,197,253',
         });
-        skyState.nextShooterAt = now + 5000 + Math.random() * 4800;
+        skyState.nextShooterAt = now + 4800 + Math.random() * 4800;
       }
 
       function drawSparkle(x, y, size, alpha, color) {
@@ -1435,9 +1303,9 @@
         ctx.globalAlpha = alpha;
         ctx.fillStyle = color;
         ctx.shadowColor = color;
-        ctx.shadowBlur = 7;
+        ctx.shadowBlur = 8;
         ctx.beginPath();
-        const inner = size * 0.24;
+        const inner = size * 0.22;
         ctx.moveTo(x, y - size);
         ctx.lineTo(x + inner, y - inner);
         ctx.lineTo(x + size, y);
@@ -1451,6 +1319,45 @@
         ctx.restore();
       }
 
+      function drawCrossFlare(x, y, rayLen, alpha, color) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        // Soft orbital halo glint
+        const halo = ctx.createRadialGradient(x, y, 0, x, y, rayLen * 0.65);
+        halo.addColorStop(0, color);
+        halo.addColorStop(0.28, color + '55');
+        halo.addColorStop(1, 'transparent');
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(x, y, rayLen * 0.65, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Crisp cross-flare burst rays
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 1.1;
+        ctx.lineCap = 'round';
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 10;
+        ctx.beginPath();
+        ctx.moveTo(x - rayLen, y);
+        ctx.lineTo(x + rayLen, y);
+        ctx.moveTo(x, y - rayLen);
+        ctx.lineTo(x, y + rayLen);
+        ctx.stroke();
+
+        // Diagonal subtle micro-glint
+        const diag = rayLen * 0.42;
+        ctx.globalAlpha = alpha * 0.55;
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(x - diag, y - diag);
+        ctx.lineTo(x + diag, y + diag);
+        ctx.moveTo(x + diag, y - diag);
+        ctx.lineTo(x - diag, y + diag);
+        ctx.stroke();
+        ctx.restore();
+      }
+
       let lastTime = performance.now();
       function drawFrame(now, staticOnly = false) {
         const dt = Math.min(0.05, (now - lastTime) / 1000);
@@ -1460,10 +1367,13 @@
 
         for (let i = 0; i < skyState.stars.length; i++) {
           const st = skyState.stars[i];
-          const tw = staticOnly ? 0.8 : 0.55 + 0.45 * Math.sin(t * st.speed + st.phase);
+          const tw = staticOnly ? 0.8 : 0.5 + 0.5 * Math.sin(t * st.speed + st.phase);
           const alpha = st.baseAlpha * tw;
-          if (st.sparkle) drawSparkle(st.x, st.y, st.r * 2.4, alpha, st.color);
-          else {
+          if (st.flare) {
+            drawCrossFlare(st.x, st.y, st.r * (5.2 + tw * 1.8), alpha, st.color);
+          } else if (st.sparkle) {
+            drawSparkle(st.x, st.y, st.r * (2.3 + tw * 0.6), alpha, st.color);
+          } else {
             ctx.beginPath();
             ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
             ctx.fillStyle = st.color;
@@ -1482,17 +1392,17 @@
           sh.y += sh.vy * dt;
           const p = sh.life / sh.maxLife;
           if (p >= 1) { skyState.shooters.splice(i, 1); continue; }
-          const alpha = Math.sin(p * Math.PI) * 0.86;
+          const alpha = Math.sin(p * Math.PI) * 0.9;
           const mag = Math.hypot(sh.vx, sh.vy) || 1;
           const tx = sh.x - (sh.vx / mag) * sh.len;
           const ty = sh.y - (sh.vy / mag) * sh.len;
           const grad = ctx.createLinearGradient(sh.x, sh.y, tx, ty);
           grad.addColorStop(0, `rgba(248,246,238,${alpha.toFixed(3)})`);
-          grad.addColorStop(0.35, `rgba(240,215,154,${(alpha * 0.65).toFixed(3)})`);
-          grad.addColorStop(1, 'rgba(240,215,154,0)');
+          grad.addColorStop(0.35, `rgba(${sh.tint},${(alpha * 0.68).toFixed(3)})`);
+          grad.addColorStop(1, `rgba(${sh.tint},0)`);
           ctx.save();
           ctx.strokeStyle = grad;
-          ctx.lineWidth = 1.6;
+          ctx.lineWidth = 1.7;
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(sh.x, sh.y);
@@ -1510,7 +1420,7 @@
 
       function startLoop() {
         if (skyState.rafId) cancelAnimationFrame(skyState.rafId);
-        skyState.nextShooterAt = performance.now() + 2600;
+        skyState.nextShooterAt = performance.now() + 2400;
         lastTime = performance.now();
         skyState.rafId = requestAnimationFrame(loop);
       }
@@ -1549,25 +1459,29 @@
     }
 
     /* ============================================================
-       HELPERS & TERM GLOSSARY
+       ENGLISH TERM GLOSSARY & HELPERS
        ============================================================ */
     const TERM_GLOSSARY = {
-      sleepScore: ['Sleep Score', 'Điểm tổng hợp chất lượng & độ hồi phục giấc ngủ đêm.'],
-      deep: ['Deep (Ngủ sâu)', 'Giai đoạn hồi phục cơ bắp và tái tạo thể chất mạnh nhất.'],
-      light: ['Light (Ngủ nông)', 'Giai đoạn chuyển tiếp chiếm phần lớn thời gian ngủ.'],
-      rem: ['REM', 'Giai đoạn mơ, xử lý trí nhớ và cảm xúc.'],
-      awake: ['Awake (Thức giấc)', 'Khoảng tỉnh giấc ngắn trong đêm (kể cả lúc không nhớ).'],
-      rhr: ['Resting HR (RHR)', 'Nhịp tim nghỉ thấp nhất, phản ánh nền thể lực & mức độ hồi phục.'],
-      avgHr: ['Avg HR', 'Nhịp tim trung bình suốt thời gian ngủ.'],
-      spo2: ['SpO2', 'Độ bão hòa oxy trong máu khi ngủ (trống nếu đồng hồ chưa bật/ghi).'],
-      sleepDebt: ['Sleep Debt (Nợ ngủ)', 'Tổng chênh lệch thiếu hụt so với mốc ngủ chuẩn 7 ngày.'],
-      sleepWindow: ['Midpoint / Giờ ngủ', 'Khung giờ lên giường – thức dậy và điểm giữa giấc ngủ.'],
+      sleepScore: ['Sleep Score', 'Composite score reflecting overnight sleep quality and recovery.'],
+      deep: ['Deep Sleep', 'Most physically restorative stage for muscle repair and immune recovery.'],
+      light: ['Light Sleep', 'Transitional stage making up the largest share of your sleep cycle.'],
+      rem: ['REM Sleep', 'Dream stage supporting memory consolidation, learning, and emotional balance.'],
+      awake: ['Awake Time', 'Brief awakenings during the night, including moments you may not recall.'],
+      rhr: ['Resting HR (RHR)', 'Lowest resting heart rate, reflecting cardiovascular fitness and recovery.'],
+      avgHr: ['Avg HR', 'Average heart rate across your entire sleep period.'],
+      spo2: ['SpO2', 'Blood oxygen saturation during sleep (blank if tracking is disabled on your watch).'],
+      sleepDebt: ['Sleep Debt', 'Cumulative sleep deficit or surplus versus a 7h 30m/night baseline over 7 days.'],
+      sleepWindow: ['Sleep Window / Midpoint', 'Your bedtime-to-wake window and the midpoint of your sleep cycle.'],
     };
+
+    const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const WEEKDAYS_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
     let activeTermBtn = null;
 
     function helpBtn(key) {
-      return `<button type="button" class="term-help" data-term="${key}" aria-label="Giải thích thuật ngữ">?</button>`;
+      return `<button type="button" class="term-help" data-term="${key}" aria-label="Explain ${key}">?</button>`;
     }
 
     function hideTermPopover() {
@@ -1612,7 +1526,7 @@
     function fmtShortDate(iso) {
       if (!iso) return '—';
       const p = String(iso).split('-');
-      return p.length === 3 ? `${p[2]}/${p[1]}` : iso;
+      return p.length === 3 ? `${MONTHS_SHORT[Number(p[1]) - 1]} ${Number(p[2])}` : iso;
     }
 
     function fmtFullDate(iso) {
@@ -1620,8 +1534,7 @@
       const p = String(iso).split('-');
       if (p.length !== 3) return iso;
       const d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
-      const wk = ['CN', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'];
-      return `${wk[d.getDay()]}, ${p[2]}/${p[1]}/${p[0]}`;
+      return `${WEEKDAYS_SHORT[d.getDay()]}, ${MONTHS_SHORT[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
     }
 
     function esc(str) {
@@ -1644,12 +1557,12 @@
 
     function getScoreTheme(score, totalMin) {
       if ((score != null && Number(score) < 65) || (totalMin != null && Number(totalMin) < 360)) {
-        return { stroke: '#F0A6B8', glow: 'rgba(240,166,184,0.55)', text: '#F7B8C6', label: 'Thiếu ngủ', cls: 'tag-alert' };
+        return { stroke: '#F0A6B8', glow: 'rgba(240,166,184,0.55)', text: '#F7B8C6', label: 'Sleep Deficit', cls: 'tag-alert' };
       }
       if (score != null && Number(score) >= 80) {
-        return { stroke: '#F0D79A', glow: 'rgba(240,215,154,0.62)', text: '#F0D79A', label: 'Phục hồi tốt', cls: 'tag-gold' };
+        return { stroke: '#F0D79A', glow: 'rgba(240,215,154,0.62)', text: '#F0D79A', label: 'Well Rested', cls: 'tag-gold' };
       }
-      return { stroke: '#67B7E1', glow: 'rgba(103,183,225,0.5)', text: '#B4E0F8', label: 'Tạm ổn', cls: 'tag-sapphire' };
+      return { stroke: '#93C5FD', glow: 'rgba(147,197,253,0.52)', text: '#BFDBFE', label: 'Balanced', cls: 'tag-sapphire' };
     }
 
     function getSelectedIndex() {
@@ -1664,7 +1577,7 @@
     }
 
     /* ============================================================
-       SLEEP LETTER MODAL
+       SLEEP LETTER MODAL (100% ENGLISH + COSMIC FLARES)
        ============================================================ */
     function openLetterModal() {
       const modal = document.getElementById('letterModal');
@@ -1700,60 +1613,65 @@
       const bedOff = parseBedtimeOffset(rec.sleepStart);
       const isVeryLate = bedOff !== null && bedOff > 8 * 60;
       const isLate = bedOff !== null && bedOff > 7.5 * 60;
-      const bedSuffix = isVeryLate ? ' (hơi muộn, sau 02:00)' : isLate ? ' (muộn, sau 01:30)' : '';
+      const bedSuffix = isVeryLate ? ' (very late, past 02:00)' : isLate ? ' (late, past 01:30)' : '';
 
       let summaryLine = '';
-      if (theme.label === 'Thiếu ngủ') {
+      if (theme.label === 'Sleep Deficit') {
         summaryLine = totalMin < 360
-          ? `Đêm qua bạn ngủ hơi ngắn (${fmtDuration(totalMin)}), chưa đủ để cơ thể hồi phục trọn vẹn.`
-          : `Đêm qua đạt ${score} điểm với ${fmtDuration(totalMin)} — giấc ngủ còn hơi nông so với nhịp thường ngày.`;
-      } else if (theme.label === 'Phục hồi tốt') {
-        summaryLine = `Một đêm êm dịu với ${score} điểm và ${fmtDuration(totalMin)} ngủ — cơ thể và tâm trí đã được nạp lại năng lượng rất tốt.`;
+          ? `Last night was short at ${fmtDuration(totalMin)}, leaving your body shy of a full restorative cycle.`
+          : `You scored ${score} with ${fmtDuration(totalMin)} of sleep — slightly lighter than your optimal recovery rhythm.`;
+      } else if (theme.label === 'Well Rested') {
+        summaryLine = `A calm, restorative night at ${score} points and ${fmtDuration(totalMin)} — your body and mind recharged smoothly.`;
       } else {
-        summaryLine = `Đêm qua ở mức ổn định (${score ?? '—'} điểm, ${fmtDuration(totalMin)}), chỉ cần thêm chút thư thả trước khi nằm sẽ còn sâu hơn.`;
+        summaryLine = `A steady night at ${score ?? '—'} points and ${fmtDuration(totalMin)} — a gentler wind-down tonight can deepen recovery further.`;
       }
 
       const rhrAll = allRecords.filter((r) => r.restingHr != null);
       const avgRhr = rhrAll.length ? Math.round(rhrAll.reduce((s, r) => s + Number(r.restingHr), 0) / rhrAll.length) : null;
       const sentences = [];
       if (isLate || (bedOff !== null && bedOff > 6.5 * 60)) {
-        sentences.push(`Tối nay thử kéo giờ lên giường sớm hơn khoảng 35–45 phút (quanh ${fmtOffsetClock(bedOff - 40)}) để nhịp sinh học dịu lại.`);
+        sentences.push(`Tonight, try shifting bedtime 35–45 minutes earlier (around ${fmtOffsetClock(bedOff - 40)}) to ease circadian drift.`);
       } else if (debt.isDebt && debt.abs >= 90) {
-        sentences.push(`Tối nay hãy cho mình đi ngủ sớm thêm 30–45 phút để trả dần khoản nợ ngủ ${fmtDuration(debt.abs)} tuần qua.`);
+        sentences.push(`Aim to turn in 30–45 minutes earlier tonight to steadily pay down your ${fmtDuration(debt.abs)} 7-day sleep debt.`);
       } else {
-        sentences.push(`Tối nay cứ giữ đều khung giờ quanh ${rec.sleepStart || '23:00'} để giữ nhịp ngủ đang rất đẹp này.`);
+        sentences.push(`Keep your bedtime anchored near ${rec.sleepStart || '23:00'} tonight to lock in this steady rhythm.`);
       }
 
       if (awakeMin >= 20 || restRatio < 32) {
-        sentences.push('Nhớ dừng caffeine trước ngủ ít nhất 8 tiếng và hạ ánh sáng màn hình khoảng 45 phút trước khi nằm.');
+        sentences.push('Cut caffeine at least 8 hours before bed and dim bright screens 45 minutes before lights out.');
       } else if (totalMin < 360 || (rec.restingHr != null && avgRhr != null && Number(rec.restingHr) - avgRhr >= 3)) {
-        sentences.push('Hôm nay ưu tiên vận động nhẹ hoặc giãn cơ thay vì tập nặng sát tối để nhịp tim nghỉ hạ êm vào đêm nay.');
+        sentences.push('Favor light movement or stretching over intense late workouts today so your resting heart rate settles smoothly tonight.');
       } else {
-        sentences.push('Dành 20 phút đọc sách hoặc thở chậm trước khi tắt đèn sẽ giúp tầng ngủ sâu và REM càng trọn vẹn hơn.');
+        sentences.push('A quiet 20-minute wind-down with reading or slow breathing will further protect your Deep and REM stages.');
       }
 
-      const debtLine = debt.isDebt ? `Nợ ngủ ${fmtDuration(debt.abs)}` : `Dư hồi phục +${fmtDuration(debt.abs)}`;
+      const debtLine = debt.isDebt ? `${fmtDuration(debt.abs)} deficit` : `+${fmtDuration(debt.abs)} surplus`;
 
       document.getElementById('letterSheet').innerHTML = `
         <div class="letter-cosmic-bg" aria-hidden="true">
-          <svg width="100%" height="100%" viewBox="0 0 620 460" preserveAspectRatio="none" style="position:absolute;inset:0;opacity:0.42">
+          <svg width="100%" height="100%" viewBox="0 0 620 460" preserveAspectRatio="none" style="position:absolute;inset:0;opacity:0.52">
             <defs>
               <linearGradient id="shootGrad" x1="100%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stop-color="#F8F6EE" stop-opacity="0.9" />
-                <stop offset="35%" stop-color="#F0D79A" stop-opacity="0.45" />
+                <stop offset="0%" stop-color="#F8F6EE" stop-opacity="0.95" />
+                <stop offset="35%" stop-color="#93C5FD" stop-opacity="0.55" />
                 <stop offset="100%" stop-color="#F0D79A" stop-opacity="0" />
               </linearGradient>
             </defs>
-            <circle cx="565" cy="48" r="118" fill="none" stroke="rgba(224,198,143,0.22)" stroke-width="0.9" stroke-dasharray="3 5" />
-            <circle cx="565" cy="48" r="82" fill="none" stroke="rgba(167,139,250,0.2)" stroke-width="0.8" />
-            <line x1="590" y1="18" x2="430" y2="112" stroke="url(#shootGrad)" stroke-width="1.3" stroke-linecap="round" />
-            <circle cx="590" cy="18" r="2" fill="#F8F6EE" />
+            <circle cx="565" cy="48" r="118" fill="none" stroke="rgba(240,215,154,0.22)" stroke-width="0.9" stroke-dasharray="3 5" />
+            <circle cx="565" cy="48" r="82" fill="none" stroke="rgba(147,197,253,0.24)" stroke-width="0.8" />
+            <line x1="590" y1="18" x2="430" y2="112" stroke="url(#shootGrad)" stroke-width="1.4" stroke-linecap="round" />
+            <!-- Cross-flare glint at corner -->
+            <g class="flare-pulse" transform="translate(590, 18)">
+              <line x1="-10" y1="0" x2="10" y2="0" stroke="#F8F6EE" stroke-width="1" />
+              <line x1="0" y1="-10" x2="0" y2="10" stroke="#F8F6EE" stroke-width="1" />
+              <circle cx="0" cy="0" r="2.2" fill="#F0D79A" />
+            </g>
           </svg>
           <span class="letter-sparkle s1">✦</span>
           <span class="letter-sparkle s2">✦</span>
           <span class="letter-sparkle s3">✦</span>
         </div>
-        <button class="letter-close" id="closeLetterBtn" type="button" aria-label="Đóng thư">×</button>
+        <button class="letter-close" id="closeLetterBtn" type="button" aria-label="Close letter">×</button>
         <div class="letter-body-wrap">
           <div class="letter-ornament">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -1761,16 +1679,16 @@
             </svg>
             <span class="tag ${theme.cls}">${theme.label}</span>
           </div>
-          <h2 class="letter-greeting" id="letterGreeting">Gửi Vũ — Đêm ${rec.date},</h2>
+          <h2 class="letter-greeting" id="letterGreeting">Dear Vu — Night of ${rec.date},</h2>
           <p class="letter-summary">${summaryLine}</p>
           <ul class="letter-stats">
-            <li><strong>Nợ ngủ 7 ngày${helpBtn('sleepDebt')}:</strong> ${debtLine} (chuẩn 7h30/đêm)</li>
-            <li><strong>Deep${helpBtn('deep')} + REM${helpBtn('rem')}:</strong> ${restRatio}% (${deepMin + remMin} phút phục hồi sâu)</li>
-            <li><strong>Giờ ngủ${helpBtn('sleepWindow')}:</strong> ${rec.sleepStart || '--:--'} – ${rec.sleepEnd || '--:--'}${bedSuffix}</li>
+            <li><strong>Sleep Debt (7D)${helpBtn('sleepDebt')}:</strong> ${debtLine} (vs. 7h 30m/night)</li>
+            <li><strong>Deep${helpBtn('deep')} + REM${helpBtn('rem')}:</strong> ${restRatio}% (${deepMin + remMin} min restorative sleep)</li>
+            <li><strong>Sleep Window${helpBtn('sleepWindow')}:</strong> ${rec.sleepStart || '--:--'} – ${rec.sleepEnd || '--:--'}${bedSuffix}</li>
           </ul>
           <p class="letter-advice">${sentences.join(' ')}</p>
           <div class="letter-sign">— Oyasumi Night Note</div>
-          <p class="letter-disclaimer">Phân tích tham khảo từ dữ liệu Garmin, không thay thế tư vấn y tế nếu mất ngủ kéo dài.</p>
+          <p class="letter-disclaimer">Medical disclaimer: Reference analysis from Garmin data, not a substitute for medical advice.</p>
         </div>
       `;
 
@@ -1809,7 +1727,7 @@
 
       document.getElementById('heroCard').innerHTML = `
         <div class="lunar-stage">
-          <svg class="lunar-orbit-svg" viewBox="0 0 184 184" aria-hidden="true">
+          <svg class="lunar-orbit-svg" viewBox="0 0 186 186" aria-hidden="true">
             <defs>
               <filter id="moonGlow" x="-50%" y="-50%" width="200%" height="200%">
                 <feGaussianBlur stdDeviation="2.4" result="blur" />
@@ -1817,14 +1735,18 @@
               </filter>
             </defs>
             <g class="orbit-ring-cw">
-              <circle cx="92" cy="92" r="86" fill="none" stroke="rgba(224,198,143,0.22)" stroke-width="0.9" stroke-dasharray="3 5" />
-              <circle cx="92" cy="6" r="3.8" fill="#F0D79A" filter="url(#moonGlow)" />
-              <path d="M92 175 a3 3 0 1 0 0 5.6 a2.2 3 0 1 1 0 -5.6 Z" fill="#F0D79A" opacity="0.85" />
+              <circle cx="93" cy="93" r="87" fill="none" stroke="rgba(240,215,154,0.24)" stroke-width="0.9" stroke-dasharray="3 5" />
+              <circle cx="93" cy="6" r="3.8" fill="#F0D79A" filter="url(#moonGlow)" />
+              <g class="flare-pulse" transform="translate(180, 93)">
+                <line x1="-6" y1="0" x2="6" y2="0" stroke="#F8F6EE" stroke-width="0.9" />
+                <line x1="0" y1="-6" x2="0" y2="6" stroke="#F8F6EE" stroke-width="0.9" />
+              </g>
+              <path d="M93 177 a3 3 0 1 0 0 5.6 a2.2 3 0 1 1 0 -5.6 Z" fill="#F0D79A" opacity="0.88" />
             </g>
             <g class="orbit-ring-ccw">
-              <circle cx="92" cy="92" r="75" fill="none" stroke="rgba(103,183,225,0.2)" stroke-width="0.8" />
-              <circle cx="17" cy="92" r="2.8" fill="#67B7E1" opacity="0.85" />
-              <circle cx="145" cy="39" r="1.9" fill="#F8F6EE" opacity="0.8" />
+              <circle cx="93" cy="93" r="76" fill="none" stroke="rgba(147,197,253,0.24)" stroke-width="0.8" />
+              <circle cx="17" cy="93" r="2.8" fill="#93C5FD" filter="url(#moonGlow)" />
+              <path d="M147 35 L148.2 38.2 L151.4 39.4 L148.2 40.6 L147 43.8 L145.8 40.6 L142.6 39.4 L145.8 38.2 Z" fill="#93C5FD" opacity="0.9" />
             </g>
           </svg>
           <svg class="score-ring-svg" viewBox="0 0 132 132" style="filter:drop-shadow(0 0 9px ${th.glow})">
@@ -1848,7 +1770,7 @@
               <span>• ${win}${helpBtn('sleepWindow')}</span>
             </div>
             <button class="hero-letter-btn" id="heroLetterBtn" type="button" aria-haspopup="dialog">
-              <span>✉</span><span>Thư của đêm</span>
+              <span>✉</span><span>Sleep Letter</span>
             </button>
           </div>
 
@@ -1861,7 +1783,7 @@
             </div>
           </div>
 
-          ${rec.note ? `<div class="hero-note-line">✦ Ghi chú: ${esc(rec.note)}</div>` : ''}
+          ${rec.note ? `<div class="hero-note-line">✦ Note: ${esc(rec.note)}</div>` : ''}
         </div>
       `;
 
@@ -1879,19 +1801,19 @@
           <div class="kpi-meta">${th.label} • ${fmtShortDate(rec.date)}</div>
         </article>
         <article class="glass lift kpi-card">
-          <div class="kpi-kicker">Tổng ngủ</div>
+          <div class="kpi-kicker">Total Sleep</div>
           <div class="kpi-num">${fmtDuration(rec.totalMinutes)}</div>
-          <div class="kpi-meta">${rec.totalMinutes ?? 0} phút • Thức${helpBtn('awake')} ${awake}m</div>
+          <div class="kpi-meta">${rec.totalMinutes ?? 0} min • Awake${helpBtn('awake')} ${awake}m</div>
         </article>
         <article class="glass lift kpi-card">
-          <div class="kpi-kicker">Nhịp tim nghỉ${helpBtn('rhr')}</div>
+          <div class="kpi-kicker">Resting HR${helpBtn('rhr')}</div>
           <div class="kpi-num">${rec.restingHr != null ? `${rec.restingHr} <span style="font-size:0.5em;color:var(--text-sub)">bpm</span>` : '—'}</div>
           <div class="kpi-meta">${avgHrPart} • ${spo2Part}</div>
         </article>
         <article class="glass lift kpi-card">
-          <div class="kpi-kicker">Nợ ngủ 7 ngày${helpBtn('sleepDebt')}</div>
+          <div class="kpi-kicker">7-Day Sleep Debt${helpBtn('sleepDebt')}</div>
           <div class="kpi-num ${debt.isDebt ? 'alert' : 'gold'}">${debt.isDebt ? `-${fmtDuration(debt.abs)}` : `+${fmtDuration(debt.abs)}`}</div>
-          <div class="kpi-meta">${debt.isDebt ? 'Nợ ngủ' : 'Dư hồi phục'} (chuẩn 7h30)</div>
+          <div class="kpi-meta">${debt.isDebt ? 'Sleep deficit' : 'Recovery surplus'} (7h 30m base)</div>
         </article>
       `;
     }
@@ -1901,9 +1823,9 @@
       tip.innerHTML = `
         <div class="tooltip-title">${fmtFullDate(rec.date)}</div>
         <div class="tooltip-row"><span>Sleep Score</span><strong>${rec.sleepScore ?? '—'}</strong></div>
-        <div class="tooltip-row"><span>Thời lượng</span><strong>${fmtDuration(rec.totalMinutes)}</strong></div>
-        <div class="tooltip-row"><span>Khung giờ</span><strong>${rec.sleepStart || '--:--'} – ${rec.sleepEnd || '--:--'}</strong></div>
-        <div class="tooltip-row"><span>RHR</span><strong>${rec.restingHr != null ? rec.restingHr + ' bpm' : '—'}</strong></div>
+        <div class="tooltip-row"><span>Duration</span><strong>${fmtDuration(rec.totalMinutes)}</strong></div>
+        <div class="tooltip-row"><span>Window</span><strong>${rec.sleepStart || '--:--'} – ${rec.sleepEnd || '--:--'}</strong></div>
+        <div class="tooltip-row"><span>Resting HR</span><strong>${rec.restingHr != null ? rec.restingHr + ' bpm' : '—'}</strong></div>
       `;
       tip.classList.add('visible');
       const cx = evt.touches ? evt.touches[0].clientX : evt.clientX;
@@ -1950,7 +1872,7 @@
             <stop offset="100%" stop-color="#F0D79A" stop-opacity="0.01" />
           </linearGradient>
           <linearGradient id="durBarGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#67B7E1" stop-opacity="0.44" />
+            <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.44" />
             <stop offset="100%" stop-color="#3C507D" stop-opacity="0.12" />
           </linearGradient>
         </defs>
@@ -1958,13 +1880,13 @@
 
       [20, 40, 60, 80, 100].forEach((gv) => {
         const y = yScore(gv);
-        html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${gv === 80 ? 'rgba(240,215,154,0.36)' : 'rgba(217,200,194,0.1)'}" stroke-dasharray="${gv === 80 ? '4 4' : 'none'}" />`;
-        html += `<text x="${padL - 7}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="rgba(217,200,194,0.65)">${gv}</text>`;
+        html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="${gv === 80 ? 'rgba(240,215,154,0.36)' : 'rgba(226,232,240,0.1)'}" stroke-dasharray="${gv === 80 ? '4 4' : 'none'}" />`;
+        html += `<text x="${padL - 7}" y="${y + 3}" text-anchor="end" font-size="9.5" fill="rgba(226,232,240,0.68)">${gv}</text>`;
       });
 
       [0, 3, 6, 9].forEach((h) => {
         if (h * 60 > maxMins) return;
-        html += `<text x="${W - padR + 7}" y="${yMins(h * 60) + 3}" text-anchor="start" font-size="9.5" fill="rgba(103,183,225,0.85)">${h}h</text>`;
+        html += `<text x="${W - padR + 7}" y="${yMins(h * 60) + 3}" text-anchor="start" font-size="9.5" fill="rgba(147,197,253,0.88)">${h}h</text>`;
       });
 
       const slotW = plotW / Math.max(1, ordered.length);
@@ -1984,12 +1906,12 @@
       const step = Math.max(1, Math.ceil(ordered.length / 8));
       ordered.forEach((r, i) => {
         if (i % step === 0 || i === ordered.length - 1) {
-          html += `<text x="${xFor(i).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="9.5" fill="rgba(217,200,194,0.68)">${fmtShortDate(r.date)}</text>`;
+          html += `<text x="${xFor(i).toFixed(1)}" y="${H - 7}" text-anchor="middle" font-size="9.5" fill="rgba(226,232,240,0.7)">${fmtShortDate(r.date)}</text>`;
         }
         const cx = xFor(i);
         if (r.sleepScore != null) {
           const th = getScoreTheme(r.sleepScore, r.totalMinutes);
-          html += `<circle cx="${cx.toFixed(1)}" cy="${yScore(r.sleepScore).toFixed(1)}" r="${r.date === selectedDate ? 5.5 : 3.6}" fill="${th.stroke}" stroke="#0A1026" stroke-width="1.6" />`;
+          html += `<circle cx="${cx.toFixed(1)}" cy="${yScore(r.sleepScore).toFixed(1)}" r="${r.date === selectedDate ? 5.5 : 3.6}" fill="${th.stroke}" stroke="#060B1D" stroke-width="1.6" />`;
         }
         html += `<rect class="chart-hit" data-idx="${i}" x="${(cx - Math.max(10, slotW / 2)).toFixed(1)}" y="${padT}" width="${Math.max(20, slotW).toFixed(1)}" height="${plotH}" fill="transparent" style="cursor:pointer" />`;
       });
@@ -2019,7 +1941,7 @@
       const startDow = (firstDay.getDay() + 6) % 7;
       const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
 
-      let cells = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'].map((d) => `<div class="cal-dow">${d}</div>`).join('');
+      let cells = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((d) => `<div class="cal-dow">${d}</div>`).join('');
       for (let i = 0; i < startDow; i++) cells += '<div></div>';
 
       for (let day = 1; day <= daysInMonth; day++) {
@@ -2027,7 +1949,7 @@
         const rec = byDate[iso];
         if (rec) {
           const th = getScoreTheme(rec.sleepScore, rec.totalMinutes);
-          cells += `<button class="cal-day has-data ${iso === selectedDate ? 'selected' : ''}" data-date="${iso}" type="button" title="${iso}: ${rec.sleepScore ?? '—'} điểm">${day}<span class="cal-dot" style="background:${th.stroke}"></span></button>`;
+          cells += `<button class="cal-day has-data ${iso === selectedDate ? 'selected' : ''}" data-date="${iso}" type="button" title="${iso}: Score ${rec.sleepScore ?? '—'}">${day}<span class="cal-dot" style="background:${th.stroke}"></span></button>`;
         } else {
           cells += `<div class="cal-day">${day}</div>`;
         }
@@ -2035,10 +1957,10 @@
 
       box.innerHTML = `
         <div class="cal-head">
-          <div class="cal-title">Tháng ${calMonth + 1} / ${calYear}</div>
+          <div class="cal-title">${MONTHS_LONG[calMonth]} ${calYear}</div>
           <div class="cal-nav">
-            <button class="cal-nav-btn" id="calPrev" type="button" aria-label="Tháng trước">‹</button>
-            <button class="cal-nav-btn" id="calNext" type="button" aria-label="Tháng sau">›</button>
+            <button class="cal-nav-btn" id="calPrev" type="button" aria-label="Previous month">‹</button>
+            <button class="cal-nav-btn" id="calNext" type="button" aria-label="Next month">›</button>
           </div>
         </div>
         <div class="cal-grid">${cells}</div>
@@ -2072,14 +1994,14 @@
       else if (selectedSort === 'score_asc') list.sort((a, b) => (a.sleepScore ?? 999) - (b.sleepScore ?? 999));
       else list.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 
-      document.getElementById('historyMeta').textContent = `${list.length} đêm • Bấm vào một đêm để cập nhật Hero`;
+      document.getElementById('historyMeta').textContent = `${list.length} ${list.length === 1 ? 'night' : 'nights'} • Click any row to update Hero`;
 
       const tbody = document.getElementById('logTableBody');
       const cards = document.getElementById('logCards');
 
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted)">Không có đêm nào khớp bộ lọc.</td></tr>';
-        cards.innerHTML = '<div class="log-card" style="text-align:center;color:var(--text-muted)">Không có đêm nào khớp bộ lọc.</div>';
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted)">No nights match the current filter.</td></tr>';
+        cards.innerHTML = '<div class="log-card" style="text-align:center;color:var(--text-muted)">No nights match the current filter.</div>';
         return;
       }
 
@@ -2110,13 +2032,13 @@
             <article class="log-card ${r.date === selectedDate ? 'selected' : ''}" data-date="${esc(r.date)}">
               <div class="log-card-top">
                 <div>
-                  <div style="font-weight:700;font-size:14px">${fmtFullDate(r.date)}</div>
+                  <div style="font-weight:600;font-size:14px">${fmtFullDate(r.date)}</div>
                   <div style="font-size:12px;color:var(--text-muted)">${win}</div>
                 </div>
                 <span class="tag ${th.cls}">${r.sleepScore != null && Number(r.sleepScore) >= 80 ? '★ ' : ''}${r.sleepScore ?? '—'}</span>
               </div>
               <div class="log-card-stats">
-                <div><span>Tổng ngủ</span>${fmtDuration(r.totalMinutes)}</div>
+                <div><span>Duration</span>${fmtDuration(r.totalMinutes)}</div>
                 <div><span>Deep${helpBtn('deep')} / REM${helpBtn('rem')}</span>${r.deepMinutes ?? 0}m / ${r.remMinutes ?? 0}m</div>
                 <div><span>RHR${helpBtn('rhr')}</span>${r.restingHr != null ? r.restingHr + ' bpm' : '—'}</div>
               </div>
@@ -2150,8 +2072,8 @@
           <svg width="46" height="46" viewBox="0 0 24 24" fill="none">
             <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" fill="rgba(240,215,154,0.22)" stroke="#F0D79A" stroke-width="1.3" />
           </svg>
-          <h2 style="font-family:var(--font-display);font-size:28px;color:var(--gold-soft);margin:12px 0 8px">Chưa có dữ liệu giấc ngủ</h2>
-          <p style="font-size:13px;color:var(--text-sub)">Hãy chạy <code>./auto_sync.sh</code> hoặc <code>python3 sync.py</code> để đồng bộ dữ liệu thật từ Garmin vào <code>data/sleep.json</code>.</p>
+          <h2 style="font-family:var(--font-display);font-size:24px;color:var(--gold-soft);margin:12px 0 8px">No sleep data yet</h2>
+          <p style="font-size:13px;color:var(--text-sub)">Run <code>./auto_sync.sh</code> or <code>python3 sync.py</code> to sync your Garmin sleep records into <code>data/sleep.json</code>.</p>
         </section>
       `;
     }
