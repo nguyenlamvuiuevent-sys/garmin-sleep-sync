@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <style>
@@ -33,9 +33,9 @@
       --text-sub: #C7D2E0;
       --text-muted: rgba(199, 210, 224, 0.72);
 
-      --alert-bg: rgba(240, 166, 184, 0.12);
-      --alert-border: rgba(240, 166, 184, 0.36);
-      --alert-text: #F7B8C6;
+      --alert-bg: rgba(147, 197, 253, 0.12);
+      --alert-border: rgba(224, 198, 143, 0.44);
+      --alert-text: #CBD5E1;
 
       --hairline: rgba(248, 246, 238, 0.12);
       --hairline-gold: rgba(240, 215, 154, 0.18);
@@ -153,13 +153,21 @@
       z-index: 0;
       opacity: 0.66;
       background:
-        radial-gradient(ellipse 46% 36% at 24% 28%, rgba(147, 197, 253, 0.14) 0%, transparent 72%),
-        radial-gradient(ellipse 52% 40% at 74% 22%, rgba(240, 215, 154, 0.13) 0%, transparent 72%),
-        radial-gradient(ellipse 44% 34% at 50% 44%, rgba(139, 92, 246, 0.18) 0%, transparent 70%);
+        radial-gradient(ellipse 46% 36% at 24% 28%, rgba(125, 211, 252, 0.15) 0%, transparent 72%),
+        radial-gradient(ellipse 52% 40% at 74% 22%, rgba(240, 215, 154, 0.14) 0%, transparent 72%),
+        radial-gradient(ellipse 44% 34% at 50% 44%, rgba(56, 189, 248, 0.16) 0%, transparent 70%);
       filter: blur(36px);
       animation: auroraDrift 28s ease-in-out infinite alternate;
       transition: opacity 0.4s ease;
       will-change: transform;
+    }
+
+    /* Editorial Numeric Typography */
+    .num-font {
+      font-family: var(--font-cinzel);
+      font-variant-numeric: tabular-nums lining-nums;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 14px rgba(240, 215, 154, 0.22), 0 1px 10px rgba(0, 0, 0, 0.55);
     }
 
     @keyframes auroraDrift {
@@ -543,12 +551,13 @@
     }
 
     .score-value {
-      font-family: var(--font-sans);
+      font-family: var(--font-cinzel);
       font-size: 38px;
       font-weight: 700;
       line-height: 0.95;
-      font-variant-numeric: tabular-nums;
-      text-shadow: 0 2px 14px rgba(4, 8, 22, 0.6);
+      letter-spacing: 0.03em;
+      font-variant-numeric: tabular-nums lining-nums;
+      text-shadow: 0 0 18px rgba(240, 215, 154, 0.34), 0 2px 14px rgba(4, 8, 22, 0.6);
     }
 
     .score-label {
@@ -658,13 +667,14 @@
     }
 
     .kpi-num {
-      font-family: var(--font-sans);
+      font-family: var(--font-cinzel);
       font-size: clamp(22px, 2.2vw, 27px);
-      font-weight: 700;
+      font-weight: 600;
+      letter-spacing: 0.03em;
       color: var(--swan);
       line-height: 1.15;
-      font-variant-numeric: tabular-nums;
-      text-shadow: 0 1px 12px rgba(4, 8, 22, 0.58);
+      font-variant-numeric: tabular-nums lining-nums;
+      text-shadow: 0 0 14px rgba(125, 211, 252, 0.2), 0 1px 12px rgba(4, 8, 22, 0.58);
     }
 
     .kpi-num.gold { color: var(--gold-soft); }
@@ -1593,11 +1603,11 @@
     function getScoreTheme(score, totalMin) {
       if ((score != null && Number(score) < 65) || (totalMin != null && Number(totalMin) < 360)) {
         return {
-          stroke: '#FDA4AF',
-          glow: 'rgba(196,181,253,0.62)',
-          aura: 'rgba(253,164,175,0.28)',
-          auraOuter: 'rgba(196,181,253,0.2)',
-          text: '#FDA4AF',
+          stroke: '#93C5FD',
+          glow: 'rgba(147,197,253,0.52)',
+          aura: 'rgba(147,197,253,0.22)',
+          auraOuter: 'rgba(224,198,143,0.14)',
+          text: '#CBD5E1',
           label: 'Deficit',
           cls: 'tag-alert',
         };
@@ -1617,7 +1627,7 @@
         stroke: '#7DD3FC',
         glow: 'rgba(125,211,252,0.65)',
         aura: 'rgba(125,211,252,0.3)',
-        auraOuter: 'rgba(125,211,252,0.15)',
+        auraOuter: 'rgba(56,189,248,0.15)',
         text: '#BAE6FD',
         label: 'Balanced',
         cls: 'tag-sapphire',
@@ -1834,9 +1844,9 @@
         <div class="hero-info">
           <div class="hero-head-row">
             <div class="hero-window-row">
-              <strong>${fmtDuration(rec.totalMinutes)}</strong>
-              <span>• ${win}${helpBtn('sleepWindow')}</span>
-              <span>• ${rec.restingHr != null ? `${rec.restingHr} bpm` : '—'}${helpBtn('rhr')}</span>
+              <strong class="num-font">${fmtDuration(rec.totalMinutes)}</strong>
+              <span>• <span class="num-font">${win}</span>${helpBtn('sleepWindow')}</span>
+              <span>• <span class="num-font">${rec.restingHr != null ? `${rec.restingHr} bpm` : '—'}</span>${helpBtn('rhr')}</span>
             </div>
             <button class="hero-letter-btn" id="heroLetterBtn" type="button" aria-haspopup="dialog" aria-label="Open Sleep Letter">
               <span aria-hidden="true">✉</span><span>Letter</span>
@@ -1848,7 +1858,7 @@
               ${stageItems.filter((it) => it.mins > 0).map((it) => `<div class="stage-seg" style="width:${it.pct.toFixed(2)}%;background:${it.bg}" title="${it.name}: ${it.mins}m (${Math.round(it.pct)}%)"></div>`).join('')}
             </div>
             <div class="stages-legend" style="margin-top:10px">
-              ${stageItems.map((it) => `<span class="stage-leg-item"><i class="dot" style="background:${it.dot}"></i>${it.name}${helpBtn(it.key)} <strong>${it.mins}m</strong></span>`).join('')}
+              ${stageItems.map((it) => `<span class="stage-leg-item"><i class="dot" style="background:${it.dot}"></i>${it.name}${helpBtn(it.key)} <strong class="num-font">${it.mins}m</strong></span>`).join('')}
             </div>
           </div>
 
@@ -2073,12 +2083,12 @@
           return `
             <tr class="${r.date === selectedDate ? 'selected' : ''}" data-date="${esc(r.date)}">
               <td class="td-date">${fmtShortDate(r.date)}</td>
-              <td><span class="tag ${th.cls}">${r.sleepScore != null && Number(r.sleepScore) >= 80 ? '★ ' : ''}${r.sleepScore ?? '—'}</span></td>
-              <td><strong style="color:var(--swan)">${fmtDuration(r.totalMinutes)}</strong></td>
-              <td>${win}</td>
-              <td>${r.deepMinutes ?? 0} / ${r.lightMinutes ?? 0} / ${r.remMinutes ?? 0}m</td>
-              <td>${r.restingHr != null ? `${r.restingHr} bpm` : '—'}</td>
-              <td>${r.avgSpo2 != null ? `${r.avgSpo2}%` : '—'}</td>
+              <td><span class="tag num-font ${th.cls}">${r.sleepScore != null && Number(r.sleepScore) >= 80 ? '★ ' : ''}${r.sleepScore ?? '—'}</span></td>
+              <td class="num-font"><strong style="color:var(--swan)">${fmtDuration(r.totalMinutes)}</strong></td>
+              <td class="num-font">${win}</td>
+              <td class="num-font">${r.deepMinutes ?? 0} / ${r.lightMinutes ?? 0} / ${r.remMinutes ?? 0}m</td>
+              <td class="num-font">${r.restingHr != null ? `${r.restingHr} bpm` : '—'}</td>
+              <td class="num-font">${r.avgSpo2 != null ? `${r.avgSpo2}%` : '—'}</td>
             </tr>
           `;
         })
@@ -2098,9 +2108,9 @@
                 <span class="tag ${th.cls}">${r.sleepScore != null && Number(r.sleepScore) >= 80 ? '★ ' : ''}${r.sleepScore ?? '—'}</span>
               </div>
               <div class="log-card-stats">
-                <div><span>Duration</span>${fmtDuration(r.totalMinutes)}</div>
-                <div><span>Deep${helpBtn('deep')} / REM${helpBtn('rem')}</span>${r.deepMinutes ?? 0}m / ${r.remMinutes ?? 0}m</div>
-                <div><span>RHR${helpBtn('rhr')}</span>${r.restingHr != null ? r.restingHr + ' bpm' : '—'}</div>
+                <div><span>Duration</span><strong class="num-font">${fmtDuration(r.totalMinutes)}</strong></div>
+                <div><span>Deep${helpBtn('deep')} / REM${helpBtn('rem')}</span><strong class="num-font">${r.deepMinutes ?? 0}m / ${r.remMinutes ?? 0}m</strong></div>
+                <div><span>RHR${helpBtn('rhr')}</span><strong class="num-font">${r.restingHr != null ? r.restingHr + ' bpm' : '—'}</strong></div>
               </div>
             </article>
           `;
