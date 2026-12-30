@@ -18,6 +18,7 @@ import json
 import os
 import random
 import sys
+import time
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
@@ -287,8 +288,20 @@ def generate_demo_records(days: int) -> list[dict[str, Any]]:
     return records
 
 
-def fetch_garmin_records(days: int) -> list[dict[str, Any]]:
-    """Đăng nhập Garmin Connect và kéo dữ liệu giấc ngủ trong `days` ngày gần nhất (GMT+7)."""
+def iter_date_chunks(start_d: date, end_d: date, chunk_days: int = 30) -> list[tuple[date, date]]:
+    """Chia khoảng [start_d, end_d] thành các đoạn tối đa `chunk_days` ngày."""
+    chunks: list[tuple[date, date]] = []
+    cur = start_d
+    step = max(1, chunk_days)
+    while cur <= end_d:
+        chunk_end = min(end_d, cur + timedelta(days=step - 1))
+        chunks.append((cur, chunk_end))
+        cur = chunk_end + timedelta(days=1)
+    return chunks
+
+
+def login_garmin_client() -> Any:
+    """Đăng nhập Garmin Connect 1 lần và trả về client dùng chung."""
     email = os.environ.get("GARMIN_EMAIL", "").strip()
     password = os.environ.get("GARMIN_PASSWORD", "").strip()
 
@@ -314,6 +327,7 @@ def fetch_garmin_records(days: int) -> list[dict[str, Any]]:
         client = Garmin(email, password)
         client.login()
         print("[OK] Đăng nhập Garmin Connect thành công.")
+        return client
     except GarminConnectAuthenticationError:
         print("[LỖI] Sai thông tin đăng nhập Garmin Connect (hoặc tài khoản yêu cầu MFA).")
         sys.exit(1)
@@ -324,35 +338,67 @@ def fetch_garmin_records(days: int) -> list[dict[str, Any]]:
         print(f"[LỖI] Đăng nhập Garmin Connect thất bại: {type(exc).__name__}")
         sys.exit(1)
 
-    today = get_vietnam_today()
+
+def fetch_garmin_chunk(
+    client: Any,
+    start_d: date,
+    end_d: date,
+    delay_sec: float = 0.2,
+    verbose: bool = True,
+) -> list[dict[str, Any]]:
+    """Kéo dữ liệu giấc ngủ cho 1 khoảng ngày [start_d, end_d] trên client đã login."""
+    from garminconnect import GarminConnectConnectionError, GarminConnectTooManyRequestsError
+
     records: list[dict[str, Any]] = []
+    cur = start_d
+    while cur <= end_d:
+        date_str = cur.strftime("%Y-%m-%d")
+        raw_data = None
+        for attempt in range(2):
+            try:
+                raw_data = client.get_sleep_data(date_str)
+                break
+            except GarminConnectTooManyRequestsError:
+                if attempt == 0:
+                    print(f"[WARN] Rate limit (429) tại {date_str}, chờ 6s rồi thử lại...")
+                    time.sleep(6.0)
+                else:
+                    print(f"[WARN] Vẫn bị 429 tại {date_str}. Bỏ qua ngày này.")
+            except GarminConnectConnectionError as exc:
+                if attempt == 0:
+                    time.sleep(2.0)
+                else:
+                    print(f"[WARN] Lỗi kết nối Garmin ngày {date_str}: {type(exc).__name__}. Bỏ qua.")
+            except Exception as exc:
+                print(f"[WARN] Không lấy được dữ liệu ngày {date_str}: {type(exc).__name__}. Bỏ qua.")
+                break
 
-    for offset in range(days):
-        target_date = today - timedelta(days=offset)
-        date_str = target_date.strftime("%Y-%m-%d")
-        print(f"[INFO] Đang lấy dữ liệu giấc ngủ ngày {date_str}...")
-        try:
-            raw_data = client.get_sleep_data(date_str)
-        except (GarminConnectConnectionError, GarminConnectTooManyRequestsError) as exc:
-            print(f"[WARN] Lỗi kết nối Garmin ngày {date_str}: {type(exc).__name__}. Bỏ qua ngày này.")
-            continue
-        except Exception as exc:
-            print(f"[WARN] Không lấy được dữ liệu ngày {date_str}: {type(exc).__name__}. Bỏ qua ngày này.")
-            continue
-
-        record = extract_sleep_record(raw_data, target_date)
+        record = extract_sleep_record(raw_data, cur)
         if record is not None:
             records.append(record)
-            print(
-                f"[OK] {date_str}: score={record['sleepScore']}, "
-                f"total={record['totalMinutes']}m, "
-                f"{record['sleepStart']}→{record['sleepEnd']}"
-            )
-        else:
+            if verbose:
+                print(
+                    f"[OK] {date_str}: score={record['sleepScore']}, "
+                    f"total={record['totalMinutes']}m, "
+                    f"{record['sleepStart']}→{record['sleepEnd']}"
+                )
+        elif verbose:
             print(f"[INFO] Chưa có dữ liệu giấc ngủ ngày {date_str}.")
+
+        if delay_sec > 0:
+            time.sleep(delay_sec)
+        cur += timedelta(days=1)
 
     records.sort(key=lambda r: r["date"], reverse=True)
     return records
+
+
+def fetch_garmin_records(days: int) -> list[dict[str, Any]]:
+    """Đăng nhập Garmin Connect và kéo dữ liệu giấc ngủ trong `days` ngày gần nhất (GMT+7)."""
+    client = login_garmin_client()
+    today = get_vietnam_today()
+    start_d = today - timedelta(days=max(0, days - 1))
+    return fetch_garmin_chunk(client, start_d, today, delay_sec=0.15, verbose=True)
 
 
 def load_existing_records(output_path: Path) -> list[dict[str, Any]]:
@@ -493,6 +539,30 @@ def parse_args() -> argparse.Namespace:
         help=f"Số ngày kéo dữ liệu giấc ngủ gần nhất (mặc định: {default_days}, hoặc biến SYNC_DAYS).",
     )
     parser.add_argument(
+        "--start-date",
+        type=str,
+        default="",
+        help="Ngày bắt đầu kéo dữ liệu (YYYY-MM-DD). Khi đặt sẽ tự chia nhỏ theo --chunk-days.",
+    )
+    parser.add_argument(
+        "--end-date",
+        type=str,
+        default="",
+        help="Ngày kết thúc kéo dữ liệu (YYYY-MM-DD, mặc định hôm nay GMT+7).",
+    )
+    parser.add_argument(
+        "--chunk-days",
+        type=int,
+        default=30,
+        help="Số ngày tối đa mỗi đợt khi chạy theo khoảng ngày (mặc định: 30).",
+    )
+    parser.add_argument(
+        "--delay",
+        type=float,
+        default=0.2,
+        help="Độ trễ (giây) giữa các lần gọi ngày Garmin để tránh 429 (mặc định: 0.2s).",
+    )
+    parser.add_argument(
         "--output",
         type=Path,
         default=DEFAULT_OUTPUT_PATH,
@@ -515,6 +585,61 @@ def main() -> None:
     args = parse_args()
     days = max(1, args.days)
 
+    apps_script_url = (
+        os.environ.get("APPS_SCRIPT_URL", "").strip()
+        or os.environ.get("SHEETS_WEBHOOK_URL", "").strip()
+        or DEFAULT_APPS_SCRIPT_URL
+    )
+
+    if args.start_date and not args.demo:
+        start_d = date.fromisoformat(args.start_date)
+        raw_end = date.fromisoformat(args.end_date) if args.end_date else get_vietnam_today()
+        today = get_vietnam_today()
+        end_d = min(raw_end, today)
+        if end_d < start_d:
+            print(f"[WARN] Khoảng ngày không hợp lệ hoặc nằm trong tương lai: {start_d} → {end_d}")
+            return
+
+        chunks = iter_date_chunks(start_d, end_d, chunk_days=max(1, args.chunk_days))
+        print(
+            f"[INFO] Kéo dữ liệu Garmin từ {start_d} đến {end_d} "
+            f"({len(chunks)} đợt x tối đa {args.chunk_days} ngày, múi giờ {TZ_NAME})...",
+            flush=True,
+        )
+        client = login_garmin_client()
+        existing = load_existing_records(args.output)
+        total_new_fetched = 0
+
+        for idx, (c_start, c_end) in enumerate(chunks, 1):
+            print(f"\n[CHUNK {idx}/{len(chunks)}] {c_start} → {c_end}...", flush=True)
+            chunk_records = fetch_garmin_chunk(
+                client,
+                c_start,
+                c_end,
+                delay_sec=max(0.0, args.delay),
+                verbose=False,
+            )
+            total_new_fetched += len(chunk_records)
+            print(f"[CHUNK {idx}/{len(chunks)}] Lấy được {len(chunk_records)} đêm có dữ liệu.", flush=True)
+
+            if chunk_records:
+                existing = merge_records(existing, chunk_records)
+                save_sleep_json(args.output, existing, is_demo=False)
+                if apps_script_url:
+                    push_to_apps_script(apps_script_url, chunk_records)
+
+            if idx < len(chunks):
+                time.sleep(1.0)
+
+        dates = sorted(r["date"] for r in existing if r.get("date"))
+        print(
+            f"\n[DONE] Hoàn tất {start_d} → {end_d}: kéo được {total_new_fetched} bản ghi trong đợt chạy, "
+            f"tổng trong {args.output} = {len(dates)} ngày "
+            f"(sớm nhất: {dates[0] if dates else '—'}, muộn nhất: {dates[-1] if dates else '—'}).",
+            flush=True,
+        )
+        return
+
     if args.demo:
         print(f"[INFO] Chạy chế độ --demo ({days} ngày, múi giờ {TZ_NAME})...")
         fetched = generate_demo_records(days)
@@ -529,12 +654,6 @@ def main() -> None:
     existing = load_existing_records(args.output)
     merged = merge_records(existing, fetched)
     save_sleep_json(args.output, merged, is_demo=args.demo)
-
-    apps_script_url = (
-        os.environ.get("APPS_SCRIPT_URL", "").strip()
-        or os.environ.get("SHEETS_WEBHOOK_URL", "").strip()
-        or DEFAULT_APPS_SCRIPT_URL
-    )
 
     if args.demo and not args.push_demo:
         print("[INFO] Chế độ --demo: bỏ qua bước POST lên Google Sheet (thêm --push-demo nếu muốn gửi thử).")

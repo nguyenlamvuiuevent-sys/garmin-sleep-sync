@@ -120,7 +120,7 @@
       pointer-events: none;
       z-index: 0;
       background-color: #0A1026;
-      background-image: url('./assets/blue-milky-way-galaxy-4k-7y.jpg') !important;
+      background-image: url('./assets/blue-milky-way-galaxy-4k-7y.jpg?v=2') !important;
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
@@ -140,7 +140,7 @@
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(ellipse at 50% 45%, rgba(10, 16, 38, 0.26) 0%, rgba(10, 16, 38, 0.42) 72%, rgba(6, 11, 29, 0.58) 100%);
+        radial-gradient(ellipse at 50% 45%, rgba(8, 12, 28, 0.30) 0%, rgba(8, 12, 28, 0.36) 72%, rgba(8, 12, 28, 0.42) 100%);
     }
 
     /* Subtle Rotating Background Orbital Celestial Accent */
@@ -171,8 +171,8 @@
       justify-content: center;
       overflow: hidden;
       background:
-        radial-gradient(ellipse 70% 55% at 50% 46%, rgba(20, 43, 82, 0.56) 0%, rgba(10, 16, 38, 0.86) 68%, #060B1D 100%),
-        url('./assets/blue-milky-way-galaxy-4k-7y.jpg') center/cover no-repeat;
+        radial-gradient(ellipse 70% 55% at 50% 46%, rgba(20, 43, 82, 0.48) 0%, rgba(10, 16, 38, 0.80) 68%, #060B1D 100%),
+        url('./assets/blue-milky-way-galaxy-4k-7y.jpg?v=2') center/cover no-repeat;
       cursor: pointer;
       opacity: 1;
       transform: scale(1);
@@ -270,12 +270,26 @@
       pointer-events: none;
     }
 
-    .splash-skip-hint {
+    .splash-action-btn {
+      pointer-events: auto;
+      appearance: none;
+      padding: 6px 14px;
+      min-height: 34px;
+      border-radius: 999px;
+      border: 1px solid rgba(240, 215, 154, 0.34);
+      background: rgba(10, 16, 38, 0.52);
+      color: var(--gold-soft);
       font-family: var(--font-sans);
-      font-size: 11.5px;
+      font-size: 11px;
+      font-weight: 600;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: rgba(226, 232, 240, 0.64);
+      cursor: pointer;
+    }
+
+    .splash-action-btn.skip {
+      border-color: rgba(147, 197, 253, 0.28);
+      color: rgba(226, 232, 240, 0.78);
     }
 
     .splash-mute-btn {
@@ -1448,7 +1462,8 @@
       </div>
     </div>
     <div class="splash-footer">
-      <span class="splash-skip-hint">Tap to skip</span>
+      <button class="splash-action-btn" id="splashSoundBtn" type="button" aria-label="Tap for intro sound">♪ Tap for sound</button>
+      <button class="splash-action-btn skip" id="splashSkipBtn" type="button" aria-label="Skip intro">Skip</button>
       <button class="splash-mute-btn" id="splashMuteBtn" type="button" aria-label="Toggle intro sound" title="Toggle sound">♪</button>
     </div>
   </div>
@@ -2589,15 +2604,16 @@
       });
     }
 
-    function playOyasumiChime() {
+    function playOyasumiChime(force = false) {
       if (splashCtrl.muted || splashCtrl.soundPlayed) return;
+      if (!force && !splashCtrl.active) return;
       const ctx = getSharedAudioCtx();
       if (!ctx) return;
 
       if (ctx.state === 'suspended') {
         ctx.resume().then(() => {
-          if (ctx.state === 'running' && !splashCtrl.soundPlayed && !splashCtrl.muted) {
-            playOyasumiChime();
+          if (ctx.state === 'running' && !splashCtrl.soundPlayed && !splashCtrl.muted && (force || splashCtrl.active)) {
+            playOyasumiChime(true);
           }
         }).catch(() => {});
         return;
@@ -2607,18 +2623,44 @@
       try {
         stopSplashChime();
         splashCtrl.soundPlayed = true;
+        const soundBtn = document.getElementById('splashSoundBtn');
+        if (soundBtn) soundBtn.textContent = '♪ Sound on';
+
         const now = ctx.currentTime;
         const master = ctx.createGain();
         master.gain.setValueAtTime(0.0001, now);
-        master.gain.linearRampToValueAtTime(0.22, now + 0.06);
-        master.gain.exponentialRampToValueAtTime(0.0008, now + 2.9);
+        master.gain.linearRampToValueAtTime(0.24, now + 0.05);
+        master.gain.exponentialRampToValueAtTime(0.0008, now + 3.2);
         master.connect(ctx.destination);
-        const created = [master];
 
-        // Dreamy celesta Cmaj9 arpeggio (C5, E5, G5, B5, D6, E6)
+        // Soft shimmer reverb/delay tail
+        const delay = ctx.createDelay(1.0);
+        delay.delayTime.setValueAtTime(0.24, now);
+        const fbGain = ctx.createGain();
+        fbGain.gain.setValueAtTime(0.32, now);
+        const wetFilter = ctx.createBiquadFilter();
+        wetFilter.type = 'lowpass';
+        wetFilter.frequency.setValueAtTime(2600, now);
+        const wetGain = ctx.createGain();
+        wetGain.gain.setValueAtTime(0.38, now);
+
+        delay.connect(wetFilter);
+        wetFilter.connect(fbGain);
+        fbGain.connect(delay);
+        wetFilter.connect(wetGain);
+        wetGain.connect(master);
+
+        const dryBus = ctx.createGain();
+        dryBus.gain.setValueAtTime(1.0, now);
+        dryBus.connect(master);
+        dryBus.connect(delay);
+
+        const created = [master, delay, fbGain, wetFilter, wetGain, dryBus];
+
+        // Crisp sparkling celesta Cmaj9 arpeggio (C5, E5, G5, B5, D6, E6)
         const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1318.51];
         notes.forEach((freq, idx) => {
-          const t0 = now + idx * 0.16;
+          const t0 = now + idx * 0.14;
           const osc = ctx.createOscillator();
           const over = ctx.createOscillator();
           const g = ctx.createGain();
@@ -2628,21 +2670,21 @@
           over.frequency.setValueAtTime(freq * 2, t0);
 
           const overGain = ctx.createGain();
-          overGain.gain.setValueAtTime(0.18, t0);
+          overGain.gain.setValueAtTime(0.22, t0);
 
           g.gain.setValueAtTime(0.0001, t0);
-          g.gain.linearRampToValueAtTime(0.24 - idx * 0.02, t0 + 0.02);
-          g.gain.exponentialRampToValueAtTime(0.0005, t0 + 1.55);
+          g.gain.linearRampToValueAtTime(0.26 - idx * 0.018, t0 + 0.015);
+          g.gain.exponentialRampToValueAtTime(0.0005, t0 + 1.65);
 
           osc.connect(g);
           over.connect(overGain);
           overGain.connect(g);
-          g.connect(master);
+          g.connect(dryBus);
 
           osc.start(t0);
           over.start(t0);
-          osc.stop(t0 + 1.65);
-          over.stop(t0 + 1.65);
+          osc.stop(t0 + 1.75);
+          over.stop(t0 + 1.75);
           created.push(osc, over);
         });
 
@@ -2653,12 +2695,12 @@
           pad.type = 'sine';
           pad.frequency.setValueAtTime(freq, now);
           pg.gain.setValueAtTime(0.0001, now);
-          pg.gain.linearRampToValueAtTime(0.045, now + 0.9);
-          pg.gain.exponentialRampToValueAtTime(0.0005, now + 2.75);
+          pg.gain.linearRampToValueAtTime(0.055, now + 0.85);
+          pg.gain.exponentialRampToValueAtTime(0.0005, now + 2.9);
           pad.connect(pg);
-          pg.connect(master);
+          pg.connect(dryBus);
           pad.start(now);
-          pad.stop(now + 2.8);
+          pad.stop(now + 3.0);
           created.push(pad);
         });
 
@@ -2678,12 +2720,12 @@
 
         const ng = ctx.createGain();
         ng.gain.setValueAtTime(0.0001, now + 0.15);
-        ng.gain.linearRampToValueAtTime(0.07, now + 0.32);
+        ng.gain.linearRampToValueAtTime(0.08, now + 0.32);
         ng.gain.exponentialRampToValueAtTime(0.0005, now + 0.78);
 
         noise.connect(filter);
         filter.connect(ng);
-        ng.connect(master);
+        ng.connect(dryBus);
         noise.start(now + 0.15);
         noise.stop(now + 0.8);
         created.push(noise);
@@ -2979,12 +3021,13 @@
       } catch (_) {}
     }
 
-    function unlockSharedAudio() {
+    function unlockSharedAudio(forceChime = false) {
       const ctx = getSharedAudioCtx();
       if (!ctx) return;
+      const shouldChime = (forceChime || splashCtrl.active) && !splashCtrl.soundPlayed && !splashCtrl.muted;
       const onUnlocked = () => {
-        if (splashCtrl.active && !splashCtrl.soundPlayed && !splashCtrl.muted) {
-          playOyasumiChime();
+        if (shouldChime && !splashCtrl.soundPlayed && !splashCtrl.muted) {
+          playOyasumiChime(true);
         }
         if (ambientAudio.wantEnabled && !ambientAudio.running) {
           buildAmbientNodes(ctx);
@@ -2999,8 +3042,26 @@
 
     function bindSplashControls() {
       const el = document.getElementById('splashOverlay');
+      const soundBtn = document.getElementById('splashSoundBtn');
+      const skipBtn = document.getElementById('splashSkipBtn');
       const muteBtn = document.getElementById('splashMuteBtn');
       const replayBtn = document.getElementById('replaySplashBtn');
+
+      soundBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (splashCtrl.muted) {
+          splashCtrl.muted = false;
+          localStorage.setItem('oyasumi_sound_muted', '0');
+          updateSplashMuteUI();
+        }
+        unlockSharedAudio(true);
+      });
+
+      skipBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        unlockSharedAudio(true);
+        dismissSplash();
+      });
 
       muteBtn?.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -3008,22 +3069,25 @@
         localStorage.setItem('oyasumi_sound_muted', splashCtrl.muted ? '1' : '0');
         updateSplashMuteUI();
         if (splashCtrl.muted) stopSplashChime();
-        else unlockSharedAudio();
+        else unlockSharedAudio(true);
       });
 
       el?.addEventListener('click', () => {
-        unlockSharedAudio();
-        dismissSplash();
+        const hadSound = splashCtrl.soundPlayed;
+        unlockSharedAudio(true);
+        if (hadSound) dismissSplash();
       });
 
       replayBtn?.addEventListener('click', () => {
-        unlockSharedAudio();
+        const sb = document.getElementById('splashSoundBtn');
+        if (sb) sb.textContent = '♪ Tap for sound';
         startSplash(true);
+        unlockSharedAudio(true);
       });
 
       // Unlock shared WebAudio context on very first gesture anywhere on the page
-      ['pointerdown', 'click', 'keydown'].forEach((evtName) => {
-        window.addEventListener(evtName, unlockSharedAudio, { passive: true });
+      ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evtName) => {
+        window.addEventListener(evtName, () => unlockSharedAudio(false), { passive: true });
       });
     }
 
