@@ -1,51 +1,162 @@
+#!/usr/bin/env python3
+"""
+OYASUMI TRACKLOG — Garmin Connect Sleep Sync
+
+- Kéo dữ liệu giấc ngủ từ Garmin Connect (mặc định SYNC_DAYS=7, múi giờ GMT+7).
+- Chuẩn hóa đúng 13 cột của tab RAW_DATA:
+  date | sleepScore | totalMinutes | deepMinutes | lightMinutes | remMinutes |
+  awakeMinutes | avgHr | restingHr | avgSpo2 | sleepStart | sleepEnd | note
+- Merge không trùng theo `date` (YYYY-MM-DD) vào `data/sleep.json` (mới nhất lên đầu).
+- Nếu có `APPS_SCRIPT_URL`, POST JSON `{sheetName: "RAW_DATA", records: [...]}` lên Google Sheets.
+- Hỗ trợ `--demo` để test local an toàn khi chưa có Garmin credentials.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
 import os
+import random
 import sys
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
+from pathlib import Path
+from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-import requests
-from garminconnect import (
-    Garmin,
-    GarminConnectAuthenticationError,
-    GarminConnectConnectionError,
-    GarminConnectTooManyRequestsError,
+TZ_NAME = "Asia/Ho_Chi_Minh"
+SHEET_NAME = "RAW_DATA"
+DEFAULT_SYNC_DAYS = 7
+DEFAULT_APPS_SCRIPT_URL = (
+    "https://script.google.com/macros/s/"
+    "AKfycbyhNgR946JHnxEmDCjEk3uOzQd-lvnScVkTXmhtHSQCEEtBVQA4SlzCjkbitxbJKPq3/exec"
 )
+DEFAULT_OUTPUT_PATH = Path(__file__).resolve().parent / "data" / "sleep.json"
+
+COLUMNS = [
+    "date",
+    "sleepScore",
+    "totalMinutes",
+    "deepMinutes",
+    "lightMinutes",
+    "remMinutes",
+    "awakeMinutes",
+    "avgHr",
+    "restingHr",
+    "avgSpo2",
+    "sleepStart",
+    "sleepEnd",
+    "note",
+]
 
 
-def get_vietnam_today():
-    """Trả về đối tượng date của ngày hôm nay theo múi giờ Asia/Ho_Chi_Minh (UTC+7)."""
+def get_tz() -> timezone | ZoneInfo:
     try:
-        tz = ZoneInfo("Asia/Ho_Chi_Minh")
+        return ZoneInfo(TZ_NAME)
     except ZoneInfoNotFoundError:
-        tz = timezone(timedelta(hours=7))
-    return datetime.now(tz).date()
+        return timezone(timedelta(hours=7))
 
 
-def load_env_config():
-    """Đọc biến môi trường bắt buộc (không hardcode, không in ra log)."""
-    email = os.environ.get("GARMIN_EMAIL", "").strip()
-    password = os.environ.get("GARMIN_PASSWORD", "").strip()
-    webhook_url = os.environ.get("SHEETS_WEBHOOK_URL", "").strip()
-
-    missing = []
-    if not email:
-        missing.append("GARMIN_EMAIL")
-    if not password:
-        missing.append("GARMIN_PASSWORD")
-    if not webhook_url:
-        missing.append("SHEETS_WEBHOOK_URL")
-
-    if missing:
-        print(f"[LỖI] Thiếu biến môi trường bắt buộc: {', '.join(missing)}")
-        sys.exit(1)
-
-    return email, password, webhook_url
+def get_vietnam_now() -> datetime:
+    return datetime.now(get_tz())
 
 
-def extract_sleep_payload(raw_data, target_date):
+def get_vietnam_today() -> date:
+    return get_vietnam_now().date()
+
+
+def to_int_or_none(value: Any) -> int | None:
+    if value is None or value == "":
+        return None
+    try:
+        return int(round(float(value)))
+    except (TypeError, ValueError):
+        return None
+
+
+def to_float_or_none(value: Any, ndigits: int = 1) -> float | None:
+    if value is None or value == "":
+        return None
+    try:
+        num = round(float(value), ndigits)
+        return int(num) if num.is_integer() else num
+    except (TypeError, ValueError):
+        return None
+
+
+def format_timestamp_hhmm(gmt_ms: Any, local_ms: Any = None) -> str:
+    """Chuyển epoch milliseconds sang chuỗi HH:MM theo GMT+7."""
+    if gmt_ms is not None:
+        try:
+            dt = datetime.fromtimestamp(float(gmt_ms) / 1000.0, tz=timezone.utc).astimezone(get_tz())
+            return dt.strftime("%H:%M")
+        except (TypeError, ValueError, OSError):
+            pass
+
+    if local_ms is not None:
+        try:
+            # Garmin *TimestampLocal thường được encode theo UTC với offset local đã cộng sẵn
+            dt = datetime.fromtimestamp(float(local_ms) / 1000.0, tz=timezone.utc)
+            return dt.strftime("%H:%M")
+        except (TypeError, ValueError, OSError):
+            pass
+
+    return ""
+
+
+def compute_avg_from_series(series: Any, value_keys: tuple[str, ...] = ("value", "spo2Reading")) -> float | None:
+    """Tính trung bình từ mảng điểm đo Garmin (nếu trường tổng hợp không có sẵn)."""
+    if not isinstance(series, list) or not series:
+        return None
+
+    vals: list[float] = []
+    for item in series:
+        if isinstance(item, dict):
+            for key in value_keys:
+                raw = item.get(key)
+                if raw is not None:
+                    try:
+                        num = float(raw)
+                        if num > 0:
+                            vals.append(num)
+                            break
+                    except (TypeError, ValueError):
+                        pass
+        elif isinstance(item, (list, tuple)) and len(item) >= 2:
+            try:
+                num = float(item[1])
+                if num > 0:
+                    vals.append(num)
+            except (TypeError, ValueError):
+                pass
+
+    if not vals:
+        return None
+    return sum(vals) / len(vals)
+
+
+def normalize_record(record: dict[str, Any]) -> dict[str, Any]:
+    """Đảm bảo bản ghi có đúng 13 trường theo thứ tự cột RAW_DATA."""
+    return {
+        "date": str(record.get("date", "")).strip(),
+        "sleepScore": to_int_or_none(record.get("sleepScore")),
+        "totalMinutes": to_int_or_none(record.get("totalMinutes")) or 0,
+        "deepMinutes": to_int_or_none(record.get("deepMinutes")) or 0,
+        "lightMinutes": to_int_or_none(record.get("lightMinutes")) or 0,
+        "remMinutes": to_int_or_none(record.get("remMinutes")) or 0,
+        "awakeMinutes": to_int_or_none(record.get("awakeMinutes")) or 0,
+        "avgHr": to_int_or_none(record.get("avgHr")),
+        "restingHr": to_int_or_none(record.get("restingHr")),
+        "avgSpo2": to_float_or_none(record.get("avgSpo2"), ndigits=1),
+        "sleepStart": str(record.get("sleepStart") or "").strip(),
+        "sleepEnd": str(record.get("sleepEnd") or "").strip(),
+        "note": str(record.get("note") or "").strip(),
+    }
+
+
+def extract_sleep_record(raw_data: Any, target_date: date) -> dict[str, Any] | None:
     """
-    Trích xuất dữ liệu giấc ngủ từ Garmin Connect.
-    Trả về dict payload nếu có dữ liệu hợp lệ, ngược lại trả về None.
+    Trích xuất 13 trường chuẩn RAW_DATA từ payload Garmin Connect `get_sleep_data`.
+    Trả về None nếu ngày đó chưa có dữ liệu giấc ngủ hợp lệ.
     """
     if not isinstance(raw_data, dict):
         return None
@@ -60,103 +171,143 @@ def extract_sleep_payload(raw_data, target_date):
     awake_sec = dto.get("awakeSleepSeconds") or 0
     total_sec = dto.get("sleepTimeSeconds") or (deep_sec + light_sec + rem_sec)
 
-    # Nếu tổng thời gian ngủ bằng 0 thì coi như đồng hồ chưa đồng bộ dữ liệu ngày này
     if not total_sec or total_sec <= 0:
         return None
 
-    sleep_score = ""
+    sleep_score = None
     sleep_scores = dto.get("sleepScores")
     if isinstance(sleep_scores, dict):
         overall = sleep_scores.get("overall")
         if isinstance(overall, dict) and overall.get("value") is not None:
-            sleep_score = int(round(float(overall["value"])))
-    elif dto.get("sleepScore") is not None:
-        sleep_score = int(round(float(dto["sleepScore"])))
+            sleep_score = to_int_or_none(overall.get("value"))
+    if sleep_score is None and dto.get("sleepScore") is not None:
+        sleep_score = to_int_or_none(dto.get("sleepScore"))
 
-    return {
-        "date": target_date.strftime("%Y-%m-%d"),
-        "tab_name": f"T{target_date.month}_{target_date.year}",
-        "sleep_score": sleep_score,
-        "total_hours": round(total_sec / 3600.0, 2),
-        "deep_hours": round(deep_sec / 3600.0, 2),
-        "light_hours": round(light_sec / 3600.0, 2),
-        "rem_hours": round(rem_sec / 3600.0, 2),
-        "awake_mins": int(round(awake_sec / 60.0)),
-        "note": "",
-    }
-
-
-def fetch_latest_sleep_data(client):
-    """Lấy dữ liệu giấc ngủ hôm nay (UTC+7); nếu chưa có thì fallback sang hôm qua."""
-    today = get_vietnam_today()
-    yesterday = today - timedelta(days=1)
-
-    for label, target_date in [("hôm nay", today), ("hôm qua (fallback)", yesterday)]:
-        date_str = target_date.strftime("%Y-%m-%d")
-        print(f"[INFO] Đang lấy dữ liệu giấc ngủ ngày {date_str} ({label})...")
-        try:
-            raw_data = client.get_sleep_data(date_str)
-        except (GarminConnectConnectionError, GarminConnectTooManyRequestsError) as exc:
-            print(f"[LỖI] Lỗi kết nối Garmin Connect khi lấy ngày {date_str}: {type(exc).__name__}")
-            raise
-        except Exception as exc:
-            print(f"[LỖI] Lỗi không xác định khi lấy dữ liệu ngày {date_str}: {type(exc).__name__}")
-            raise
-
-        payload = extract_sleep_payload(raw_data, target_date)
-        if payload is not None:
-            print(f"[OK] Đã tìm thấy dữ liệu giấc ngủ ngày {date_str}.")
-            return payload
-
-        print(f"[WARN] Chưa có dữ liệu giấc ngủ cho ngày {date_str}.")
-
-    return None
-
-
-def send_to_google_sheets(webhook_url, payload):
-    """Gửi payload JSON sang Google Apps Script Webhook (không in URL ra log)."""
-    print(
-        f"[INFO] Đang gửi dữ liệu ngày {payload['date']} tới tab {payload['tab_name']} "
-        f"(Điểm: {payload['sleep_score']}, Tổng: {payload['total_hours']}h)..."
+    avg_hr = (
+        to_int_or_none(dto.get("averageHeartRate"))
+        or to_int_or_none(raw_data.get("averageHeartRate"))
+        or to_int_or_none(compute_avg_from_series(raw_data.get("sleepHeartRate")))
     )
-    try:
-        response = requests.post(
-            webhook_url,
-            json=payload,
-            timeout=30,
-            allow_redirects=True,
+    resting_hr = (
+        to_int_or_none(raw_data.get("restingHeartRate"))
+        or to_int_or_none(dto.get("restingHeartRate"))
+    )
+    avg_spo2 = (
+        to_float_or_none(dto.get("averageSpO2Value"), ndigits=1)
+        or to_float_or_none(raw_data.get("averageSpO2Value"), ndigits=1)
+        or to_float_or_none(compute_avg_from_series(raw_data.get("wellnessEpochSPO2DataDTOList")), ndigits=1)
+    )
+
+    sleep_start = format_timestamp_hhmm(
+        dto.get("sleepStartTimestampGMT"),
+        dto.get("sleepStartTimestampLocal"),
+    )
+    sleep_end = format_timestamp_hhmm(
+        dto.get("sleepEndTimestampGMT"),
+        dto.get("sleepEndTimestampLocal"),
+    )
+
+    return normalize_record(
+        {
+            "date": target_date.strftime("%Y-%m-%d"),
+            "sleepScore": sleep_score,
+            "totalMinutes": round(total_sec / 60.0),
+            "deepMinutes": round(deep_sec / 60.0),
+            "lightMinutes": round(light_sec / 60.0),
+            "remMinutes": round(rem_sec / 60.0),
+            "awakeMinutes": round(awake_sec / 60.0),
+            "avgHr": avg_hr,
+            "restingHr": resting_hr,
+            "avgSpo2": avg_spo2,
+            "sleepStart": sleep_start,
+            "sleepEnd": sleep_end,
+            "note": "",
+        }
+    )
+
+
+def generate_demo_records(days: int) -> list[dict[str, Any]]:
+    """Sinh dữ liệu mẫu thực tế theo GMT+7 để test local an toàn."""
+    rng = random.Random(20261230)
+    today = get_vietnam_today()
+    sample_notes = [
+        "Ngủ sâu tốt, không thức giấc giữa đêm",
+        "",
+        "Chạy nhẹ buổi chiều, hồi phục nhanh",
+        "",
+        "Ngủ hơi muộn do làm việc",
+        "",
+        "Đọc sách 20 phút trước khi ngủ",
+    ]
+    records: list[dict[str, Any]] = []
+
+    for offset in range(days):
+        target = today - timedelta(days=offset)
+        total_min = rng.randint(365, 485)
+        deep_min = int(round(total_min * rng.uniform(0.16, 0.25)))
+        rem_min = int(round(total_min * rng.uniform(0.19, 0.27)))
+        light_min = max(60, total_min - deep_min - rem_min)
+        awake_min = rng.randint(4, 28)
+
+        score_base = 60 + int((total_min - 360) * 0.22) + int((deep_min - 65) * 0.15) - int(awake_min * 0.25)
+        sleep_score = max(52, min(96, score_base + rng.randint(-4, 4)))
+
+        resting_hr = rng.randint(48, 56)
+        avg_hr = resting_hr + rng.randint(3, 9)
+        avg_spo2 = round(rng.uniform(95.5, 98.8), 1)
+
+        start_hour = rng.choice([22, 23, 23, 0])
+        start_minute = rng.choice([5, 15, 25, 35, 45, 55])
+        start_dt = datetime(target.year, target.month, target.day, start_hour, start_minute, tzinfo=get_tz())
+        if start_hour >= 20:
+            start_dt -= timedelta(days=1)
+        end_dt = start_dt + timedelta(minutes=total_min + awake_min)
+
+        records.append(
+            normalize_record(
+                {
+                    "date": target.strftime("%Y-%m-%d"),
+                    "sleepScore": sleep_score,
+                    "totalMinutes": total_min,
+                    "deepMinutes": deep_min,
+                    "lightMinutes": light_min,
+                    "remMinutes": rem_min,
+                    "awakeMinutes": awake_min,
+                    "avgHr": avg_hr,
+                    "restingHr": resting_hr,
+                    "avgSpo2": avg_spo2,
+                    "sleepStart": start_dt.strftime("%H:%M"),
+                    "sleepEnd": end_dt.strftime("%H:%M"),
+                    "note": sample_notes[offset % len(sample_notes)],
+                }
+            )
         )
-    except requests.Timeout:
-        print("[LỖI] Hết thời gian chờ (timeout) khi gửi dữ liệu tới Google Sheets webhook.")
-        sys.exit(1)
-    except requests.RequestException as exc:
-        print(f"[LỖI] Gửi request tới Google Sheets webhook thất bại: {type(exc).__name__}")
-        sys.exit(1)
 
-    print(f"[INFO] HTTP Status từ webhook: {response.status_code}")
-    if response.status_code < 200 or response.status_code >= 300:
-        print(f"[LỖI] Webhook trả về mã lỗi HTTP {response.status_code}.")
+    records.sort(key=lambda r: r["date"], reverse=True)
+    return records
+
+
+def fetch_garmin_records(days: int) -> list[dict[str, Any]]:
+    """Đăng nhập Garmin Connect và kéo dữ liệu giấc ngủ trong `days` ngày gần nhất (GMT+7)."""
+    email = os.environ.get("GARMIN_EMAIL", "").strip()
+    password = os.environ.get("GARMIN_PASSWORD", "").strip()
+
+    missing = [name for name, val in [("GARMIN_EMAIL", email), ("GARMIN_PASSWORD", password)] if not val]
+    if missing:
+        print(f"[LỖI] Thiếu biến môi trường bắt buộc: {', '.join(missing)}")
+        print("[GỢI Ý] Dùng `python sync.py --demo` để test local mà không cần Garmin credentials.")
         sys.exit(1)
 
     try:
-        body = response.json()
-    except ValueError:
-        print(
-            "[LỖI] Webhook không trả về JSON hợp lệ. "
-            "Hãy kiểm tra quyền Deploy Web App (Who has access: Anyone)."
+        from garminconnect import (
+            Garmin,
+            GarminConnectAuthenticationError,
+            GarminConnectConnectionError,
+            GarminConnectTooManyRequestsError,
         )
+    except ImportError:
+        print("[LỖI] Chưa cài thư viện `garminconnect`. Chạy `pip install -r requirements.txt`.")
         sys.exit(1)
-
-    if body.get("status") != "ok":
-        err_msg = body.get("message", "Lỗi không xác định từ Apps Script")
-        print(f"[LỖI] Google Apps Script báo lỗi: {err_msg}")
-        sys.exit(1)
-
-    print(f"[THÀNH CÔNG] Đã đồng bộ lên Google Sheets: {body.get('message', 'OK')}")
-
-
-def main():
-    email, password, webhook_url = load_env_config()
 
     print("[INFO] Đang đăng nhập Garmin Connect...")
     try:
@@ -164,7 +315,7 @@ def main():
         client.login()
         print("[OK] Đăng nhập Garmin Connect thành công.")
     except GarminConnectAuthenticationError:
-        print("[LỖI] Sai thông tin đăng nhập Garmin Connect (hoặc tài khoản yêu cầu xác thực bổ sung).")
+        print("[LỖI] Sai thông tin đăng nhập Garmin Connect (hoặc tài khoản yêu cầu MFA).")
         sys.exit(1)
     except (GarminConnectConnectionError, GarminConnectTooManyRequestsError) as exc:
         print(f"[LỖI] Không thể kết nối Garmin Connect: {type(exc).__name__}")
@@ -173,23 +324,226 @@ def main():
         print(f"[LỖI] Đăng nhập Garmin Connect thất bại: {type(exc).__name__}")
         sys.exit(1)
 
-    try:
-        payload = fetch_latest_sleep_data(client)
-    except Exception:
-        sys.exit(1)
+    today = get_vietnam_today()
+    records: list[dict[str, Any]] = []
 
-    if payload is None:
-        print("[WARN] Không có dữ liệu giấc ngủ cho cả hôm nay và hôm qua. Dừng đồng bộ.")
-        sys.exit(0)
+    for offset in range(days):
+        target_date = today - timedelta(days=offset)
+        date_str = target_date.strftime("%Y-%m-%d")
+        print(f"[INFO] Đang lấy dữ liệu giấc ngủ ngày {date_str}...")
+        try:
+            raw_data = client.get_sleep_data(date_str)
+        except (GarminConnectConnectionError, GarminConnectTooManyRequestsError) as exc:
+            print(f"[WARN] Lỗi kết nối Garmin ngày {date_str}: {type(exc).__name__}. Bỏ qua ngày này.")
+            continue
+        except Exception as exc:
+            print(f"[WARN] Không lấy được dữ liệu ngày {date_str}: {type(exc).__name__}. Bỏ qua ngày này.")
+            continue
+
+        record = extract_sleep_record(raw_data, target_date)
+        if record is not None:
+            records.append(record)
+            print(
+                f"[OK] {date_str}: score={record['sleepScore']}, "
+                f"total={record['totalMinutes']}m, "
+                f"{record['sleepStart']}→{record['sleepEnd']}"
+            )
+        else:
+            print(f"[INFO] Chưa có dữ liệu giấc ngủ ngày {date_str}.")
+
+    records.sort(key=lambda r: r["date"], reverse=True)
+    return records
+
+
+def load_existing_records(output_path: Path) -> list[dict[str, Any]]:
+    """Đọc các bản ghi đã lưu từ `data/sleep.json` (hỗ trợ cả dạng object và mảng)."""
+    if not output_path.exists():
+        return []
+
+    try:
+        raw = json.loads(output_path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        print(f"[WARN] Không đọc được {output_path}: {exc}. Sẽ tạo mới.")
+        return []
+
+    items = raw.get("records", []) if isinstance(raw, dict) else raw
+    if not isinstance(items, list):
+        return []
+
+    return [normalize_record(item) for item in items if isinstance(item, dict) and item.get("date")]
+
+
+def merge_records(existing: list[dict[str, Any]], incoming: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """
+    Merge không trùng theo `date` (YYYY-MM-DD), sắp xếp mới nhất lên đầu.
+    Giữ nguyên `note` cũ nếu bản ghi mới để trống `note`.
+    """
+    by_date: dict[str, dict[str, Any]] = {}
+    for rec in existing:
+        if rec.get("date"):
+            by_date[rec["date"]] = normalize_record(rec)
+
+    for rec in incoming:
+        norm = normalize_record(rec)
+        key = norm["date"]
+        if not key:
+            continue
+        prev = by_date.get(key)
+        if prev and not norm["note"] and prev.get("note"):
+            norm["note"] = prev["note"]
+        by_date[key] = norm
+
+    merged = list(by_date.values())
+    merged.sort(key=lambda r: r["date"], reverse=True)
+    return merged
+
+
+def save_sleep_json(output_path: Path, records: list[dict[str, Any]], is_demo: bool = False) -> None:
+    """Ghi danh sách bản ghi đã chuẩn hóa vào `data/sleep.json`."""
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    payload = {
+        "updatedAt": get_vietnam_now().isoformat(timespec="seconds"),
+        "timezone": TZ_NAME,
+        "sheetName": SHEET_NAME,
+        "source": "demo" if is_demo else "garmin",
+        "columns": COLUMNS,
+        "count": len(records),
+        "records": records,
+    }
+    output_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"[OK] Đã lưu {len(records)} bản ghi vào {output_path}")
+
+
+def push_to_apps_script(url: str, records: list[dict[str, Any]]) -> None:
+    """
+    Gửi POST JSON `{sheetName: "RAW_DATA", records: [...]}` lên Google Apps Script.
+    Nếu lỗi endpoint thì log cảnh báo nhẹ, không làm fail quá trình lưu `data/sleep.json`.
+    """
+    if not url or not records:
+        return
+
+    try:
+        import requests
+    except ImportError:
+        print("[WARN] Chưa cài thư viện `requests`, bỏ qua bước đồng bộ Google Sheet.")
+        return
+
+    payload = {
+        "sheetName": SHEET_NAME,
+        "records": records,
+    }
+    print(f"[INFO] Đang đồng bộ {len(records)} bản ghi lên Google Sheet tab `{SHEET_NAME}`...")
+
+    try:
+        response = requests.post(
+            url,
+            json=payload,
+            timeout=30,
+            allow_redirects=True,
+        )
+    except requests.Timeout:
+        print("[WARN] Timeout khi gọi Apps Script Web App. Dữ liệu local `data/sleep.json` vẫn đã được lưu.")
+        return
+    except requests.RequestException as exc:
+        print(f"[WARN] Không gửi được tới Apps Script ({type(exc).__name__}). Dữ liệu local vẫn đã được lưu.")
+        return
+
+    if response.status_code < 200 or response.status_code >= 300:
+        print(
+            f"[WARN] Apps Script trả về HTTP {response.status_code}. "
+            "Dữ liệu local `data/sleep.json` vẫn đã được lưu."
+        )
+        return
+
+    try:
+        body = response.json()
+    except ValueError:
+        print(
+            "[WARN] Apps Script không trả về JSON hợp lệ (kiểm tra quyền Deploy: Anyone). "
+            "Dữ liệu local vẫn đã được lưu."
+        )
+        return
+
+    if body.get("status") != "ok":
+        print(
+            f"[WARN] Apps Script báo lỗi: {body.get('message', 'Không rõ nguyên nhân')}. "
+            "Dữ liệu local vẫn đã được lưu."
+        )
+        return
 
     print(
-        "[INFO] Tóm tắt giấc ngủ: "
-        f"date={payload['date']}, tab={payload['tab_name']}, "
-        f"score={payload['sleep_score']}, total={payload['total_hours']}h, "
-        f"deep={payload['deep_hours']}h, light={payload['light_hours']}h, "
-        f"rem={payload['rem_hours']}h, awake={payload['awake_mins']}p"
+        f"[OK] Đồng bộ `{SHEET_NAME}` thành công: "
+        f"inserted={body.get('inserted', 0)}, updated={body.get('updated', 0)}, "
+        f"message={body.get('message', 'OK')}"
     )
-    send_to_google_sheets(webhook_url, payload)
+
+
+def parse_args() -> argparse.Namespace:
+    env_days = os.environ.get("SYNC_DAYS", str(DEFAULT_SYNC_DAYS)).strip()
+    try:
+        default_days = max(1, int(env_days))
+    except ValueError:
+        default_days = DEFAULT_SYNC_DAYS
+
+    parser = argparse.ArgumentParser(description="OYASUMI TRACKLOG — Garmin Sleep Sync")
+    parser.add_argument(
+        "--days",
+        type=int,
+        default=default_days,
+        help=f"Số ngày kéo dữ liệu giấc ngủ gần nhất (mặc định: {default_days}, hoặc biến SYNC_DAYS).",
+    )
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=DEFAULT_OUTPUT_PATH,
+        help=f"Đường dẫn file JSON đầu ra (mặc định: {DEFAULT_OUTPUT_PATH}).",
+    )
+    parser.add_argument(
+        "--demo",
+        action="store_true",
+        help="Chạy chế độ demo tạo dữ liệu mẫu an toàn khi chưa có Garmin credentials.",
+    )
+    parser.add_argument(
+        "--push-demo",
+        action="store_true",
+        help="Cho phép đẩy dữ liệu demo lên APPS_SCRIPT_URL (mặc định --demo không đẩy lên Sheet thật).",
+    )
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = parse_args()
+    days = max(1, args.days)
+
+    if args.demo:
+        print(f"[INFO] Chạy chế độ --demo ({days} ngày, múi giờ {TZ_NAME})...")
+        fetched = generate_demo_records(days)
+    else:
+        print(f"[INFO] Bắt đầu kéo dữ liệu Garmin {days} ngày gần nhất (múi giờ {TZ_NAME})...")
+        fetched = fetch_garmin_records(days)
+
+    if not fetched:
+        print("[WARN] Không có bản ghi giấc ngủ mới nào để cập nhật.")
+        return
+
+    existing = load_existing_records(args.output)
+    merged = merge_records(existing, fetched)
+    save_sleep_json(args.output, merged, is_demo=args.demo)
+
+    apps_script_url = (
+        os.environ.get("APPS_SCRIPT_URL", "").strip()
+        or os.environ.get("SHEETS_WEBHOOK_URL", "").strip()
+        or DEFAULT_APPS_SCRIPT_URL
+    )
+
+    if args.demo and not args.push_demo:
+        print("[INFO] Chế độ --demo: bỏ qua bước POST lên Google Sheet (thêm --push-demo nếu muốn gửi thử).")
+        return
+
+    if apps_script_url:
+        push_to_apps_script(apps_script_url, fetched)
+    else:
+        print("[INFO] Chưa cấu hình `APPS_SCRIPT_URL`, bỏ qua bước đồng bộ Google Sheet.")
 
 
 if __name__ == "__main__":

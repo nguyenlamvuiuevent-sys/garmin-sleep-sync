@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OYASUMI TRACKLOG — Sleep Telemetry</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg: #C7D1DD;
+      --surface: #EDF1F6;
+      --surface-bright: #F7F9FC;
+      --blue: #0251B0;
+      --blue-deep: #01397D;
+      --blue-mid: #5A8FD8;
+      --blue-muted: #3A557C;
+      --lime: #D1FF42;
+      --slate: #8FA0B5;
+      --alert-bg: #FFE2E2;
+      --alert-text: #B00020;
+      --border: 1.5px solid var(--blue);
+      --radius: 14px;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--blue);
+      font-family: var(--font-sans);
+      line-height: 1.45;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+    }
+
+    /* Editorial Masthead */
+    .masthead {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      padding-bottom: 18px;
+      border-bottom: 2px solid var(--blue);
+      margin-bottom: 22px;
+    }
+
+    .brand-eyebrow {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--blue-muted);
+      margin-bottom: 4px;
+    }
+
+    .brand-title {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 4.5vw, 44px);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--blue);
+    }
+
+    .brand-title span {
+      background: var(--lime);
+      padding: 0 8px;
+      border-radius: 6px;
+      margin-left: 6px;
+      font-size: 0.55em;
+      vertical-align: middle;
+      letter-spacing: 0.04em;
+    }
+
+    .masthead-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 6px 12px;
+      border: var(--border);
+      border-radius: 999px;
+      background: var(--surface-bright);
+      color: var(--blue);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+    }
+
+    .status-pill.live .status-dot {
+      background: #0B8A3E;
+      box-shadow: 0 0 0 3px rgba(11, 138, 62, 0.2);
+    }
+
+    .status-pill.demo {
+      background: var(--lime);
+    }
+
+    .range-group {
+      display: inline-flex;
+      border: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--surface-bright);
+    }
+
+    .range-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--blue);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 7px 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .range-btn + .range-btn {
+      border-left: 1px solid rgba(2, 81, 176, 0.25);
+    }
+
+    .range-btn:hover {
+      background: rgba(2, 81, 176, 0.08);
+    }
+
+    .range-btn.active {
+      background: var(--blue);
+      color: var(--lime);
+    }
+
+    /* Section Header */
+    .section-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-label h2 {
+      font-family: var(--font-display);
+      font-size: 15px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--blue);
+    }
+
+    .section-meta {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--blue-muted);
+    }
+
+    /* Hero KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .card {
+      background: var(--surface-bright);
+      border: var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      position: relative;
+    }
+
+    .card-hero {
+      background: var(--blue);
+      color: #FFFFFF;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .card-kicker {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--blue-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-hero .card-kicker {
+      color: rgba(255, 255, 255, 0.78);
+    }
+
+    .hero-score-row {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin: 4px 0;
+    }
+
+    .hero-score {
+      font-family: var(--font-display);
+      font-size: clamp(44px, 5vw, 58px);
+      font-weight: 700;
+      line-height: 0.95;
+      color: var(--lime);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .hero-score-max {
+      font-family: var(--font-mono);
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.65);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .badge-good {
+      background: var(--lime);
+      color: var(--blue);
+    }
+
+    .badge-ok {
+      background: var(--bg);
+      color: var(--blue);
+    }
+
+    .badge-low {
+      background: var(--alert-bg);
+      color: var(--alert-text);
+    }
+
+    .hero-sub {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.85);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.2);
+      padding-top: 10px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-display);
+      font-size: clamp(26px, 3vw, 34px);
+      font-weight: 700;
+      line-height: 1.1;
+      margin: 10px 0 6px;
+      color: var(--blue);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--blue-muted);
+    }
+
+    .mini-stage-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--blue);
+      margin-top: 12px;
+      background: var(--surface);
+    }
+
+    .mini-stage-bar > div {
+      height: 100%;
+    }
+
+    .stage-breakdown {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 12px;
+      margin-top: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--blue-muted);
+    }
+
+    .stage-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .swatch {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      display: inline-block;
+      border: 1px solid var(--blue);
+    }
+
+    /* Charts Grid */
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .chart-card {
+      padding: 18px 20px 14px;
+    }
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .chart-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--blue);
+    }
+
+    .chart-subtitle {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--blue-muted);
+      margin-top: 2px;
+    }
+
+    .chart-wrap {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: 230px;
+      display: block;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--blue-muted);
+    }
+
+    /* Tooltip */
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      z-index: 50;
+      background: var(--blue);
+      color: #FFFFFF;
+      border: 1.5px solid var(--lime);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      box-shadow: 0 10px 24px rgba(1, 57, 125, 0.25);
+      opacity: 0;
+      transform: translateY(4px);
+      transition: opacity 0.12s ease, transform 0.12s ease;
+      max-width: 240px;
+    }
+
+    .tooltip.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .tooltip-date {
+      color: var(--lime);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    /* History Table */
+    .table-card {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .table-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 16px 20px;
+      border-bottom: 1.5px solid var(--blue);
+      background: var(--surface);
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+      min-width: 780px;
+    }
+
+    thead th {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      text-align: left;
+      padding: 11px 14px;
+      background: var(--surface-bright);
+      color: var(--blue-muted);
+      border-bottom: 1.5px solid var(--blue);
+      white-space: nowrap;
+    }
+
+    tbody td {
+      padding: 11px 14px;
+      border-bottom: 1px solid rgba(2, 81, 176, 0.14);
+      font-size: 13px;
+      color: var(--blue);
+      vertical-align: middle;
+      white-space: nowrap;
+    }
+
+    tbody tr:hover {
+      background: rgba(209, 255, 66, 0.22);
+    }
+
+    tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+    }
+
+    .td-note {
+      white-space: normal;
+      min-width: 170px;
+      max-width: 260px;
+      color: var(--blue-muted);
+      font-size: 12.5px;
+    }
+
+    .score-pill {
+      display: inline-block;
+      min-width: 40px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 3px 8px;
+      border-radius: 6px;
+      border: 1px solid var(--blue);
+    }
+
+    .score-high {
+      background: var(--lime);
+      color: var(--blue);
+    }
+
+    .score-mid {
+      background: var(--bg);
+      color: var(--blue);
+    }
+
+    .score-low {
+      background: var(--alert-bg);
+      color: var(--alert-text);
+      border-color: var(--alert-text);
+    }
+
+    .footer {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--blue-muted);
+    }
+
+    @media (max-width: 980px) {
+      .kpi-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 16px 14px 40px;
+      }
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        padding: 16px;
+      }
+      .chart-svg {
+        height: 205px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="masthead">
+      <div>
+        <div class="brand-eyebrow">GARMIN SLEEP TELEMETRY • TAB RAW_DATA • GMT+7</div>
+        <h1 class="brand-title">OYASUMI TRACKLOG<span>RAW</span></h1>
+      </div>
+      <div class="masthead-controls">
+        <div id="statusPill" class="status-pill">
+          <span class="status-dot"></span>
+          <span id="statusText">Đang tải dữ liệu...</span>
+        </div>
+        <div class="range-group" role="group" aria-label="Khoảng thời gian">
+          <button class="range-btn active" data-days="7">7D</button>
+          <button class="range-btn" data-days="14">14D</button>
+          <button class="range-btn" data-days="30">30D</button>
+          <button class="range-btn" data-days="0">ALL</button>
+        </div>
+      </div>
+    </header>
+
+    <section aria-label="Chỉ số đêm gần nhất">
+      <div class="section-label">
+        <h2>Đêm gần nhất</h2>
+        <div id="latestMeta" class="section-meta">—</div>
+      </div>
+      <div class="kpi-grid" id="kpiGrid"></div>
+    </section>
+
+    <section aria-label="Biểu đồ giấc ngủ">
+      <div class="charts-grid">
+        <article class="card chart-card">
+          <div class="chart-header">
+            <div>
+              <h2 class="chart-title">Xu hướng Sleep Score</h2>
+              <p class="chart-subtitle">Đường mục tiêu 80 điểm • Di chuột để xem chi tiết</p>
+            </div>
+            <div id="avgScoreTag" class="badge badge-good">TB —</div>
+          </div>
+          <div class="chart-wrap">
+            <svg id="scoreChart" class="chart-svg" viewBox="0 0 560 230" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="chart-legend">
+            <span class="stage-chip"><i class="swatch" style="background:#D1FF42"></i> ≥ 80 (Đủ giấc)</span>
+            <span class="stage-chip"><i class="swatch" style="background:#0251B0"></i> &lt; 80</span>
+          </div>
+        </article>
+
+        <article class="card chart-card">
+          <div class="chart-header">
+            <div>
+              <h2 class="chart-title">Cấu trúc giấc ngủ</h2>
+              <p class="chart-subtitle">Stacked Bar: Deep / Light / REM / Awake (giờ)</p>
+            </div>
+            <div id="avgHoursTag" class="badge badge-ok">TB —</div>
+          </div>
+          <div class="chart-wrap">
+            <svg id="stageChart" class="chart-svg" viewBox="0 0 560 230" preserveAspectRatio="none"></svg>
+          </div>
+          <div class="chart-legend">
+            <span class="stage-chip"><i class="swatch" style="background:#0251B0"></i> Deep</span>
+            <span class="stage-chip"><i class="swatch" style="background:#5A8FD8"></i> Light</span>
+            <span class="stage-chip"><i class="swatch" style="background:#D1FF42"></i> REM</span>
+            <span class="stage-chip"><i class="swatch" style="background:#8FA0B5"></i> Awake</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="card table-card" aria-label="Bảng lịch sử giấc ngủ">
+      <div class="table-top">
+        <div>
+          <h2 class="chart-title">Lịch sử theo ngày</h2>
+          <p class="chart-subtitle">Khớp chuẩn 13 cột `RAW_DATA` (mới nhất lên đầu)</p>
+        </div>
+        <div id="tableCount" class="section-meta">0 đêm</div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>Ngày</th>
+              <th>Điểm</th>
+              <th>Tổng ngủ</th>
+              <th>Deep</th>
+              <th>Light</th>
+              <th>REM</th>
+              <th>Awake</th>
+              <th>HR (Avg / Rest)</th>
+              <th>SpO2</th>
+              <th>Khung giờ</th>
+              <th>Ghi chú</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>OYASUMI TRACKLOG • Neo-Editorial Sleep Dashboard</span>
+      <span id="updatedFooter">Cập nhật: —</span>
+    </footer>
+  </div>
+
+  <div id="tooltip" class="tooltip" role="status" aria-live="polite"></div>
+
+  <script>
+    const FALLBACK_DATA = {
+      updatedAt: '2026-12-30T07:30:00+07:00',
+      source: 'fallback',
+      records: [
+        { date: '2026-12-30', sleepScore: 86, totalMinutes: 462, deepMinutes: 102, lightMinutes: 248, remMinutes: 112, awakeMinutes: 11, avgHr: 56, restingHr: 50, avgSpo2: 97.6, sleepStart: '23:05', sleepEnd: '06:58', note: 'Ngủ sâu tốt, tỉnh dậy tỉnh táo' },
+        { date: '2026-12-29', sleepScore: 81, totalMinutes: 440, deepMinutes: 90, lightMinutes: 242, remMinutes: 108, awakeMinutes: 14, avgHr: 57, restingHr: 51, avgSpo2: 97.1, sleepStart: '23:20', sleepEnd: '06:54', note: '' },
+        { date: '2026-12-28', sleepScore: 74, totalMinutes: 404, deepMinutes: 74, lightMinutes: 238, remMinutes: 92, awakeMinutes: 19, avgHr: 60, restingHr: 53, avgSpo2: 96.8, sleepStart: '23:45', sleepEnd: '06:48', note: 'Ngủ hơi muộn cuối tuần' },
+        { date: '2026-12-27', sleepScore: 89, totalMinutes: 482, deepMinutes: 114, lightMinutes: 252, remMinutes: 116, awakeMinutes: 8, avgHr: 54, restingHr: 49, avgSpo2: 98.1, sleepStart: '22:45', sleepEnd: '06:55', note: 'Chạy bộ nhẹ buổi chiều' },
+        { date: '2026-12-26', sleepScore: 67, totalMinutes: 372, deepMinutes: 64, lightMinutes: 224, remMinutes: 84, awakeMinutes: 24, avgHr: 62, restingHr: 55, avgSpo2: 96.2, sleepStart: '00:10', sleepEnd: '06:46', note: 'Làm việc khuya' },
+        { date: '2026-12-25', sleepScore: 83, totalMinutes: 454, deepMinutes: 96, lightMinutes: 246, remMinutes: 112, awakeMinutes: 12, avgHr: 56, restingHr: 51, avgSpo2: 97.4, sleepStart: '23:10', sleepEnd: '06:56', note: '' },
+        { date: '2026-12-24', sleepScore: 79, totalMinutes: 428, deepMinutes: 86, lightMinutes: 240, remMinutes: 102, awakeMinutes: 15, avgHr: 58, restingHr: 52, avgSpo2: 97.0, sleepStart: '23:25', sleepEnd: '06:48', note: 'Đọc sách 20 phút trước ngủ' },
+        { date: '2026-12-23', sleepScore: 85, totalMinutes: 468, deepMinutes: 104, lightMinutes: 254, remMinutes: 110, awakeMinutes: 10, avgHr: 55, restingHr: 50, avgSpo2: 97.8, sleepStart: '22:55', sleepEnd: '06:53', note: '' },
+        { date: '2026-12-22', sleepScore: 72, totalMinutes: 396, deepMinutes: 72, lightMinutes: 234, remMinutes: 90, awakeMinutes: 21, avgHr: 60, restingHr: 54, avgSpo2: 96.5, sleepStart: '23:55', sleepEnd: '06:52', note: '' },
+        { date: '2026-12-21', sleepScore: 88, totalMinutes: 476, deepMinutes: 110, lightMinutes: 250, remMinutes: 116, awakeMinutes: 9, avgHr: 55, restingHr: 49, avgSpo2: 98.0, sleepStart: '22:50', sleepEnd: '06:55', note: 'Hồi phục tốt' },
+      ],
+    };
+
+    let allRecords = [];
+    let selectedDays = 7;
+
+    function fmtMinutes(mins) {
+      if (mins === null || mins === undefined || isNaN(mins)) return '—';
+      const total = Math.max(0, Math.round(Number(mins)));
+      const h = Math.floor(total / 60);
+      const m = total % 60;
+      return h > 0 ? `${h}h ${String(m).padStart(2, '0')}m` : `${m}m`;
+    }
+
+    function fmtShortDate(iso) {
+      if (!iso) return '—';
+      const parts = String(iso).split('-');
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}` : iso;
+    }
+
+    function getStatusInfo(score, totalMin) {
+      const s = Number(score);
+      const hrs = Number(totalMin || 0) / 60;
+      if ((!isNaN(s) && s >= 80) || hrs >= 7.2) {
+        return { label: 'Đủ giấc', badgeClass: 'badge-good', pillClass: 'score-high' };
+      }
+      if ((!isNaN(s) && s >= 65) || hrs >= 6) {
+        return { label: 'Tạm ổn', badgeClass: 'badge-ok', pillClass: 'score-mid' };
+      }
+      return { label: 'Thiếu ngủ', badgeClass: 'badge-low', pillClass: 'score-low' };
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getFilteredRecords() {
+      if (!selectedDays || selectedDays <= 0) return allRecords;
+      return allRecords.slice(0, selectedDays);
+    }
+
+    function renderKPIs(records) {
+      const latest = records[0];
+      const grid = document.getElementById('kpiGrid');
+      const meta = document.getElementById('latestMeta');
+
+      if (!latest) {
+        meta.textContent = 'Chưa có dữ liệu';
+        grid.innerHTML = '<div class="card">Chưa có bản ghi giấc ngủ nào.</div>';
+        return;
+      }
+
+      const status = getStatusInfo(latest.sleepScore, latest.totalMinutes);
+      meta.textContent = `Ngày ${latest.date} • ${latest.sleepStart || '--:--'} → ${latest.sleepEnd || '--:--'} (GMT+7)`;
+
+      const sumStages = Math.max(
+        1,
+        (latest.deepMinutes || 0) +
+          (latest.lightMinutes || 0) +
+          (latest.remMinutes || 0) +
+          (latest.awakeMinutes || 0)
+      );
+      const pDeep = ((latest.deepMinutes || 0) / sumStages) * 100;
+      const pLight = ((latest.lightMinutes || 0) / sumStages) * 100;
+      const pRem = ((latest.remMinutes || 0) / sumStages) * 100;
+      const pAwake = ((latest.awakeMinutes || 0) / sumStages) * 100;
+
+      grid.innerHTML = `
+        <article class="card card-hero">
+          <div class="card-kicker">
+            <span>SLEEP SCORE</span>
+            <span class="badge ${status.badgeClass}">${status.label}</span>
+          </div>
+          <div class="hero-score-row">
+            <div class="hero-score">${latest.sleepScore ?? '—'}</div>
+            <div class="hero-score-max">/ 100</div>
+          </div>
+          <div class="hero-sub">
+            <span>${latest.date}</span>
+            <span>${latest.sleepStart || '--:--'} – ${latest.sleepEnd || '--:--'}</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-kicker">
+            <span>TỔNG THỜI GIAN NGỦ</span>
+            <span>${latest.totalMinutes || 0}p</span>
+          </div>
+          <div class="kpi-value">${fmtMinutes(latest.totalMinutes)}</div>
+          <div class="mini-stage-bar" title="Deep / Light / REM / Awake">
+            <div style="width:${pDeep.toFixed(1)}%;background:#0251B0"></div>
+            <div style="width:${pLight.toFixed(1)}%;background:#5A8FD8"></div>
+            <div style="width:${pRem.toFixed(1)}%;background:#D1FF42"></div>
+            <div style="width:${pAwake.toFixed(1)}%;background:#8FA0B5"></div>
+          </div>
+          <div class="stage-breakdown">
+            <span class="stage-chip"><i class="swatch" style="background:#0251B0"></i>D ${latest.deepMinutes || 0}p</span>
+            <span class="stage-chip"><i class="swatch" style="background:#5A8FD8"></i>L ${latest.lightMinutes || 0}p</span>
+            <span class="stage-chip"><i class="swatch" style="background:#D1FF42"></i>R ${latest.remMinutes || 0}p</span>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-kicker">
+            <span>NHỊP TIM KHI NGỦ</span>
+            <span>BPM</span>
+          </div>
+          <div class="kpi-value">${latest.avgHr ?? '—'} <span style="font-size:0.46em;color:var(--blue-muted)">avg</span></div>
+          <div class="kpi-sub">Resting HR: <strong>${latest.restingHr ?? '—'} bpm</strong></div>
+          <div class="kpi-sub" style="margin-top:4px">Thức giấc: <strong>${latest.awakeMinutes ?? 0} phút</strong></div>
+        </article>
+
+        <article class="card">
+          <div class="card-kicker">
+            <span>SPO2 TRUNG BÌNH</span>
+            <span>OXYGEN</span>
+          </div>
+          <div class="kpi-value">${latest.avgSpo2 != null ? `${latest.avgSpo2}%` : '—'}</div>
+          <div class="kpi-sub">${latest.note ? escapeHtml(latest.note) : 'Không có ghi chú đêm gần nhất'}</div>
+        </article>
+      `;
+    }
+
+    function showTooltip(evt, html) {
+      const tip = document.getElementById('tooltip');
+      tip.innerHTML = html;
+      tip.classList.add('visible');
+      const pad = 14;
+      let left = evt.clientX + pad;
+      let top = evt.clientY - 12;
+      const rect = tip.getBoundingClientRect();
+      if (left + rect.width > window.innerWidth - 10) {
+        left = evt.clientX - rect.width - pad;
+      }
+      if (top + rect.height > window.innerHeight - 10) {
+        top = window.innerHeight - rect.height - 10;
+      }
+      tip.style.left = `${Math.max(8, left)}px`;
+      tip.style.top = `${Math.max(8, top)}px`;
+    }
+
+    function hideTooltip() {
+      document.getElementById('tooltip').classList.remove('visible');
+    }
+
+    function renderScoreChart(records) {
+      const svg = document.getElementById('scoreChart');
+      const avgTag = document.getElementById('avgScoreTag');
+      const ordered = [...records].reverse();
+
+      const validScores = ordered.filter((r) => r.sleepScore !== null && r.sleepScore !== undefined);
+      const avgScore = validScores.length
+        ? Math.round(validScores.reduce((s, r) => s + Number(r.sleepScore), 0) / validScores.length)
+        : null;
+      avgTag.textContent = avgScore !== null ? `TB ${avgScore}` : 'TB —';
+
+      if (ordered.length === 0) {
+        svg.innerHTML = '';
+        return;
+      }
+
+      const W = 560, H = 230;
+      const padL = 36, padR = 16, padT = 18, padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const minY = 40, maxY = 100;
+
+      const xFor = (i) =>
+        ordered.length === 1 ? padL + plotW / 2 : padL + (i / (ordered.length - 1)) * plotW;
+      const yFor = (val) => {
+        const clamped = Math.max(minY, Math.min(maxY, Number(val)));
+        return padT + ((maxY - clamped) / (maxY - minY)) * plotH;
+      };
+
+      const gridValues = [40, 60, 80, 100];
+      let html = '';
+
+      gridValues.forEach((gv) => {
+        const y = yFor(gv);
+        const isTarget = gv === 80;
+        html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}"
+          stroke="${isTarget ? '#0251B0' : 'rgba(2,81,176,0.16)'}"
+          stroke-width="${isTarget ? '1.3' : '1'}"
+          stroke-dasharray="${isTarget ? '5 4' : 'none'}" />`;
+        html += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end"
+          font-family="JetBrains Mono, monospace" font-size="10" fill="#3A557C">${gv}</text>`;
+      });
+
+      const pts = ordered
+        .map((r, i) => (r.sleepScore != null ? { x: xFor(i), y: yFor(r.sleepScore), rec: r } : null))
+        .filter(Boolean);
+
+      if (pts.length >= 2) {
+        const lineD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ');
+        const areaD = `${lineD} L${pts[pts.length - 1].x.toFixed(1)},${(padT + plotH).toFixed(1)} L${pts[0].x.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+        html += `<path d="${areaD}" fill="rgba(2,81,176,0.10)" />`;
+        html += `<path d="${lineD}" fill="none" stroke="#0251B0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />`;
+      }
+
+      const labelStep = Math.max(1, Math.ceil(ordered.length / 7));
+      ordered.forEach((r, i) => {
+        const x = xFor(i);
+        if (i % labelStep === 0 || i === ordered.length - 1) {
+          html += `<text x="${x}" y="${H - 8}" text-anchor="middle"
+            font-family="JetBrains Mono, monospace" font-size="10" fill="#3A557C">${fmtShortDate(r.date)}</text>`;
+        }
+      });
+
+      pts.forEach((p, idx) => {
+        const isHigh = Number(p.rec.sleepScore) >= 80;
+        html += `<circle class="score-dot" data-idx="${idx}" cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="5"
+          fill="${isHigh ? '#D1FF42' : '#0251B0'}" stroke="#0251B0" stroke-width="1.8" style="cursor:pointer" />`;
+      });
+
+      svg.innerHTML = html;
+
+      svg.querySelectorAll('.score-dot').forEach((el) => {
+        const p = pts[Number(el.dataset.idx)];
+        el.addEventListener('mousemove', (e) => {
+          showTooltip(
+            e,
+            `<div class="tooltip-date">${p.rec.date}</div>
+             <div>Sleep Score: <strong>${p.rec.sleepScore}</strong></div>
+             <div>Tổng ngủ: ${fmtMinutes(p.rec.totalMinutes)}</div>
+             <div>Khung giờ: ${p.rec.sleepStart || '--:--'} → ${p.rec.sleepEnd || '--:--'}</div>`
+          );
+        });
+        el.addEventListener('mouseleave', hideTooltip);
+      });
+    }
+
+    function renderStageChart(records) {
+      const svg = document.getElementById('stageChart');
+      const avgTag = document.getElementById('avgHoursTag');
+      const ordered = [...records].reverse();
+
+      const avgMins = ordered.length
+        ? Math.round(ordered.reduce((s, r) => s + Number(r.totalMinutes || 0), 0) / ordered.length)
+        : 0;
+      avgTag.textContent = ordered.length ? `TB ${fmtMinutes(avgMins)}` : 'TB —';
+
+      if (ordered.length === 0) {
+        svg.innerHTML = '';
+        return;
+      }
+
+      const W = 560, H = 230;
+      const padL = 36, padR = 14, padT = 18, padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const totals = ordered.map(
+        (r) =>
+          (r.deepMinutes || 0) +
+          (r.lightMinutes || 0) +
+          (r.remMinutes || 0) +
+          (r.awakeMinutes || 0)
+      );
+      const maxHours = Math.max(8, Math.ceil(Math.max(...totals, 480) / 60));
+      const maxMins = maxHours * 60;
+
+      const yForMins = (m) => padT + ((maxMins - m) / maxMins) * plotH;
+      let html = '';
+
+      for (let h = 0; h <= maxHours; h += 2) {
+        const y = yForMins(h * 60);
+        html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="rgba(2,81,176,0.14)" stroke-width="1" />`;
+        html += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end"
+          font-family="JetBrains Mono, monospace" font-size="10" fill="#3A557C">${h}h</text>`;
+      }
+
+      const slotW = plotW / ordered.length;
+      const barW = Math.max(8, Math.min(34, slotW * 0.62));
+      const labelStep = Math.max(1, Math.ceil(ordered.length / 7));
+
+      ordered.forEach((r, i) => {
+        const x = padL + i * slotW + (slotW - barW) / 2;
+        const segments = [
+          { key: 'Deep', val: r.deepMinutes || 0, fill: '#0251B0' },
+          { key: 'Light', val: r.lightMinutes || 0, fill: '#5A8FD8' },
+          { key: 'REM', val: r.remMinutes || 0, fill: '#D1FF42' },
+          { key: 'Awake', val: r.awakeMinutes || 0, fill: '#8FA0B5' },
+        ];
+
+        let acc = 0;
+        html += `<g class="stage-bar" data-idx="${i}" style="cursor:pointer">`;
+        segments.forEach((seg) => {
+          if (seg.val <= 0) return;
+          const yBottom = yForMins(acc);
+          const yTop = yForMins(acc + seg.val);
+          const h = Math.max(1, yBottom - yTop);
+          html += `<rect x="${x.toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}"
+            fill="${seg.fill}" stroke="#0251B0" stroke-width="0.6" />`;
+          acc += seg.val;
+        });
+        html += `</g>`;
+
+        if (i % labelStep === 0 || i === ordered.length - 1) {
+          html += `<text x="${(x + barW / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle"
+            font-family="JetBrains Mono, monospace" font-size="10" fill="#3A557C">${fmtShortDate(r.date)}</text>`;
+        }
+      });
+
+      svg.innerHTML = html;
+
+      svg.querySelectorAll('.stage-bar').forEach((el) => {
+        const rec = ordered[Number(el.dataset.idx)];
+        el.addEventListener('mousemove', (e) => {
+          showTooltip(
+            e,
+            `<div class="tooltip-date">${rec.date} (${fmtMinutes(rec.totalMinutes)})</div>
+             <div>Deep: ${rec.deepMinutes || 0}m • Light: ${rec.lightMinutes || 0}m</div>
+             <div>REM: ${rec.remMinutes || 0}m • Awake: ${rec.awakeMinutes || 0}m</div>`
+          );
+        });
+        el.addEventListener('mouseleave', hideTooltip);
+      });
+    }
+
+    function renderTable(records) {
+      const tbody = document.getElementById('historyBody');
+      const countEl = document.getElementById('tableCount');
+      countEl.textContent = `${records.length} đêm`;
+
+      if (!records.length) {
+        tbody.innerHTML = '<tr><td colspan="11">Chưa có dữ liệu giấc ngủ.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = records
+        .map((r) => {
+          const st = getStatusInfo(r.sleepScore, r.totalMinutes);
+          const hrText =
+            r.avgHr != null || r.restingHr != null
+              ? `${r.avgHr ?? '—'} / ${r.restingHr ?? '—'}`
+              : '—';
+          const windowText =
+            r.sleepStart || r.sleepEnd ? `${r.sleepStart || '--:--'} – ${r.sleepEnd || '--:--'}` : '—';
+
+          return `
+            <tr>
+              <td class="mono"><strong>${escapeHtml(r.date)}</strong></td>
+              <td><span class="score-pill ${st.pillClass}">${r.sleepScore ?? '—'}</span></td>
+              <td class="mono"><strong>${fmtMinutes(r.totalMinutes)}</strong></td>
+              <td class="mono">${r.deepMinutes ?? 0}m</td>
+              <td class="mono">${r.lightMinutes ?? 0}m</td>
+              <td class="mono">${r.remMinutes ?? 0}m</td>
+              <td class="mono">${r.awakeMinutes ?? 0}m</td>
+              <td class="mono">${hrText}</td>
+              <td class="mono">${r.avgSpo2 != null ? `${r.avgSpo2}%` : '—'}</td>
+              <td class="mono">${windowText}</td>
+              <td class="td-note">${escapeHtml(r.note || '—')}</td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
+    function renderAll() {
+      const filtered = getFilteredRecords();
+      renderKPIs(filtered);
+      renderScoreChart(filtered);
+      renderStageChart(filtered);
+      renderTable(filtered);
+    }
+
+    async function init() {
+      const statusPill = document.getElementById('statusPill');
+      const statusText = document.getElementById('statusText');
+      const updatedFooter = document.getElementById('updatedFooter');
+
+      let payload = null;
+      let isFallback = false;
+
+      try {
+        const res = await fetch('./data/sleep.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        const list = Array.isArray(json) ? json : json.records;
+        if (!Array.isArray(list) || list.length === 0) throw new Error('Empty records');
+        payload = Array.isArray(json) ? { records: list } : json;
+      } catch (_) {
+        payload = FALLBACK_DATA;
+        isFallback = true;
+      }
+
+      allRecords = [...payload.records].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+
+      if (isFallback || payload.source === 'demo') {
+        statusPill.classList.add('demo');
+        statusText.textContent = isFallback ? 'Fallback Demo' : 'Demo JSON';
+      } else {
+        statusPill.classList.add('live');
+        statusText.textContent = `Live • ${allRecords.length} đêm`;
+      }
+
+      updatedFooter.textContent = `Cập nhật: ${payload.updatedAt || '—'} (GMT+7)`;
+
+      document.querySelectorAll('.range-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.range-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedDays = Number(btn.dataset.days);
+          renderAll();
+        });
+      });
+
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+</html>

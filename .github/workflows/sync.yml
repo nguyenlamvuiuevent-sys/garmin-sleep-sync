@@ -1,10 +1,19 @@
-name: Sync Garmin Sleep to Google Sheets
+name: Sync Garmin Sleep (OYASUMI TRACKLOG)
 
 on:
   schedule:
-    # Chạy tự động lúc 09:00 sáng giờ Việt Nam (UTC+7 = 02:00 UTC)
-    - cron: '0 2 * * *'
+    # Chạy mỗi ngày lúc 07:30 GMT+7 (00:30 UTC)
+    - cron: '30 0 * * *'
   workflow_dispatch:
+    inputs:
+      days:
+        description: 'Số ngày kéo dữ liệu giấc ngủ (mặc định 7, lần đầu có thể nhập 30)'
+        required: false
+        default: '7'
+        type: string
+
+permissions:
+  contents: write
 
 jobs:
   sync-sleep:
@@ -29,5 +38,18 @@ jobs:
         env:
           GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
           GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
-          SHEETS_WEBHOOK_URL: ${{ secrets.SHEETS_WEBHOOK_URL }}
+          APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL || 'https://script.google.com/macros/s/AKfycbyhNgR946JHnxEmDCjEk3uOzQd-lvnScVkTXmhtHSQCEEtBVQA4SlzCjkbitxbJKPq3/exec' }}
+          SYNC_DAYS: ${{ github.event.inputs.days || '7' }}
         run: python sync.py
+
+      - name: Commit and push updated sleep.json
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/sleep.json
+          if git diff --cached --quiet; then
+            echo "Không có thay đổi mới trong data/sleep.json."
+          else
+            git commit -m "chore(sync): update sleep data ($(TZ=Asia/Ho_Chi_Minh date +%Y-%m-%d))"
+            git push
+          fi

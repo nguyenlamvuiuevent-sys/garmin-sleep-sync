@@ -1,0 +1,320 @@
+/**
+ * OYASUMI TRACKLOG — Garmin Sleep Sync (RAW_DATA Web App)
+ *
+ * Spreadsheet ID : 1MGFj0ZvUCmj7nCsrJ5jMmn6I5IeKVp83-3F1Ikg--hk
+ * Target Sheet   : RAW_DATA (KHÔNG đụng vào các tab tháng T12_2026 → T12_2027)
+ * Timezone       : Asia/Ho_Chi_Minh (GMT+7)
+ * Columns (A1:M1):
+ *   date | sleepScore | totalMinutes | deepMinutes | lightMinutes | remMinutes |
+ *   awakeMinutes | avgHr | restingHr | avgSpo2 | sleepStart | sleepEnd | note
+ *
+ * LƯU Ý: Chỉ giữ 1 file duy nhất định nghĩa doGet / doPost trong Apps Script project
+ * (xóa bản cũ nếu project đang có cả Code.gs và sync.gs).
+ */
+
+var OYASUMI_RAW_CONFIG = {
+  SPREADSHEET_ID: '1MGFj0ZvUCmj7nCsrJ5jMmn6I5IeKVp83-3F1Ikg--hk',
+  TARGET_SHEET_NAME: 'RAW_DATA',
+  TIMEZONE: 'Asia/Ho_Chi_Minh',
+  HEADERS: [
+    'date',
+    'sleepScore',
+    'totalMinutes',
+    'deepMinutes',
+    'lightMinutes',
+    'remMinutes',
+    'awakeMinutes',
+    'avgHr',
+    'restingHr',
+    'avgSpo2',
+    'sleepStart',
+    'sleepEnd',
+    'note',
+  ],
+};
+
+/**
+ * GET: Trả về toàn bộ dữ liệu từ tab RAW_DATA dưới dạng JSON (mới nhất lên đầu).
+ */
+function doGet() {
+  try {
+    const cfg = OYASUMI_RAW_CONFIG;
+    const sheet = oyasumiGetRawDataSheet_();
+    const lastRow = sheet.getLastRow();
+
+    if (lastRow < 2) {
+      return oyasumiJsonResponse_({
+        status: 'ok',
+        sheetName: cfg.TARGET_SHEET_NAME,
+        timezone: cfg.TIMEZONE,
+        count: 0,
+        records: [],
+      });
+    }
+
+    const values = sheet.getRange(2, 1, lastRow - 1, cfg.HEADERS.length).getValues();
+    const records = [];
+
+    for (let i = 0; i < values.length; i++) {
+      const row = values[i];
+      const dateStr = oyasumiNormalizeDate_(row[0]);
+      if (!dateStr) continue;
+
+      records.push({
+        date: dateStr,
+        sleepScore: oyasumiToNumberOrNull_(row[1]),
+        totalMinutes: oyasumiToNumberOrNull_(row[2]) || 0,
+        deepMinutes: oyasumiToNumberOrNull_(row[3]) || 0,
+        lightMinutes: oyasumiToNumberOrNull_(row[4]) || 0,
+        remMinutes: oyasumiToNumberOrNull_(row[5]) || 0,
+        awakeMinutes: oyasumiToNumberOrNull_(row[6]) || 0,
+        avgHr: oyasumiToNumberOrNull_(row[7]),
+        restingHr: oyasumiToNumberOrNull_(row[8]),
+        avgSpo2: oyasumiToNumberOrNull_(row[9]),
+        sleepStart: oyasumiNormalizeTime_(row[10]),
+        sleepEnd: oyasumiNormalizeTime_(row[11]),
+        note: row[12] === null || row[12] === undefined ? '' : String(row[12]).trim(),
+      });
+    }
+
+    records.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
+
+    return oyasumiJsonResponse_({
+      status: 'ok',
+      sheetName: cfg.TARGET_SHEET_NAME,
+      timezone: cfg.TIMEZONE,
+      count: records.length,
+      records: records,
+    });
+  } catch (err) {
+    return oyasumiJsonResponse_({
+      status: 'error',
+      message: `Lỗi doGet: ${err && err.message ? err.message : String(err)}`,
+    });
+  }
+}
+
+/**
+ * POST: Nhận `{ sheetName: "RAW_DATA", records: [...] }` từ sync.py.
+ * - Kiểm tra cột date (A2:A):
+ *   + Nếu ngày đã tồn tại -> UPDATE dòng đó (giữ nguyên cột note nếu bản ghi mới để trống note).
+ *   + Nếu chưa tồn tại    -> APPEND dòng mới vào cuối bảng.
+ */
+function doPost(e) {
+  const cfg = OYASUMI_RAW_CONFIG;
+  const lock = LockService.getScriptLock();
+
+  try {
+    lock.waitLock(25000);
+
+    if (!e || !e.postData || !e.postData.contents) {
+      return oyasumiJsonResponse_({
+        status: 'error',
+        message: 'Thiếu dữ liệu JSON trong request body.',
+      });
+    }
+
+    const payload = JSON.parse(e.postData.contents);
+    const requestedSheet = payload.sheetName
+      ? String(payload.sheetName).trim()
+      : cfg.TARGET_SHEET_NAME;
+
+    if (requestedSheet !== cfg.TARGET_SHEET_NAME) {
+      return oyasumiJsonResponse_({
+        status: 'error',
+        message: `Chỉ được phép ghi vào tab "${cfg.TARGET_SHEET_NAME}", từ chối "${requestedSheet}".`,
+      });
+    }
+
+    let records = [];
+    if (Array.isArray(payload.records)) {
+      records = payload.records;
+    } else if (Array.isArray(payload)) {
+      records = payload;
+    } else if (payload.date) {
+      records = [payload];
+    }
+
+    if (records.length === 0) {
+      return oyasumiJsonResponse_({
+        status: 'ok',
+        sheetName: cfg.TARGET_SHEET_NAME,
+        inserted: 0,
+        updated: 0,
+        skipped: 0,
+        message: 'Không có bản ghi nào cần đồng bộ.',
+      });
+    }
+
+    const sheet = oyasumiGetRawDataSheet_();
+    const lastRow = sheet.getLastRow();
+
+    const existingByDate = {};
+    if (lastRow >= 2) {
+      const dateValues = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+      const noteValues = sheet.getRange(2, cfg.HEADERS.length, lastRow - 1, 1).getValues();
+
+      for (let i = 0; i < dateValues.length; i++) {
+        const dateKey = oyasumiNormalizeDate_(dateValues[i][0]);
+        if (dateKey && !existingByDate[dateKey]) {
+          existingByDate[dateKey] = {
+            rowNumber: i + 2,
+            note:
+              noteValues[i][0] === null || noteValues[i][0] === undefined
+                ? ''
+                : String(noteValues[i][0]).trim(),
+          };
+        }
+      }
+    }
+
+    let updated = 0;
+    let inserted = 0;
+    let skipped = 0;
+    const rowsToAppend = [];
+    const seenNewDates = {};
+
+    for (let i = 0; i < records.length; i++) {
+      const rec = records[i];
+      if (!rec || typeof rec !== 'object') {
+        skipped++;
+        continue;
+      }
+
+      const dateKey = oyasumiNormalizeDate_(rec.date);
+      if (!dateKey) {
+        skipped++;
+        continue;
+      }
+
+      const incomingNote =
+        rec.note === null || rec.note === undefined ? '' : String(rec.note).trim();
+
+      if (existingByDate[dateKey]) {
+        const target = existingByDate[dateKey];
+        const finalNote = incomingNote !== '' ? incomingNote : target.note;
+        const rowData = oyasumiBuildRow_(rec, dateKey, finalNote);
+        sheet.getRange(target.rowNumber, 1, 1, cfg.HEADERS.length).setValues([rowData]);
+        sheet.getRange(target.rowNumber, 1).setNumberFormat('@');
+        sheet.getRange(target.rowNumber, 11, 1, 2).setNumberFormat('@');
+        target.note = finalNote;
+        updated++;
+      } else if (seenNewDates[dateKey] !== undefined) {
+        const idx = seenNewDates[dateKey];
+        const prevNote = rowsToAppend[idx][12];
+        const finalNote = incomingNote !== '' ? incomingNote : prevNote;
+        rowsToAppend[idx] = oyasumiBuildRow_(rec, dateKey, finalNote);
+      } else {
+        seenNewDates[dateKey] = rowsToAppend.length;
+        rowsToAppend.push(oyasumiBuildRow_(rec, dateKey, incomingNote));
+        inserted++;
+      }
+    }
+
+    if (rowsToAppend.length > 0) {
+      const startRow = Math.max(2, sheet.getLastRow() + 1);
+      sheet.getRange(startRow, 1, rowsToAppend.length, cfg.HEADERS.length).setValues(rowsToAppend);
+      sheet.getRange(startRow, 1, rowsToAppend.length, 1).setNumberFormat('@');
+      sheet.getRange(startRow, 11, rowsToAppend.length, 2).setNumberFormat('@');
+    }
+
+    return oyasumiJsonResponse_({
+      status: 'ok',
+      sheetName: cfg.TARGET_SHEET_NAME,
+      inserted: inserted,
+      updated: updated,
+      skipped: skipped,
+      message: `Đồng bộ RAW_DATA hoàn tất: thêm mới ${inserted}, cập nhật ${updated}, bỏ qua ${skipped}.`,
+    });
+  } catch (err) {
+    return oyasumiJsonResponse_({
+      status: 'error',
+      message: `Lỗi doPost: ${err && err.message ? err.message : String(err)}`,
+    });
+  } finally {
+    try {
+      lock.releaseLock();
+    } catch (_) {
+      // Ignore if lock was not acquired
+    }
+  }
+}
+
+function oyasumiGetRawDataSheet_() {
+  const cfg = OYASUMI_RAW_CONFIG;
+  const ss = SpreadsheetApp.openById(cfg.SPREADSHEET_ID);
+  const sheet = ss.getSheetByName(cfg.TARGET_SHEET_NAME);
+  if (!sheet) {
+    throw new Error(`Không tìm thấy tab "${cfg.TARGET_SHEET_NAME}" trong OYASUMI TRACKLOG.`);
+  }
+  return sheet;
+}
+
+function oyasumiBuildRow_(rec, dateKey, finalNote) {
+  return [
+    dateKey,
+    oyasumiToCellValue_(rec.sleepScore),
+    oyasumiToCellValue_(rec.totalMinutes),
+    oyasumiToCellValue_(rec.deepMinutes),
+    oyasumiToCellValue_(rec.lightMinutes),
+    oyasumiToCellValue_(rec.remMinutes),
+    oyasumiToCellValue_(rec.awakeMinutes),
+    oyasumiToCellValue_(rec.avgHr),
+    oyasumiToCellValue_(rec.restingHr),
+    oyasumiToCellValue_(rec.avgSpo2),
+    oyasumiNormalizeTime_(rec.sleepStart),
+    oyasumiNormalizeTime_(rec.sleepEnd),
+    finalNote,
+  ];
+}
+
+function oyasumiNormalizeDate_(value) {
+  if (value === null || value === undefined || value === '') return '';
+
+  if (value instanceof Date && !isNaN(value.getTime())) {
+    return Utilities.formatDate(value, OYASUMI_RAW_CONFIG.TIMEZONE, 'yyyy-MM-dd');
+  }
+
+  const str = String(value).trim();
+  const isoMatch = str.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (isoMatch) {
+    return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+  }
+
+  return '';
+}
+
+function oyasumiNormalizeTime_(value) {
+  if (value === null || value === undefined || value === '') return '';
+
+  if (value instanceof Date && !isNaN(value.getTime())) {
+    return Utilities.formatDate(value, OYASUMI_RAW_CONFIG.TIMEZONE, 'HH:mm');
+  }
+
+  const str = String(value).trim();
+  const match = str.match(/^(\d{1,2}):(\d{2})/);
+  if (match) {
+    const hh = match[1].length === 1 ? `0${match[1]}` : match[1];
+    return `${hh}:${match[2]}`;
+  }
+
+  return str;
+}
+
+function oyasumiToCellValue_(val) {
+  if (val === null || val === undefined || val === '') return '';
+  const num = Number(val);
+  return isNaN(num) ? '' : num;
+}
+
+function oyasumiToNumberOrNull_(val) {
+  if (val === null || val === undefined || val === '') return null;
+  const num = Number(val);
+  return isNaN(num) ? null : num;
+}
+
+function oyasumiJsonResponse_(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(
+    ContentService.MimeType.JSON
+  );
+}
