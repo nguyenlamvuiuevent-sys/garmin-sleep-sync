@@ -14,6 +14,11 @@
   <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <title>OYASUMI TRACKLOG — Celestial Sanctuary</title>
+  <script>
+    if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('splash-active');
+    }
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -157,33 +162,48 @@
     .bg-orbit-cw { transform-origin: 1220px 160px; animation: orbitCW 115s linear infinite; }
     .bg-orbit-ccw { transform-origin: 180px 780px; animation: orbitCCW 140s linear infinite; }
 
-    /* ================= 3.0s STARLIT METEOR SPLASH INTRO ================= */
+    /* ================= 3.0s CINEMATIC METEOR SHOWER SPLASH INTRO ================= */
+    html.splash-active #dashboardRoot {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    #dashboardRoot {
+      transition: opacity 0.56s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.56s ease;
+    }
+
     .splash-overlay {
       position: fixed;
       inset: 0;
-      width: 100%;
+      width: 100vw;
       height: 100vh;
       height: 100dvh;
-      z-index: 9999;
+      z-index: 99999;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      background:
-        radial-gradient(ellipse 70% 55% at 50% 46%, rgba(20, 43, 82, 0.48) 0%, rgba(10, 16, 38, 0.80) 68%, #060B1D 100%),
-        url('./assets/blue-milky-way-galaxy-4k-7y.jpg?v=2') center/cover no-repeat;
+      background-color: #0A1026;
+      background-image:
+        radial-gradient(ellipse 68% 52% at 50% 48%, rgba(20, 43, 82, 0.62) 0%, rgba(10, 16, 38, 0.88) 65%, #060B1D 100%),
+        url('./assets/blue-milky-way-galaxy-4k-7y.jpg?v=2');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
       cursor: pointer;
       opacity: 1;
       transform: scale(1);
-      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.52s cubic-bezier(0.22, 1, 0.36, 1), transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
       user-select: none;
       -webkit-user-select: none;
+      will-change: opacity, transform;
     }
 
     .splash-overlay.exiting {
       opacity: 0;
-      transform: scale(1.045);
+      transform: scale(1.06);
       pointer-events: none;
     }
 
@@ -206,8 +226,8 @@
       z-index: 2;
       display: grid;
       place-items: center;
-      width: min(360px, 84vw);
-      height: min(360px, 84vw);
+      width: min(390px, 88vw);
+      height: min(390px, 88vw);
       pointer-events: none;
     }
 
@@ -219,55 +239,87 @@
       overflow: visible;
     }
 
-    .splash-ring-cw { transform-origin: 180px 180px; animation: orbitCW 24s linear infinite; }
-    .splash-ring-ccw { transform-origin: 180px 180px; animation: orbitCCW 34s linear infinite; }
+    .splash-ring-cw { transform-origin: 180px 180px; animation: orbitCW 22s linear infinite, splashRingExpand 2.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .splash-ring-ccw { transform-origin: 180px 180px; animation: orbitCCW 30s linear infinite, splashRingExpand 2.5s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .splash-ring-pulse { transform-origin: 180px 180px; animation: splashPulseRing 2.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    @keyframes splashRingExpand {
+      0% { opacity: 0; transform: scale(0.76) rotate(-18deg); }
+      35% { opacity: 0.95; }
+      100% { opacity: 0.85; transform: scale(1.06) rotate(12deg); }
+    }
+
+    @keyframes splashPulseRing {
+      0% { opacity: 0; transform: scale(0.62); }
+      45% { opacity: 0.52; }
+      100% { opacity: 0.08; transform: scale(1.22); }
+    }
 
     .splash-wordmark {
       position: relative;
       z-index: 3;
       text-align: center;
-      animation: splashBloomIn 1.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+      animation: splashBloomIn 1.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity;
+    }
+
+    .splash-flare-sweep {
+      position: absolute;
+      left: 50%;
+      top: 46%;
+      width: min(340px, 80vw);
+      height: 2px;
+      transform: translate(-50%, -50%) scaleX(0.15);
+      background: linear-gradient(90deg, transparent 0%, rgba(125, 211, 252, 0.55) 28%, rgba(248, 246, 238, 0.96) 50%, rgba(240, 215, 154, 0.72) 72%, transparent 100%);
+      filter: blur(0.6px);
+      opacity: 0;
+      pointer-events: none;
+      animation: splashFlareSweep 2.6s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+      will-change: transform, opacity;
+    }
+
+    @keyframes splashFlareSweep {
+      0% { opacity: 0; transform: translate(-65%, -50%) scaleX(0.1); }
+      38% { opacity: 0.95; transform: translate(-50%, -50%) scaleX(1.08); }
+      100% { opacity: 0; transform: translate(-35%, -50%) scaleX(0.45); }
     }
 
     .splash-title {
       font-family: var(--font-display);
-      font-size: clamp(44px, 9vw, 76px);
+      font-size: clamp(46px, 9.5vw, 80px);
       font-weight: 600;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.07em;
       color: var(--swan);
       line-height: 1.05;
       text-shadow:
-        0 0 22px rgba(240, 215, 154, 0.62),
-        0 0 54px rgba(125, 211, 252, 0.38),
-        0 2px 14px rgba(4, 8, 22, 0.72);
+        0 0 24px rgba(240, 215, 154, 0.68),
+        0 0 58px rgba(125, 211, 252, 0.44),
+        0 2px 16px rgba(4, 8, 22, 0.78);
     }
 
     .splash-sub {
       font-family: var(--font-cinzel);
       font-size: 11px;
-      letter-spacing: 0.34em;
+      letter-spacing: 0.36em;
       text-transform: uppercase;
       color: var(--gold-soft);
-      margin-top: 8px;
-      opacity: 0.86;
+      margin-top: 10px;
+      opacity: 0.88;
     }
 
     @keyframes splashBloomIn {
-      0% { opacity: 0; transform: scale(0.9); filter: blur(6px); }
-      100% { opacity: 1; transform: scale(1); filter: blur(0); }
+      0% { opacity: 0; transform: scale(0.88); }
+      100% { opacity: 1; transform: scale(1); }
     }
 
-    .splash-footer {
+    .splash-corner {
       position: absolute;
-      left: 0;
-      right: 0;
-      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      top: calc(18px + env(safe-area-inset-top, 0px));
+      right: calc(18px + env(safe-area-inset-right, 0px));
       z-index: 4;
       display: flex;
       align-items: center;
-      justify-content: center;
-      gap: 14px;
-      pointer-events: none;
+      gap: 10px;
     }
 
     .splash-action-btn {
@@ -276,9 +328,9 @@
       padding: 6px 14px;
       min-height: 34px;
       border-radius: 999px;
-      border: 1px solid rgba(240, 215, 154, 0.34);
-      background: rgba(10, 16, 38, 0.52);
-      color: var(--gold-soft);
+      border: 1px solid rgba(147, 197, 253, 0.28);
+      background: rgba(10, 16, 38, 0.56);
+      color: rgba(226, 232, 240, 0.76);
       font-family: var(--font-sans);
       font-size: 11px;
       font-weight: 600;
@@ -287,18 +339,13 @@
       cursor: pointer;
     }
 
-    .splash-action-btn.skip {
-      border-color: rgba(147, 197, 253, 0.28);
-      color: rgba(226, 232, 240, 0.78);
-    }
-
     .splash-mute-btn {
       pointer-events: auto;
       appearance: none;
       width: 34px;
       height: 34px;
       border-radius: 50%;
-      border: 1px solid rgba(240, 215, 154, 0.36);
+      border: 1px solid rgba(240, 215, 154, 0.34);
       background: rgba(10, 16, 38, 0.56);
       color: var(--gold-soft);
       font-size: 14px;
@@ -1434,7 +1481,7 @@
   </style>
 </head>
 <body>
-  <!-- 3.0s Starlit Meteor Splash Intro -->
+  <!-- 3.0s Cinematic Meteor Shower Splash Intro -->
   <div class="splash-overlay" id="splashOverlay" role="dialog" aria-label="Oyasumi Intro">
     <canvas id="splashCanvas" aria-hidden="true"></canvas>
     <div class="splash-center">
@@ -1445,26 +1492,29 @@
             <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
           </filter>
         </defs>
+        <g class="splash-ring-pulse">
+          <circle cx="180" cy="180" r="172" fill="none" stroke="rgba(147,197,253,0.22)" stroke-width="0.7" />
+        </g>
         <g class="splash-ring-cw">
-          <circle cx="180" cy="180" r="162" fill="none" stroke="rgba(240,215,154,0.28)" stroke-width="0.9" stroke-dasharray="3 6" />
-          <circle cx="180" cy="18" r="4.2" fill="#F0D79A" filter="url(#splashGlow)" />
-          <path d="M342 174 L343.6 178.4 L348 180 L343.6 181.6 L342 186 L340.4 181.6 L336 180 L340.4 178.4 Z" fill="#F8F6EE" />
+          <circle cx="180" cy="180" r="158" fill="none" stroke="rgba(240,215,154,0.32)" stroke-width="0.85" stroke-dasharray="3 6" />
+          <circle cx="180" cy="22" r="4.2" fill="#F0D79A" filter="url(#splashGlow)" />
+          <path d="M338 174 L339.6 178.4 L344 180 L339.6 181.6 L338 186 L336.4 181.6 L332 180 L336.4 178.4 Z" fill="#F8F6EE" />
         </g>
         <g class="splash-ring-ccw">
-          <circle cx="180" cy="180" r="134" fill="none" stroke="rgba(125,211,252,0.26)" stroke-width="0.85" />
-          <circle cx="46" cy="180" r="3.4" fill="#7DD3FC" filter="url(#splashGlow)" />
-          <path d="M180 310 a3.8 3.8 0 1 0 0 7.2 a2.8 3.8 0 1 1 0 -7.2 Z" fill="#F0D79A" opacity="0.92" />
+          <circle cx="180" cy="180" r="128" fill="none" stroke="rgba(125,211,252,0.28)" stroke-width="0.8" />
+          <circle cx="52" cy="180" r="3.4" fill="#7DD3FC" filter="url(#splashGlow)" />
+          <path d="M180 304 a3.8 3.8 0 1 0 0 7.2 a2.8 3.8 0 1 1 0 -7.2 Z" fill="#F0D79A" opacity="0.92" />
         </g>
       </svg>
+      <div class="splash-flare-sweep" aria-hidden="true"></div>
       <div class="splash-wordmark">
         <div class="splash-title">Oyasumi</div>
         <div class="splash-sub">Celestial Sleep</div>
       </div>
     </div>
-    <div class="splash-footer">
-      <button class="splash-action-btn" id="splashSoundBtn" type="button" aria-label="Tap for intro sound">♪ Tap for sound</button>
-      <button class="splash-action-btn skip" id="splashSkipBtn" type="button" aria-label="Skip intro">Skip</button>
+    <div class="splash-corner">
       <button class="splash-mute-btn" id="splashMuteBtn" type="button" aria-label="Toggle intro sound" title="Toggle sound">♪</button>
+      <button class="splash-action-btn" id="splashSkipBtn" type="button" aria-label="Skip intro">Skip</button>
     </div>
   </div>
 
@@ -2749,8 +2799,12 @@
 
     function dismissSplash() {
       const el = document.getElementById('splashOverlay');
-      if (!el || el.classList.contains('hidden')) return;
+      if (!el || el.classList.contains('hidden')) {
+        document.documentElement.classList.remove('splash-active');
+        return;
+      }
       stopSplashAnim();
+      document.documentElement.classList.remove('splash-active');
       el.classList.add('exiting');
       if (splashCtrl.hideTimerId) clearTimeout(splashCtrl.hideTimerId);
       splashCtrl.hideTimerId = setTimeout(() => {
@@ -2759,7 +2813,7 @@
         if (ambientAudio.wantEnabled && !ambientAudio.running) {
           startAmbientSoundscape();
         }
-      }, 480);
+      }, 540);
     }
 
     function startSplash(isReplay = false) {
@@ -2769,6 +2823,7 @@
 
       const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (prefersReduced && !isReplay) {
+        document.documentElement.classList.remove('splash-active');
         el.classList.add('hidden');
         return;
       }
@@ -2779,16 +2834,16 @@
       splashCtrl.active = true;
       splashCtrl.soundPlayed = false;
 
+      document.documentElement.classList.add('splash-active');
       el.classList.remove('hidden', 'exiting');
       updateSplashMuteUI();
 
-      // Re-trigger title bloom animation on replay
-      const wm = el.querySelector('.splash-wordmark');
-      if (wm) {
-        wm.style.animation = 'none';
-        void wm.offsetWidth;
-        wm.style.animation = '';
-      }
+      // Re-trigger title bloom, flare sweep, and orbital ring animations on replay
+      el.querySelectorAll('.splash-wordmark, .splash-flare-sweep, .splash-ring-cw, .splash-ring-ccw, .splash-ring-pulse').forEach((node) => {
+        node.style.animation = 'none';
+        void node.offsetWidth;
+        node.style.animation = '';
+      });
 
       const ctx = canvas.getContext('2d');
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2798,79 +2853,187 @@
       canvas.height = Math.floor(h * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const palette = ['#F8F6EE', '#F0D79A', '#7DD3FC', '#93C5FD'];
-      const stars = Array.from({ length: 85 }, (_, i) => ({
-        x: Math.random() * w,
-        y: Math.random() * h,
-        r: 0.8 + Math.random() * 1.6,
-        phase: Math.random() * Math.PI * 2,
-        speed: 1.1 + Math.random() * 1.8,
-        color: palette[i % palette.length],
-      }));
+      // 3-layer parallax starfield: distant dust + medium blue/white + 4-point gold sparkles
+      const stars = [];
+      for (let i = 0; i < 110; i++) {
+        stars.push({
+          layer: 0, x: Math.random() * w, y: Math.random() * h,
+          r: 0.45 + Math.random() * 0.55, phase: Math.random() * Math.PI * 2,
+          speed: 0.8 + Math.random() * 1.2, driftX: -3.5, driftY: 1.5,
+          color: i % 3 === 0 ? '#93C5FD' : '#F8F6EE', baseA: 0.34,
+        });
+      }
+      for (let i = 0; i < 55; i++) {
+        stars.push({
+          layer: 1, x: Math.random() * w, y: Math.random() * h,
+          r: 0.9 + Math.random() * 0.85, phase: Math.random() * Math.PI * 2,
+          speed: 1.3 + Math.random() * 1.8, driftX: -7.5, driftY: 3.2,
+          color: i % 2 === 0 ? '#7DD3FC' : '#F8F6EE', baseA: 0.65,
+        });
+      }
+      for (let i = 0; i < 18; i++) {
+        stars.push({
+          layer: 2, x: Math.random() * w, y: Math.random() * h,
+          r: 2.2 + Math.random() * 1.8, phase: Math.random() * Math.PI * 2,
+          speed: 2.0 + Math.random() * 2.2, driftX: -11, driftY: 4.5,
+          color: '#F0D79A', baseA: 0.92,
+        });
+      }
 
-      // Pre-scheduled diagonal meteor shower over ~3.0s
+      // Dense diagonal meteor shower: 24 staggered meteors in 3 overlapping waves across ~3.0s
       const startMs = performance.now();
-      const meteors = [0.18, 0.55, 1.05, 1.55, 2.05].map((delay, idx) => {
-        const ang = (Math.PI / 180) * (25 + (idx % 3) * 6);
-        const spd = 760 + idx * 70;
+      const meteors = Array.from({ length: 24 }, (_, idx) => {
+        const wave = Math.floor(idx / 8); // 3 waves
+        const inWave = idx % 8;
+        const delay = wave * 0.78 + inWave * 0.11 + (idx % 3) * 0.04;
+        const angDeg = 22 + (idx % 5) * 3;
+        const ang = (Math.PI / 180) * angDeg;
+        const depth = 0.68 + ((idx * 17) % 10) * 0.06; // depth multiplier
+        const spd = (760 + (idx % 6) * 95) * depth;
+        const isGold = idx % 3 === 0;
         return {
           delay,
-          dur: 0.72,
-          x0: w * (0.28 + ((idx * 0.17) % 0.65)),
-          y0: h * (0.04 + ((idx * 0.09) % 0.28)),
+          dur: 0.56 + (idx % 4) * 0.1,
+          x0: w * (0.15 + ((idx * 0.137) % 1.02)),
+          y0: h * (-0.06 + ((idx * 0.083) % 0.42)),
           vx: -Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd,
-          len: 120 + (idx % 2) * 45,
-          tint: idx % 2 === 0 ? '240,215,154' : '125,211,252',
+          len: (125 + (idx % 5) * 28) * depth,
+          width: (1.3 + (idx % 3) * 0.65) * depth,
+          tint: isGold ? '240,215,154' : '125,211,252',
+          headColor: isGold ? '#F0D79A' : '#7DD3FC',
+          bright: idx % 4 === 0,
         };
       });
 
+      const sparks = [];
+      let prevTime = startMs;
+
+      function drawGoldFourPoint(x, y, size, alpha) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = '#F0D79A';
+        ctx.beginPath();
+        const inner = size * 0.22;
+        ctx.moveTo(x, y - size);
+        ctx.lineTo(x + inner, y - inner);
+        ctx.lineTo(x + size, y);
+        ctx.lineTo(x + inner, y + inner);
+        ctx.lineTo(x, y + size);
+        ctx.lineTo(x - inner, y + inner);
+        ctx.lineTo(x - size, y);
+        ctx.lineTo(x - inner, y - inner);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
       function tick(now) {
-        if (!splashCtrl.active) return;
+        if (!splashCtrl.active) {
+          splashCtrl.rafId = null;
+          return;
+        }
         const elapsed = (now - startMs) / 1000;
+        const frameDt = Math.min(0.05, (now - prevTime) / 1000);
+        prevTime = now;
+
         ctx.clearRect(0, 0, w, h);
 
+        // Draw 3-layer parallax starfield
         for (let i = 0; i < stars.length; i++) {
           const st = stars[i];
-          const a = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(elapsed * st.speed + st.phase));
-          ctx.beginPath();
-          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
-          ctx.fillStyle = st.color;
-          ctx.globalAlpha = a;
-          ctx.fill();
+          const sx = ((st.x + st.driftX * elapsed) % w + w) % w;
+          const sy = ((st.y + st.driftY * elapsed) % h + h) % h;
+          const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(elapsed * st.speed + st.phase));
+          const a = st.baseA * tw;
+          if (st.layer === 2) {
+            drawGoldFourPoint(sx, sy, st.r * (1.5 + tw * 0.5), a);
+          } else {
+            ctx.beginPath();
+            ctx.arc(sx, sy, st.r, 0, Math.PI * 2);
+            ctx.fillStyle = st.color;
+            ctx.globalAlpha = a;
+            ctx.fill();
+          }
         }
         ctx.globalAlpha = 1;
 
-        meteors.forEach((m) => {
+        // Draw heavy diagonal meteor shower + luminous heads + spark trail
+        for (let i = 0; i < meteors.length; i++) {
+          const m = meteors[i];
           const dt = elapsed - m.delay;
-          if (dt < 0 || dt > m.dur) return;
+          if (dt < 0 || dt > m.dur) continue;
           const p = dt / m.dur;
           const x = m.x0 + m.vx * dt;
           const y = m.y0 + m.vy * dt;
           const mag = Math.hypot(m.vx, m.vy) || 1;
-          const tx = x - (m.vx / mag) * m.len;
-          const ty = y - (m.vy / mag) * m.len;
-          const a = Math.sin(p * Math.PI) * 0.94;
+          const nx = m.vx / mag;
+          const ny = m.vy / mag;
+          const tx = x - nx * m.len;
+          const ty = y - ny * m.len;
+          const a = Math.sin(p * Math.PI) * (m.bright ? 0.98 : 0.84);
+
           const grad = ctx.createLinearGradient(x, y, tx, ty);
-          grad.addColorStop(0, `rgba(248,246,238,${a.toFixed(3)})`);
-          grad.addColorStop(0.35, `rgba(${m.tint},${(a * 0.72).toFixed(3)})`);
+          grad.addColorStop(0, `rgba(255,255,255,${a.toFixed(3)})`);
+          grad.addColorStop(0.22, `rgba(${m.tint},${(a * 0.82).toFixed(3)})`);
+          grad.addColorStop(0.65, `rgba(${m.tint},${(a * 0.28).toFixed(3)})`);
           grad.addColorStop(1, `rgba(${m.tint},0)`);
+
           ctx.save();
           ctx.strokeStyle = grad;
-          ctx.lineWidth = 2;
+          ctx.lineWidth = m.width;
           ctx.lineCap = 'round';
           ctx.beginPath();
           ctx.moveTo(x, y);
           ctx.lineTo(tx, ty);
           ctx.stroke();
+
+          // Glowing meteor head bloom
+          const headR = m.bright ? 9 : 5.5;
+          const headGrad = ctx.createRadialGradient(x, y, 0, x, y, headR);
+          headGrad.addColorStop(0, `rgba(255,255,255,${a.toFixed(3)})`);
+          headGrad.addColorStop(0.4, `rgba(${m.tint},${(a * 0.72).toFixed(3)})`);
+          headGrad.addColorStop(1, `rgba(${m.tint},0)`);
+          ctx.fillStyle = headGrad;
+          ctx.beginPath();
+          ctx.arc(x, y, headR, 0, Math.PI * 2);
+          ctx.fill();
           ctx.restore();
-        });
+
+          // Emit occasional trailing spark particles on bright meteors
+          if (m.bright && sparks.length < 48 && Math.random() < 0.45) {
+            sparks.push({
+              x: x - nx * (6 + Math.random() * 24),
+              y: y - ny * (6 + Math.random() * 24),
+              vx: -nx * 35 + (Math.random() - 0.5) * 44,
+              vy: -ny * 35 + (Math.random() - 0.5) * 44,
+              life: 0,
+              maxLife: 0.28 + Math.random() * 0.24,
+              r: 0.9 + Math.random() * 1.1,
+              tint: m.tint,
+            });
+          }
+        }
+
+        // Update & render trailing spark particles
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const sp = sparks[i];
+          sp.life += frameDt;
+          if (sp.life >= sp.maxLife) { sparks.splice(i, 1); continue; }
+          sp.x += sp.vx * frameDt;
+          sp.y += sp.vy * frameDt;
+          const sa = (1 - sp.life / sp.maxLife) * 0.85;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${sp.tint},${sa.toFixed(3)})`;
+          ctx.fill();
+        }
 
         splashCtrl.rafId = requestAnimationFrame(tick);
       }
 
       splashCtrl.rafId = requestAnimationFrame(tick);
-      playOyasumiChime();
+      playOyasumiChime(true);
       splashCtrl.timerId = setTimeout(dismissSplash, 3000);
     }
 
@@ -3042,20 +3205,9 @@
 
     function bindSplashControls() {
       const el = document.getElementById('splashOverlay');
-      const soundBtn = document.getElementById('splashSoundBtn');
       const skipBtn = document.getElementById('splashSkipBtn');
       const muteBtn = document.getElementById('splashMuteBtn');
       const replayBtn = document.getElementById('replaySplashBtn');
-
-      soundBtn?.addEventListener('click', (e) => {
-        e.stopPropagation();
-        if (splashCtrl.muted) {
-          splashCtrl.muted = false;
-          localStorage.setItem('oyasumi_sound_muted', '0');
-          updateSplashMuteUI();
-        }
-        unlockSharedAudio(true);
-      });
 
       skipBtn?.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -3073,21 +3225,19 @@
       });
 
       el?.addEventListener('click', () => {
-        const hadSound = splashCtrl.soundPlayed;
         unlockSharedAudio(true);
-        if (hadSound) dismissSplash();
+        dismissSplash();
       });
 
       replayBtn?.addEventListener('click', () => {
-        const sb = document.getElementById('splashSoundBtn');
-        if (sb) sb.textContent = '♪ Tap for sound';
         startSplash(true);
         unlockSharedAudio(true);
       });
 
-      // Unlock shared WebAudio context on very first gesture anywhere on the page
-      ['pointerdown', 'touchstart', 'click', 'keydown'].forEach((evtName) => {
-        window.addEventListener(evtName, () => unlockSharedAudio(false), { passive: true });
+      // One-time capture listener on pointerdown, touchstart, keydown for silent autoplay unlock
+      const silentUnlock = () => unlockSharedAudio(false);
+      ['pointerdown', 'touchstart', 'keydown'].forEach((evtName) => {
+        window.addEventListener(evtName, silentUnlock, { capture: true, once: true, passive: true });
       });
     }
 
