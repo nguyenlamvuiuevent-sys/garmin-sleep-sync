@@ -1,0 +1,51 @@
+name: Garmin Sleep Auto Sync
+
+on:
+  schedule:
+    - cron: '0 18 * * *'
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v3
+
+      - name: Set up Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install garminconnect gspread google-auth
+
+      - name: Run Sleep Sync Script
+        env:
+          GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
+          GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
+        run: |
+          python - << 'EOF'
+          import os
+          import datetime
+          from garminconnect import Garmin
+
+          email = os.environ.get("GARMIN_EMAIL")
+          password = os.environ.get("GARMIN_PASSWORD")
+          client = Garmin(email, password)
+          client.login()
+
+          yesterday = datetime.date.today() - datetime.timedelta(days=1)
+          date_str = yesterday.strftime("%Y-%m-%d")
+
+          try:
+              sleep_data = client.get_sleep_data(date_str)
+              daily = sleep_data.get("dailySleepDTO", {})
+              if daily:
+                  score = daily.get("sleepScores", {}).get("overall", {}).get("value", "")
+                  print(f"Lấy thành công chỉ số giấc ngủ ngày {yesterday}: Điểm {score}")
+          except Exception as e:
+              print("Lỗi:", e)
+          EOF
