@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-  <meta name="theme-color" content="#0A1026" />
+  <meta name="theme-color" content="#09081B" />
   <meta name="color-scheme" content="dark" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -60,12 +60,15 @@
     }
 
     html {
+      min-height: 100vh;
+      min-height: 100dvh;
       background-color: var(--bg-deep);
       scroll-behavior: smooth;
-      overflow-x: hidden;
+      overflow-x: clip;
+      overflow-y: auto;
+      overscroll-behavior-x: none;
       -webkit-tap-highlight-color: transparent;
       -webkit-text-size-adjust: 100%;
-      overscroll-behavior-y: contain;
     }
 
     body {
@@ -76,8 +79,10 @@
       font-family: var(--font-sans);
       font-variant-numeric: tabular-nums;
       line-height: 1.5;
-      overflow-x: hidden;
-      overscroll-behavior-y: contain;
+      overflow-x: clip;
+      overflow-y: visible;
+      overscroll-behavior-x: none;
+      touch-action: pan-y;
       -webkit-font-smoothing: antialiased;
       text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55);
       padding:
@@ -85,6 +90,11 @@
         env(safe-area-inset-right, 0px)
         calc(32px + env(safe-area-inset-bottom, 0px))
         env(safe-area-inset-left, 0px);
+    }
+
+    html.modal-open,
+    body.modal-open {
+      overflow: hidden;
     }
 
     button, a, [role="button"], select {
@@ -109,9 +119,11 @@
       inset: 0;
       pointer-events: none;
       z-index: 0;
-      background: #0A1026 url('./assets/cosmic-bg.jpg') center/cover no-repeat;
-      transform: scale(1.08);
-      will-change: transform;
+      background-color: #09081B;
+      background-image: url('./assets/nebula-bg.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
     }
 
     .bg-overlay-layer {
@@ -120,7 +132,7 @@
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(ellipse at 50% 42%, rgba(8, 12, 28, 0.42) 0%, rgba(8, 12, 28, 0.54) 70%, rgba(4, 8, 22, 0.74) 100%);
+        radial-gradient(ellipse at 50% 45%, rgba(8, 12, 28, 0.30) 0%, rgba(8, 12, 28, 0.42) 72%, rgba(6, 7, 20, 0.56) 100%);
     }
 
     #skyCanvas {
@@ -1631,7 +1643,8 @@
       if (!modal) return;
       modal.classList.add('open');
       modal.setAttribute('aria-hidden', 'false');
-      document.body.style.overflow = 'hidden';
+      document.documentElement.classList.add('modal-open');
+      document.body.classList.add('modal-open');
     }
 
     function closeLetterModal() {
@@ -1640,6 +1653,8 @@
       if (!modal) return;
       modal.classList.remove('open');
       modal.setAttribute('aria-hidden', 'true');
+      document.documentElement.classList.remove('modal-open');
+      document.body.classList.remove('modal-open');
       document.body.style.overflow = '';
     }
 
