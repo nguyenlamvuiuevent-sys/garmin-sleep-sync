@@ -528,6 +528,29 @@
       border-color: var(--alert-text);
     }
 
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 36px 20px;
+      border: 1.5px dashed var(--blue);
+      border-radius: var(--radius);
+      background: var(--surface-bright);
+    }
+
+    .empty-state-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--blue);
+      margin-bottom: 6px;
+    }
+
+    .empty-state-sub {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--blue-muted);
+    }
+
     .footer {
       margin-top: 22px;
       display: flex;
@@ -672,23 +695,6 @@
   <div id="tooltip" class="tooltip" role="status" aria-live="polite"></div>
 
   <script>
-    const FALLBACK_DATA = {
-      updatedAt: '2026-12-30T07:30:00+07:00',
-      source: 'fallback',
-      records: [
-        { date: '2026-12-30', sleepScore: 86, totalMinutes: 462, deepMinutes: 102, lightMinutes: 248, remMinutes: 112, awakeMinutes: 11, avgHr: 56, restingHr: 50, avgSpo2: 97.6, sleepStart: '23:05', sleepEnd: '06:58', note: 'Ngủ sâu tốt, tỉnh dậy tỉnh táo' },
-        { date: '2026-12-29', sleepScore: 81, totalMinutes: 440, deepMinutes: 90, lightMinutes: 242, remMinutes: 108, awakeMinutes: 14, avgHr: 57, restingHr: 51, avgSpo2: 97.1, sleepStart: '23:20', sleepEnd: '06:54', note: '' },
-        { date: '2026-12-28', sleepScore: 74, totalMinutes: 404, deepMinutes: 74, lightMinutes: 238, remMinutes: 92, awakeMinutes: 19, avgHr: 60, restingHr: 53, avgSpo2: 96.8, sleepStart: '23:45', sleepEnd: '06:48', note: 'Ngủ hơi muộn cuối tuần' },
-        { date: '2026-12-27', sleepScore: 89, totalMinutes: 482, deepMinutes: 114, lightMinutes: 252, remMinutes: 116, awakeMinutes: 8, avgHr: 54, restingHr: 49, avgSpo2: 98.1, sleepStart: '22:45', sleepEnd: '06:55', note: 'Chạy bộ nhẹ buổi chiều' },
-        { date: '2026-12-26', sleepScore: 67, totalMinutes: 372, deepMinutes: 64, lightMinutes: 224, remMinutes: 84, awakeMinutes: 24, avgHr: 62, restingHr: 55, avgSpo2: 96.2, sleepStart: '00:10', sleepEnd: '06:46', note: 'Làm việc khuya' },
-        { date: '2026-12-25', sleepScore: 83, totalMinutes: 454, deepMinutes: 96, lightMinutes: 246, remMinutes: 112, awakeMinutes: 12, avgHr: 56, restingHr: 51, avgSpo2: 97.4, sleepStart: '23:10', sleepEnd: '06:56', note: '' },
-        { date: '2026-12-24', sleepScore: 79, totalMinutes: 428, deepMinutes: 86, lightMinutes: 240, remMinutes: 102, awakeMinutes: 15, avgHr: 58, restingHr: 52, avgSpo2: 97.0, sleepStart: '23:25', sleepEnd: '06:48', note: 'Đọc sách 20 phút trước ngủ' },
-        { date: '2026-12-23', sleepScore: 85, totalMinutes: 468, deepMinutes: 104, lightMinutes: 254, remMinutes: 110, awakeMinutes: 10, avgHr: 55, restingHr: 50, avgSpo2: 97.8, sleepStart: '22:55', sleepEnd: '06:53', note: '' },
-        { date: '2026-12-22', sleepScore: 72, totalMinutes: 396, deepMinutes: 72, lightMinutes: 234, remMinutes: 90, awakeMinutes: 21, avgHr: 60, restingHr: 54, avgSpo2: 96.5, sleepStart: '23:55', sleepEnd: '06:52', note: '' },
-        { date: '2026-12-21', sleepScore: 88, totalMinutes: 476, deepMinutes: 110, lightMinutes: 250, remMinutes: 116, awakeMinutes: 9, avgHr: 55, restingHr: 49, avgSpo2: 98.0, sleepStart: '22:50', sleepEnd: '06:55', note: 'Hồi phục tốt' },
-      ],
-    };
-
     let allRecords = [];
     let selectedDays = 7;
 
@@ -738,7 +744,12 @@
 
       if (!latest) {
         meta.textContent = 'Chưa có dữ liệu';
-        grid.innerHTML = '<div class="card">Chưa có bản ghi giấc ngủ nào.</div>';
+        grid.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-title">Chưa có dữ liệu giấc ngủ — hãy chạy đồng bộ Garmin</div>
+            <div class="empty-state-sub">Chạy GitHub Actions (Sync Garmin Sleep) hoặc <code>python sync.py</code> để đồng bộ dữ liệu thật từ Garmin Connect về <code>data/sleep.json</code> &amp; tab <code>RAW_DATA</code>.</div>
+          </div>
+        `;
         return;
       }
 
@@ -847,7 +858,7 @@
       avgTag.textContent = avgScore !== null ? `TB ${avgScore}` : 'TB —';
 
       if (ordered.length === 0) {
-        svg.innerHTML = '';
+        svg.innerHTML = `<text x="280" y="120" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3A557C">Chưa có dữ liệu Sleep Score</text>`;
         return;
       }
 
@@ -932,7 +943,7 @@
       avgTag.textContent = ordered.length ? `TB ${fmtMinutes(avgMins)}` : 'TB —';
 
       if (ordered.length === 0) {
-        svg.innerHTML = '';
+        svg.innerHTML = `<text x="280" y="120" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" fill="#3A557C">Chưa có dữ liệu cấu trúc giấc ngủ</text>`;
         return;
       }
 
@@ -1015,7 +1026,7 @@
       countEl.textContent = `${records.length} đêm`;
 
       if (!records.length) {
-        tbody.innerHTML = '<tr><td colspan="11">Chưa có dữ liệu giấc ngủ.</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="11" style="text-align:center;padding:24px;color:var(--blue-muted)">Chưa có dữ liệu giấc ngủ — hãy chạy đồng bộ Garmin.</td></tr>';
         return;
       }
 
@@ -1061,32 +1072,34 @@
       const statusText = document.getElementById('statusText');
       const updatedFooter = document.getElementById('updatedFooter');
 
-      let payload = null;
-      let isFallback = false;
+      let payload = { updatedAt: null, records: [] };
 
       try {
         const res = await fetch('./data/sleep.json', { cache: 'no-store' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const json = await res.json();
-        const list = Array.isArray(json) ? json : json.records;
-        if (!Array.isArray(list) || list.length === 0) throw new Error('Empty records');
-        payload = Array.isArray(json) ? { records: list } : json;
+        if (res.ok) {
+          const json = await res.json();
+          const list = Array.isArray(json) ? json : json.records;
+          payload = {
+            updatedAt: Array.isArray(json) ? null : (json.updatedAt || null),
+            records: Array.isArray(list) ? list : [],
+          };
+        }
       } catch (_) {
-        payload = FALLBACK_DATA;
-        isFallback = true;
+        payload = { updatedAt: null, records: [] };
       }
 
       allRecords = [...payload.records].sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 
-      if (isFallback || payload.source === 'demo') {
-        statusPill.classList.add('demo');
-        statusText.textContent = isFallback ? 'Fallback Demo' : 'Demo JSON';
-      } else {
+      if (allRecords.length > 0) {
         statusPill.classList.add('live');
         statusText.textContent = `Live • ${allRecords.length} đêm`;
+      } else {
+        statusText.textContent = 'Chưa có dữ liệu';
       }
 
-      updatedFooter.textContent = `Cập nhật: ${payload.updatedAt || '—'} (GMT+7)`;
+      updatedFooter.textContent = payload.updatedAt
+        ? `Cập nhật: ${payload.updatedAt} (GMT+7)`
+        : 'Chưa đồng bộ dữ liệu thật';
 
       document.querySelectorAll('.range-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
