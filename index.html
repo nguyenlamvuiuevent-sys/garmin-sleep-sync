@@ -2,9 +2,17 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#060B1D" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
+  <meta name="theme-color" content="#0A1026" />
+  <meta name="color-scheme" content="dark" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Oyasumi" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
   <title>OYASUMI TRACKLOG — Celestial Sanctuary</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -22,20 +30,20 @@
       --gold: #E0C68F;
       --gold-soft: #F0D79A;
       --swan: #F8F6EE;
-      --text-sub: #E2E8F0;
-      --text-muted: rgba(226, 232, 240, 0.7);
+      --text-sub: #C7D2E0;
+      --text-muted: rgba(199, 210, 224, 0.72);
 
-      --alert-bg: rgba(240, 166, 184, 0.16);
-      --alert-border: rgba(240, 166, 184, 0.44);
+      --alert-bg: rgba(240, 166, 184, 0.12);
+      --alert-border: rgba(240, 166, 184, 0.36);
       --alert-text: #F7B8C6;
 
-      --glass-border: rgba(240, 215, 154, 0.22);
-      --glass-border-hi: rgba(240, 215, 154, 0.56);
-      --glass-inner: inset 0 1px 0 rgba(240, 215, 154, 0.15);
+      --hairline: rgba(248, 246, 238, 0.12);
+      --hairline-gold: rgba(240, 215, 154, 0.18);
+      --veil: rgba(8, 12, 28, 0.18);
 
-      --radius-lg: 22px;
-      --radius-md: 16px;
-      --radius-sm: 12px;
+      --radius-lg: 6px;
+      --radius-md: 6px;
+      --radius-sm: 4px;
 
       /* Editorial serif + clean UI font variables (override locally if desired) */
       --font-display: 'Playfair Display', 'Cormorant Garamond', Georgia, serif;
@@ -55,6 +63,9 @@
       background-color: var(--bg-deep);
       scroll-behavior: smooth;
       overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior-y: contain;
     }
 
     body {
@@ -66,48 +77,50 @@
       font-variant-numeric: tabular-nums;
       line-height: 1.5;
       overflow-x: hidden;
+      overscroll-behavior-y: contain;
       -webkit-font-smoothing: antialiased;
-      padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(32px + env(safe-area-inset-bottom));
+      text-shadow: 0 1px 12px rgba(0, 0, 0, 0.55);
+      padding:
+        env(safe-area-inset-top, 0px)
+        env(safe-area-inset-right, 0px)
+        calc(32px + env(safe-area-inset-bottom, 0px))
+        env(safe-area-inset-left, 0px);
     }
 
-    /* Multi-Layer Deep Galaxy Backdrop */
-    .galaxy-layer {
+    button, a, [role="button"], select {
+      touch-action: manipulation;
+    }
+
+    button, [role="button"], .side-link, .pill-btn {
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    button:active:not(:disabled),
+    .side-link:active,
+    .log-card:active {
+      transform: scale(0.97);
+    }
+
+    /* Full-Screen Custom Cosmic Background + Subtle Dark Overlay */
+    .bg-photo-layer {
       position: fixed;
-      inset: -14%;
+      inset: 0;
       pointer-events: none;
       z-index: 0;
-      background:
-        radial-gradient(ellipse 68% 44% at 22% 24%, rgba(109, 40, 217, 0.3) 0%, transparent 66%),
-        radial-gradient(ellipse 58% 42% at 78% 20%, rgba(37, 99, 235, 0.28) 0%, transparent 64%),
-        radial-gradient(ellipse 54% 38% at 62% 72%, rgba(45, 212, 191, 0.18) 0%, transparent 64%),
-        radial-gradient(ellipse 46% 32% at 32% 76%, rgba(139, 92, 246, 0.22) 0%, transparent 65%),
-        conic-gradient(from 215deg at 52% 46%, rgba(10, 16, 38, 0.2) 0deg, rgba(60, 80, 125, 0.26) 75deg, rgba(240, 215, 154, 0.14) 130deg, rgba(109, 40, 217, 0.22) 210deg, rgba(147, 197, 253, 0.16) 285deg, rgba(10, 16, 38, 0.2) 360deg),
-        linear-gradient(160deg, #060B1D 0%, #0D1638 45%, #131B45 78%, #09122B 100%);
-      animation: galaxyDrift 78s ease-in-out infinite alternate;
+      background: #0A1026 url('./assets/cosmic-bg.jpg') center/cover no-repeat;
+      transform: scale(1.08);
       will-change: transform;
     }
 
-    .galaxy-svg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      opacity: 0.72;
-      mix-blend-mode: screen;
-    }
-
-    @keyframes galaxyDrift {
-      0% { transform: translate3d(-2%, -1.5%, 0) scale(1) rotate(0deg); }
-      100% { transform: translate3d(2.2%, 1.8%, 0) scale(1.06) rotate(3deg); }
-    }
-
-    .vignette-layer {
+    .bg-overlay-layer {
       position: fixed;
       inset: 0;
       pointer-events: none;
       z-index: 0;
-      background: radial-gradient(ellipse at 50% 44%, transparent 44%, rgba(4, 7, 20, 0.68) 100%);
+      background:
+        radial-gradient(ellipse at 50% 42%, rgba(8, 12, 28, 0.42) 0%, rgba(8, 12, 28, 0.54) 70%, rgba(4, 8, 22, 0.74) 100%);
     }
 
     #skyCanvas {
@@ -143,16 +156,18 @@
     }
 
     body.fx-off #skyCanvas { opacity: 0.2; }
-    body.fx-off .aurora-layer { opacity: 0.28; }
-    body.fx-off .galaxy-layer,
+    body.fx-off .aurora-layer { opacity: 0.24; }
     body.fx-off .aurora-layer,
     body.fx-off .orbit-ring-cw,
     body.fx-off .orbit-ring-ccw,
-    body.fx-off .flare-pulse { animation: none !important; }
+    body.fx-off .flare-pulse,
+    body.fx-off .hero-aura,
+    body.fx-off .hero-aura-outer { animation: none !important; }
 
     @media (prefers-reduced-motion: reduce) {
-      .galaxy-layer, .aurora-layer, .orbit-ring-cw, .orbit-ring-ccw, .reveal,
-      .letter-modal.open .letter-sheet, .letter-sparkle, .flare-pulse {
+      .aurora-layer, .orbit-ring-cw, .orbit-ring-ccw, .reveal,
+      .letter-modal.open .letter-sheet, .letter-sparkle, .flare-pulse,
+      .hero-aura, .hero-aura-outer, .night-fade {
         animation: none !important;
         opacity: 1 !important;
         transform: none !important;
@@ -173,36 +188,27 @@
       align-items: start;
     }
 
-    /* Ultra-Sheer Frosted Glass Card */
+    /* Editorial Hairline Surface (Open over Galaxy, Zero Plastic Boxes) */
     .glass {
       position: relative;
-      background: linear-gradient(155deg, rgba(20, 43, 82, 0.34) 0%, rgba(10, 18, 43, 0.26) 100%);
-      backdrop-filter: blur(18px) saturate(135%);
-      -webkit-backdrop-filter: blur(18px) saturate(135%);
-      border: 1px solid var(--glass-border);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--glass-inner), 0 18px 42px rgba(3, 6, 18, 0.34);
-      overflow: hidden;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.24s ease;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      overflow: visible;
+      transition: border-color 0.2s ease, background 0.2s ease;
     }
 
-    .glass::before {
-      content: '';
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(120deg, transparent 24%, rgba(240, 215, 154, 0.08) 48%, transparent 72%);
-      transform: translateX(-115%);
-      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    @media (hover: hover) {
-      .glass.lift:hover {
-        transform: translateY(-2px);
-        border-color: rgba(240, 215, 154, 0.42);
-      }
-      .glass.lift:hover::before { transform: translateX(115%); }
+    @media (hover: hover) and (pointer: fine) {
+      .side-link:hover { color: var(--swan); background: rgba(248, 246, 238, 0.05); }
+      .fx-toggle:hover { border-color: rgba(240, 215, 154, 0.45); color: var(--gold-soft); }
+      .nav-btn:hover:not(:disabled) { color: var(--gold-soft); background: rgba(240, 215, 154, 0.12); }
+      .hero-letter-btn:hover { border-color: var(--gold-soft); background: rgba(240, 215, 154, 0.14); }
+      .cal-nav-btn:hover { border-color: var(--gold-soft); color: var(--gold-soft); }
+      .cal-day.has-data:hover { border-color: var(--gold-soft); background: rgba(240, 215, 154, 0.12); }
+      .log-table tbody tr:hover { background: var(--veil); }
+      .term-help:hover { background: rgba(240, 215, 154, 0.18); border-color: var(--gold-soft); }
+      .letter-close:hover { border-color: var(--gold-soft); color: var(--gold-soft); }
     }
 
     .glass > * { position: relative; z-index: 1; }
@@ -220,30 +226,30 @@
     .sidebar {
       position: sticky;
       top: 22px;
-      padding: 20px 16px;
+      padding: 6px 22px 16px 2px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 20px;
       min-height: calc(100vh - 44px);
+      border-right: 1px solid var(--hairline-gold);
     }
 
     .brand {
       display: flex;
       align-items: center;
       gap: 11px;
-      padding: 2px 4px 14px;
-      border-bottom: 1px solid rgba(224, 198, 143, 0.18);
+      padding: 2px 0 16px;
+      border-bottom: 1px solid var(--hairline);
     }
 
     .brand-icon {
-      width: 38px;
-      height: 38px;
+      width: 34px;
+      height: 34px;
       border-radius: 50%;
       display: grid;
       place-items: center;
-      background: radial-gradient(circle at 30% 30%, rgba(240, 215, 154, 0.25), rgba(17, 34, 80, 0.72));
-      border: 1px solid rgba(240, 215, 154, 0.48);
-      box-shadow: 0 0 16px rgba(240, 215, 154, 0.22);
+      background: var(--veil);
+      border: 1px solid rgba(240, 215, 154, 0.34);
       flex-shrink: 0;
     }
 
@@ -276,21 +282,19 @@
       display: flex;
       align-items: center;
       gap: 11px;
-      padding: 10px 13px;
+      padding: 9px 10px;
       border-radius: var(--radius-sm);
       color: var(--text-sub);
       text-decoration: none;
       font-size: 13.5px;
       font-weight: 500;
-      border: 1px solid transparent;
+      border-left: 2px solid transparent;
       transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
     }
 
-    .side-link:hover { background: rgba(224, 198, 143, 0.1); color: var(--swan); }
-
     .side-link.active {
-      background: linear-gradient(135deg, rgba(224, 198, 143, 0.2), rgba(60, 80, 125, 0.34));
-      border-color: rgba(240, 215, 154, 0.36);
+      background: var(--veil);
+      border-left-color: var(--gold-soft);
       color: var(--gold-soft);
     }
 
@@ -298,25 +302,23 @@
 
     .fx-toggle {
       appearance: none;
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 13px;
-      border-radius: var(--radius-sm);
-      background: rgba(10, 18, 43, 0.42);
-      border: 1px solid rgba(240, 215, 154, 0.24);
-      color: var(--text-sub);
-      font-family: var(--font-sans);
-      font-size: 12px;
-      font-weight: 600;
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--veil);
+      border: 1px solid var(--hairline);
+      color: var(--text-muted);
+      font-size: 15px;
       cursor: pointer;
-      transition: border-color 0.18s ease, color 0.18s ease;
+      transition: border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .fx-toggle:hover, .fx-toggle.active {
-      border-color: rgba(240, 215, 154, 0.48);
+    .fx-toggle.active {
+      border-color: rgba(240, 215, 154, 0.52);
       color: var(--gold-soft);
+      box-shadow: 0 0 16px rgba(240, 215, 154, 0.26);
     }
 
     /* ================= WIDE MAIN WORKSPACE ================= */
@@ -357,11 +359,9 @@
     .top-nav-mini {
       display: inline-flex;
       align-items: center;
-      gap: 3px;
-      background: rgba(10, 18, 43, 0.48);
-      border: 1px solid rgba(240, 215, 154, 0.24);
-      border-radius: 999px;
-      padding: 3px;
+      gap: 2px;
+      border-bottom: 1px solid var(--hairline-gold);
+      padding-bottom: 2px;
     }
 
     .nav-btn {
@@ -373,22 +373,22 @@
       font-size: 13px;
       font-weight: 600;
       padding: 4px 10px;
-      border-radius: 999px;
+      border-radius: var(--radius-sm);
       cursor: pointer;
     }
 
-    .nav-btn:hover:not(:disabled) { background: rgba(240, 215, 154, 0.18); color: var(--gold-soft); }
     .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 
-    .top-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .top-controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
     .search-box { position: relative; display: flex; align-items: center; }
 
     .search-input {
-      width: 195px;
-      padding: 7px 12px 7px 30px;
-      border-radius: 999px;
-      border: 1px solid rgba(240, 215, 154, 0.24);
-      background: rgba(10, 18, 43, 0.48);
+      width: 190px;
+      padding: 6px 10px 6px 26px;
+      border: none;
+      border-bottom: 1px solid var(--hairline);
+      border-radius: 0;
+      background: transparent;
       color: var(--swan);
       font-family: var(--font-sans);
       font-size: 12.5px;
@@ -397,17 +397,14 @@
     }
 
     .search-input::placeholder { color: var(--text-muted); }
-    .search-input:focus { border-color: var(--gold-soft); }
-    .search-icon { position: absolute; left: 11px; color: var(--gold); font-size: 12px; pointer-events: none; }
+    .search-input:focus { border-bottom-color: var(--gold-soft); }
+    .search-icon { position: absolute; left: 4px; color: var(--gold); font-size: 12px; pointer-events: none; }
 
     .latest-pill {
       display: inline-flex;
       align-items: center;
       gap: 7px;
-      padding: 6px 12px;
-      border-radius: 999px;
-      background: rgba(10, 18, 43, 0.48);
-      border: 1px solid rgba(240, 215, 154, 0.24);
+      padding: 4px 0;
       font-size: 12px;
       color: var(--text-sub);
       white-space: nowrap;
@@ -421,28 +418,64 @@
       box-shadow: 0 0 8px rgba(240, 215, 154, 0.85);
     }
 
-    /* Row 1: Unified Lunar Orbit Hero + 4 Compact KPIs */
-    .overview-stack { display: flex; flex-direction: column; gap: 16px; }
+    /* Row 1: Open Editorial Hero + Hairline KPI Strip */
+    .overview-stack { display: flex; flex-direction: column; gap: 0; }
 
     .hero-card {
-      padding: 24px 28px;
+      padding: 16px 4px 26px;
       display: grid;
       grid-template-columns: auto minmax(0, 1fr);
-      gap: 30px;
+      gap: 32px;
       align-items: center;
-      background:
-        radial-gradient(520px 240px at 14% 20%, rgba(224, 198, 143, 0.14) 0%, transparent 66%),
-        radial-gradient(520px 240px at 88% 12%, rgba(147, 197, 253, 0.14) 0%, transparent 68%),
-        linear-gradient(155deg, rgba(20, 43, 82, 0.36) 0%, rgba(10, 18, 43, 0.28) 100%);
+      background: transparent;
+      border-bottom: 1px solid var(--hairline);
     }
 
     .lunar-stage {
       position: relative;
-      width: 186px;
-      height: 186px;
+      width: 196px;
+      height: 196px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
+    }
+
+    /* Breathing Dreamy Aura Pulse (GPU-accelerated transform + opacity) */
+    .hero-aura,
+    .hero-aura-outer {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      will-change: transform, opacity;
+    }
+
+    .hero-aura {
+      width: 164px;
+      height: 164px;
+      background: radial-gradient(circle, var(--aura-color, rgba(240, 215, 154, 0.34)) 0%, transparent 72%);
+      animation: auraBreathe 6.4s ease-in-out infinite alternate;
+    }
+
+    .hero-aura-outer {
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, var(--aura-outer, rgba(125, 211, 252, 0.16)) 0%, transparent 70%);
+      animation: auraBreathe 9.2s ease-in-out infinite alternate-reverse;
+    }
+
+    @keyframes auraBreathe {
+      0% { transform: scale(0.92); opacity: 0.52; }
+      100% { transform: scale(1.1); opacity: 0.96; }
+    }
+
+    .night-fade {
+      animation: nightFadeIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes nightFadeIn {
+      from { opacity: 0.25; transform: scale(0.985); }
+      to { opacity: 1; transform: scale(1); }
     }
 
     .lunar-orbit-svg {
@@ -540,40 +573,33 @@
       appearance: none;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 9px 18px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, rgba(240, 215, 154, 0.24), rgba(60, 80, 125, 0.42));
-      border: 1px solid rgba(240, 215, 154, 0.52);
+      gap: 7px;
+      padding: 8px 15px;
+      border-radius: var(--radius-sm);
+      background: var(--veil);
+      border: 1px solid rgba(240, 215, 154, 0.44);
       color: var(--gold-soft);
       font-family: var(--font-sans);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
+      letter-spacing: 0.04em;
       cursor: pointer;
       white-space: nowrap;
-      transition: transform 0.18s ease, box-shadow 0.18s ease;
-    }
-
-    @media (hover: hover) {
-      .hero-letter-btn:hover {
-        transform: translateY(-1px);
-        box-shadow: 0 0 22px rgba(240, 215, 154, 0.28);
-      }
+      box-shadow: 0 0 18px rgba(240, 215, 154, 0.14);
+      transition: border-color 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
     }
 
     .stages-bar {
       display: flex;
       width: 100%;
-      height: 14px;
-      border-radius: 999px;
+      height: 8px;
+      border-radius: 4px;
       overflow: hidden;
-      background: rgba(10, 18, 43, 0.62);
-      border: 1px solid rgba(240, 215, 154, 0.2);
+      background: rgba(8, 12, 28, 0.42);
       gap: 2px;
-      padding: 2px;
     }
 
-    .stage-seg { height: 100%; border-radius: 999px; transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+    .stage-seg { height: 100%; border-radius: 2px; transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
 
     .stages-legend {
       display: flex;
@@ -593,14 +619,22 @@
       color: var(--text-sub);
     }
 
-    /* 4 Compact KPI Cards */
+    /* 4 Editorial Hairline KPI Columns (No 4-sided Boxes) */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 14px;
+      gap: 0;
+      border-bottom: 1px solid var(--hairline);
     }
 
-    .kpi-card { padding: 16px 18px; border-radius: var(--radius-md); }
+    .kpi-card {
+      padding: 20px 18px;
+      border-radius: 0;
+      border-right: 1px solid var(--hairline);
+    }
+
+    .kpi-card:first-child { padding-left: 4px; }
+    .kpi-card:last-child { border-right: none; padding-right: 4px; }
 
     .kpi-kicker {
       font-family: var(--font-astro);
@@ -633,15 +667,21 @@
       text-overflow: ellipsis;
     }
 
-    /* Row 2: Trend Chart + Mini Monthly Calendar */
+    /* Row 2: Open Trends (Left) + Hairline Calendar (Right) */
     .mid-grid {
       display: grid;
       grid-template-columns: minmax(0, 1.75fr) minmax(272px, 1fr);
-      gap: 20px;
+      gap: 0;
       align-items: stretch;
+      border-bottom: 1px solid var(--hairline);
     }
 
-    .card-pad { padding: 20px 22px; }
+    .card-pad { padding: 20px 4px 24px; }
+    .mid-grid > :first-child { padding-right: 26px; }
+    .mid-grid > :last-child {
+      padding-left: 26px;
+      border-left: 1px solid var(--hairline);
+    }
 
     .section-head {
       display: flex;
@@ -669,31 +709,29 @@
 
     .pill-group {
       display: inline-flex;
-      background: rgba(10, 18, 43, 0.5);
-      border: 1px solid rgba(240, 215, 154, 0.24);
-      border-radius: 999px;
-      padding: 2px;
-      gap: 2px;
+      border-bottom: 1px solid var(--hairline);
+      gap: 4px;
+      padding-bottom: 2px;
     }
 
     .pill-btn {
       appearance: none;
       border: none;
+      border-bottom: 1.5px solid transparent;
       background: transparent;
-      color: var(--text-sub);
+      color: var(--text-muted);
       font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 999px;
+      padding: 5px 9px;
+      border-radius: 0;
       cursor: pointer;
-      transition: background 0.16s ease, color 0.16s ease;
+      transition: color 0.16s ease, border-color 0.16s ease;
     }
 
     .pill-btn.active {
-      background: linear-gradient(135deg, rgba(240, 215, 154, 0.26), rgba(60, 80, 125, 0.44));
       color: var(--gold-soft);
-      box-shadow: inset 0 0 0 1px rgba(240, 215, 154, 0.44);
+      border-bottom-color: var(--gold-soft);
     }
 
     .trend-svg { width: 100%; height: 224px; display: block; overflow: visible; }
@@ -719,8 +757,6 @@
       place-items: center;
       font-size: 14px;
     }
-
-    .cal-nav-btn:hover { border-color: var(--gold-soft); color: var(--gold-soft); }
 
     .cal-grid {
       display: grid;
@@ -752,14 +788,14 @@
 
     .cal-day.has-data {
       color: var(--swan);
-      background: rgba(10, 18, 43, 0.42);
-      border-color: rgba(240, 215, 154, 0.2);
+      background: var(--veil);
+      border-color: var(--hairline);
+      border-radius: 4px;
       cursor: pointer;
       font-weight: 600;
     }
 
-    .cal-day.has-data:hover { border-color: var(--gold-soft); background: rgba(240, 215, 154, 0.16); }
-    .cal-day.selected { border-color: var(--gold-soft); background: rgba(240, 215, 154, 0.24); color: var(--gold-soft); font-weight: 700; }
+    .cal-day.selected { border-color: var(--gold-soft); background: rgba(240, 215, 154, 0.18); color: var(--gold-soft); font-weight: 700; }
     .cal-dot { width: 4px; height: 4px; border-radius: 50%; margin-top: 2px; }
 
     /* Row 3: Sleep History */
@@ -767,18 +803,19 @@
 
     .select-sort {
       appearance: none;
-      background: rgba(10, 18, 43, 0.54);
-      border: 1px solid rgba(240, 215, 154, 0.26);
+      background: transparent;
+      border: none;
+      border-bottom: 1px solid var(--hairline);
       color: var(--swan);
       font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 600;
-      padding: 6px 26px 6px 12px;
-      border-radius: 999px;
+      padding: 6px 22px 6px 4px;
+      border-radius: 0;
       cursor: pointer;
       background-image: linear-gradient(45deg, transparent 50%, var(--gold-soft) 50%),
         linear-gradient(135deg, var(--gold-soft) 50%, transparent 50%);
-      background-position: calc(100% - 14px) 52%, calc(100% - 9px) 52%;
+      background-position: calc(100% - 10px) 52%, calc(100% - 5px) 52%;
       background-size: 5px 5px, 5px 5px;
       background-repeat: no-repeat;
     }
@@ -807,9 +844,6 @@
     }
 
     .log-table tbody tr { cursor: pointer; transition: background 0.15s ease; }
-    @media (hover: hover) {
-      .log-table tbody tr:hover { background: rgba(240, 215, 154, 0.1); }
-    }
     .log-table tbody tr.selected { background: rgba(240, 215, 154, 0.15); }
     .log-table tbody tr.selected td:first-child { box-shadow: inset 3px 0 0 var(--gold-soft); }
     .log-table td.td-date { color: var(--swan); font-weight: 600; }
@@ -818,16 +852,15 @@
     .log-cards { display: none; flex-direction: column; gap: 10px; }
 
     .log-card {
-      background: rgba(10, 18, 43, 0.28);
-      backdrop-filter: blur(14px) saturate(130%);
-      -webkit-backdrop-filter: blur(14px) saturate(130%);
-      border: 1px solid rgba(240, 215, 154, 0.2);
-      border-radius: var(--radius-md);
-      padding: 14px 15px;
+      background: var(--veil);
+      border: none;
+      border-bottom: 1px solid var(--hairline);
+      border-radius: 4px;
+      padding: 14px 12px;
       cursor: pointer;
     }
 
-    .log-card.selected { border-color: var(--glass-border-hi); background: rgba(240, 215, 154, 0.13); }
+    .log-card.selected { border-bottom-color: var(--gold-soft); background: rgba(240, 215, 154, 0.1); }
     .log-card-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
     .log-card-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding-top: 8px; border-top: 1px solid rgba(226, 232, 240, 0.1); font-size: 12px; color: var(--text-sub); }
     .log-card-stats span { display: block; font-family: var(--font-astro); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
@@ -862,11 +895,8 @@
       transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    .term-help::after { content: ''; position: absolute; inset: -7px; }
+    .term-help::after { content: ''; position: absolute; inset: -14px; }
     .term-help:focus-visible, .term-help.active { outline: none; background: rgba(240, 215, 154, 0.24); border-color: var(--gold-soft); }
-    @media (hover: hover) {
-      .term-help:hover { background: rgba(240, 215, 154, 0.22); border-color: var(--gold-soft); }
-    }
 
     .term-popover {
       position: fixed;
@@ -940,36 +970,24 @@
     .letter-sheet {
       position: relative;
       width: 100%;
-      max-width: 620px;
-      max-height: min(86vh, 760px);
+      max-width: 600px;
+      max-height: min(86dvh, 760px);
       overflow-y: auto;
       overflow-x: hidden;
+      overscroll-behavior: contain;
       padding: 36px 38px 28px;
-      border-radius: 24px;
-      backdrop-filter: blur(22px) saturate(145%);
-      -webkit-backdrop-filter: blur(22px) saturate(145%);
-      background:
-        radial-gradient(2px 2px at 14% 22%, rgba(248, 246, 238, 0.6) 50%, transparent 100%),
-        radial-gradient(1.5px 1.5px at 78% 18%, rgba(240, 215, 154, 0.7) 50%, transparent 100%),
-        radial-gradient(1.5px 1.5px at 88% 68%, rgba(147, 197, 253, 0.55) 50%, transparent 100%),
-        radial-gradient(1.5px 1.5px at 22% 84%, rgba(240, 215, 154, 0.45) 50%, transparent 100%),
-        radial-gradient(420px 220px at 86% 8%, rgba(139, 92, 246, 0.24) 0%, transparent 72%),
-        radial-gradient(380px 240px at 12% 92%, rgba(147, 197, 253, 0.16) 0%, transparent 70%),
-        radial-gradient(320px 180px at 50% 0%, rgba(240, 215, 154, 0.13) 0%, transparent 72%),
-        linear-gradient(162deg, rgba(11, 18, 43, 0.6) 0%, rgba(30, 27, 75, 0.54) 48%, rgba(20, 43, 82, 0.5) 100%);
-      border: 1px solid rgba(240, 215, 154, 0.48);
-      box-shadow:
-        inset 0 0 0 6px rgba(11, 18, 43, 0.34),
-        inset 0 0 0 7px rgba(224, 198, 143, 0.2),
-        0 0 38px rgba(224, 198, 143, 0.18),
-        0 28px 72px rgba(2, 4, 14, 0.72);
-      transform: translateY(18px) scale(0.95);
-      transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease;
+      border-radius: 8px;
+      backdrop-filter: blur(22px) saturate(130%);
+      -webkit-backdrop-filter: blur(22px) saturate(130%);
+      background: linear-gradient(165deg, rgba(10, 16, 38, 0.84) 0%, rgba(16, 22, 54, 0.82) 55%, rgba(12, 24, 52, 0.84) 100%);
+      border: 1px solid rgba(240, 215, 154, 0.3);
+      box-shadow: 0 24px 60px rgba(2, 4, 14, 0.65);
+      transform: translateY(14px) scale(0.97);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .letter-modal.open .letter-sheet {
       transform: translateY(0) scale(1);
-      animation: letterGlowPulse 1.1s ease-out 1;
     }
 
     @keyframes letterGlowPulse {
@@ -1014,13 +1032,30 @@
       place-items: center;
       cursor: pointer;
     }
-    .letter-close:hover { border-color: var(--gold-soft); color: var(--gold-soft); }
     .letter-ornament { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
     .letter-greeting { font-family: var(--font-display); font-size: clamp(21px, 3vw, 26px); font-weight: 600; color: var(--gold-soft); text-shadow: 0 0 18px rgba(240, 215, 154, 0.36); margin-bottom: 12px; padding-right: 36px; line-height: 1.25; }
     .letter-summary { font-size: 14.5px; color: var(--swan); line-height: 1.75; margin-bottom: 18px; }
-    .letter-stats { list-style: none; display: flex; flex-direction: column; gap: 9px; padding: 15px 17px; margin-bottom: 18px; border-radius: var(--radius-sm); background: rgba(10, 18, 43, 0.48); border: 1px solid rgba(240, 215, 154, 0.24); }
-    .letter-stats li { font-size: 13.5px; color: #E2E8F0; line-height: 1.62; padding-left: 16px; position: relative; }
-    .letter-stats li::before { content: '✦'; position: absolute; left: 0; top: 0; color: var(--gold-soft); font-size: 10px; }
+    .letter-stats {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      padding: 4px 0;
+      margin-bottom: 20px;
+      border-top: 1px solid var(--hairline-gold);
+      border-bottom: 1px solid var(--hairline-gold);
+      background: transparent;
+    }
+    .letter-stats li {
+      font-size: 13.5px;
+      color: var(--text-sub);
+      line-height: 1.62;
+      padding: 10px 0 10px 16px;
+      position: relative;
+      border-bottom: 1px solid var(--hairline);
+    }
+    .letter-stats li:last-child { border-bottom: none; }
+    .letter-stats li::before { content: '✦'; position: absolute; left: 0; top: 10px; color: var(--gold-soft); font-size: 10px; }
     .letter-stats strong { color: var(--swan); }
     .letter-advice { font-size: 14px; color: var(--swan); line-height: 1.78; margin-bottom: 22px; }
     .letter-sign { font-family: var(--font-cinzel); font-size: 15px; letter-spacing: 0.12em; color: var(--gold-soft); text-shadow: 0 0 14px rgba(240, 215, 154, 0.44); text-align: right; margin-bottom: 14px; }
@@ -1030,55 +1065,73 @@
 
     /* ================= RESPONSIVE ================= */
     @media (max-width: 960px) {
-      .dashboard { grid-template-columns: 1fr; padding: 14px 14px 30px; gap: 16px; }
-      .sidebar { position: static; min-height: auto; padding: 14px 16px; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+      .dashboard { grid-template-columns: 1fr; padding: 14px 16px 30px; gap: 16px; }
+      .sidebar {
+        position: static;
+        min-height: auto;
+        padding: 4px 0 14px;
+        border-right: none;
+        border-bottom: 1px solid var(--hairline-gold);
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
       .brand { border-bottom: none; padding: 0; }
       .side-nav { flex-direction: row; flex-wrap: wrap; gap: 4px; }
-      .side-link { padding: 7px 11px; font-size: 12.5px; }
+      .side-link { padding: 7px 11px; font-size: 12.5px; border-left: none; border-bottom: 1.5px solid transparent; }
+      .side-link.active { border-bottom-color: var(--gold-soft); background: transparent; }
       .side-spacer { display: none; }
       .fx-toggle { width: auto; gap: 8px; padding: 7px 12px; }
       .mid-grid { grid-template-columns: 1fr; }
+      .mid-grid > :first-child { padding-right: 4px; }
+      .mid-grid > :last-child { padding-left: 4px; border-left: none; border-top: 1px solid var(--hairline); }
       .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-card:nth-child(2n) { border-right: none; }
+      .kpi-card:nth-child(1), .kpi-card:nth-child(2) { border-bottom: 1px solid var(--hairline); }
+      .kpi-card:nth-child(3) { padding-left: 4px; }
     }
 
     @media (max-width: 768px) {
+      .dashboard { padding: 12px 12px 28px; gap: 14px; }
+      .sidebar { padding: 12px 14px; }
+      .side-link, .fx-toggle, .hero-letter-btn, .pill-btn, .select-sort {
+        min-height: 44px;
+      }
+      .nav-btn, .cal-nav-btn, .letter-close {
+        min-width: 44px;
+        min-height: 44px;
+      }
+      .cal-day { min-height: 44px; }
+      input, select, textarea, .search-input, .select-sort {
+        font-size: 16px;
+      }
+      .search-input { min-height: 44px; padding-top: 10px; padding-bottom: 10px; }
       .hero-card { grid-template-columns: 1fr; justify-items: center; text-align: center; padding: 20px 16px; gap: 18px; }
       .hero-head-row, .hero-window-row, .stages-legend { justify-content: center; }
       .log-table-wrap { display: none; }
       .log-cards { display: flex; }
-      .search-box { flex: 1; min-width: 140px; }
+      .search-box { flex: 1 1 100%; min-width: 0; }
       .search-input { width: 100%; }
-      .card-pad { padding: 16px 15px; }
-      .letter-sheet { padding: 24px 20px 22px; }
+      .top-controls { width: 100%; }
+      .card-pad { padding: 16px 14px; }
+      .letter-modal {
+        padding:
+          calc(14px + env(safe-area-inset-top, 0px))
+          calc(12px + env(safe-area-inset-right, 0px))
+          calc(14px + env(safe-area-inset-bottom, 0px))
+          calc(12px + env(safe-area-inset-left, 0px));
+      }
+      .letter-sheet { padding: 24px 18px calc(22px + env(safe-area-inset-bottom, 0px)); }
     }
   </style>
 </head>
 <body>
-  <div class="galaxy-layer" aria-hidden="true">
-    <svg class="galaxy-svg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <filter id="nebulaBlur" x="-30%" y="-30%" width="160%" height="160%">
-          <feGaussianBlur stdDeviation="52" />
-        </filter>
-        <linearGradient id="milkyBand" x1="0%" y1="15%" x2="100%" y2="85%">
-          <stop offset="0%" stop-color="#6D28D9" stop-opacity="0.32" />
-          <stop offset="32%" stop-color="#2563EB" stop-opacity="0.34" />
-          <stop offset="56%" stop-color="#F0D79A" stop-opacity="0.22" />
-          <stop offset="78%" stop-color="#93C5FD" stop-opacity="0.22" />
-          <stop offset="100%" stop-color="#1E1B4B" stop-opacity="0.1" />
-        </linearGradient>
-      </defs>
-      <g filter="url(#nebulaBlur)">
-        <path d="M-120,680 C240,510 490,260 860,210 C1140,170 1340,80 1560,120 L1560,340 C1280,320 1040,420 740,520 C420,630 160,820 -120,860 Z" fill="url(#milkyBand)" />
-        <ellipse cx="420" cy="310" rx="280" ry="130" transform="rotate(-24 420 310)" fill="rgba(139,92,246,0.24)" />
-        <ellipse cx="1040" cy="540" rx="310" ry="140" transform="rotate(-18 1040 540)" fill="rgba(147,197,253,0.18)" />
-        <ellipse cx="760" cy="380" rx="220" ry="90" transform="rotate(-20 760 380)" fill="rgba(240,215,154,0.15)" />
-      </g>
-    </svg>
-  </div>
+  <div class="bg-photo-layer" aria-hidden="true"></div>
+  <div class="bg-overlay-layer" aria-hidden="true"></div>
   <canvas id="skyCanvas" aria-hidden="true"></canvas>
   <div class="aurora-layer" id="auroraLayer" aria-hidden="true"></div>
-  <div class="vignette-layer" aria-hidden="true"></div>
 
   <div class="dashboard" id="dashboardRoot">
     <!-- SLIM LEFT SIDEBAR -->
@@ -1090,10 +1143,7 @@
             <path d="M18 3.6 L18.5 5.2 L20.1 5.7 L18.5 6.2 L18 7.8 L17.5 6.2 L15.9 5.7 L17.5 5.2 Z" fill="#F8F6EE" />
           </svg>
         </div>
-        <div>
-          <div class="brand-title">OYASUMI</div>
-          <div class="brand-sub">Celestial Tracklog</div>
-        </div>
+        <div class="brand-title">OYASUMI</div>
       </div>
 
       <nav class="side-nav" id="sideNav">
@@ -1104,49 +1154,33 @@
 
       <div class="side-spacer"></div>
 
-      <button class="fx-toggle active" id="fxToggle" type="button" aria-pressed="true" title="Toggle Ambient Sky FX">
-        <span>✦ Ambient Sky FX</span>
-        <span id="fxLabel">On</span>
-      </button>
+      <button class="fx-toggle active" id="fxToggle" type="button" aria-pressed="true" aria-label="Toggle Ambient Sky FX" title="Ambient Sky FX">✦</button>
     </aside>
 
     <!-- WIDE MAIN WORKSPACE -->
     <main class="main-col">
-      <!-- Clean Top Header -->
+      <!-- Ultra-Minimal Top Header -->
       <header class="top-bar reveal" style="--delay:50ms">
         <div class="top-title-group">
-          <h1 class="top-date" id="topDateTitle">Loading...</h1>
+          <h1 class="top-date" id="topDateTitle">—</h1>
           <div class="top-nav-mini" aria-label="Switch night">
-            <button class="nav-btn" id="prevNightBtn" title="Previous night" aria-label="Previous night">←</button>
-            <button class="nav-btn" id="nextNightBtn" title="Next night" aria-label="Next night">→</button>
-          </div>
-        </div>
-        <div class="top-controls">
-          <div class="search-box">
-            <span class="search-icon" aria-hidden="true">⌕</span>
-            <input class="search-input" id="searchInput" type="search" placeholder="Search date or note..." aria-label="Search date or note" />
-          </div>
-          <div class="latest-pill">
-            <span class="latest-dot"></span>
-            <span id="latestText">Latest: —</span>
+            <button class="nav-btn" id="prevNightBtn" title="Previous night" aria-label="Previous night">‹</button>
+            <button class="nav-btn" id="nextNightBtn" title="Next night" aria-label="Next night">›</button>
           </div>
         </div>
       </header>
 
-      <!-- Row 1: Unified Lunar Orbit Hero + 4 Compact KPIs -->
+      <!-- Row 1: Unified Lunar Orbit Hero + 4 Minimal KPIs -->
       <section class="overview-stack reveal" id="secOverview" style="--delay:100ms">
-        <article class="glass lift hero-card" id="heroCard"></article>
+        <article class="glass hero-card" id="heroCard"></article>
         <div class="kpi-grid" id="kpiGrid"></div>
       </section>
 
       <!-- Row 2: Trend Chart + Compact Monthly Calendar -->
       <section class="mid-grid reveal" id="secTrends" style="--delay:160ms">
-        <article class="glass lift card-pad">
+        <article class="glass card-pad">
           <div class="section-head">
-            <div>
-              <h2 class="section-title">Sleep Trends</h2>
-              <div class="section-sub">Sleep Score &amp; Total Duration by Night</div>
-            </div>
+            <h2 class="section-title">Trends</h2>
             <div class="pill-group" id="rangePills">
               <button class="pill-btn active" data-days="7">7D</button>
               <button class="pill-btn" data-days="30">30D</button>
@@ -1155,32 +1189,24 @@
           </div>
           <svg id="trendChart" class="trend-svg" viewBox="0 0 640 224" preserveAspectRatio="none"></svg>
           <div class="chart-legend">
-            <span class="legend-item"><i class="dot" style="background:#F0D79A"></i> Sleep Score<button type="button" class="term-help" data-term="sleepScore" aria-label="Explain Sleep Score">?</button></span>
-            <span class="legend-item"><i class="dot" style="background:#93C5FD"></i> Duration (hours)</span>
+            <span class="legend-item"><i class="dot" style="background:#F0D79A"></i> Score<button type="button" class="term-help" data-term="sleepScore" aria-label="Explain Sleep Score">?</button></span>
+            <span class="legend-item"><i class="dot" style="background:#7DD3FC"></i> Hours</span>
           </div>
         </article>
 
-        <article class="glass lift card-pad" id="calWidget"></article>
+        <article class="glass card-pad" id="calWidget"></article>
       </section>
 
-      <!-- Row 3: Single Clean Sleep History -->
-      <section class="glass card-pad reveal" id="secHistory" style="--delay:220ms" aria-label="Sleep History">
+      <!-- Row 3: Minimal Sleep History -->
+      <section class="glass card-pad reveal" id="secHistory" style="--delay:220ms" aria-label="History">
         <div class="section-head">
-          <div>
-            <h2 class="section-title">Sleep History</h2>
-            <div class="section-sub" id="historyMeta">Select any night to inspect details</div>
-          </div>
+          <h2 class="section-title">History</h2>
           <div class="log-controls">
             <div class="pill-group" id="filterPills">
               <button class="pill-btn active" data-filter="all">All</button>
-              <button class="pill-btn" data-filter="star">★ ≥ 80</button>
+              <button class="pill-btn" data-filter="star">★ 80+</button>
               <button class="pill-btn" data-filter="short">&lt; 6h</button>
             </div>
-            <select class="select-sort" id="sortSelect" aria-label="Sort sleep history">
-              <option value="newest">Newest</option>
-              <option value="score_desc">Highest Score</option>
-              <option value="score_asc">Lowest Score</option>
-            </select>
           </div>
         </div>
 
@@ -1193,9 +1219,8 @@
                 <th>Duration</th>
                 <th>Window<button type="button" class="term-help" data-term="sleepWindow" aria-label="Explain Sleep Window">?</button></th>
                 <th>Deep<button type="button" class="term-help" data-term="deep" aria-label="Explain Deep Sleep">?</button> / Light<button type="button" class="term-help" data-term="light" aria-label="Explain Light Sleep">?</button> / REM<button type="button" class="term-help" data-term="rem" aria-label="Explain REM Sleep">?</button></th>
-                <th>RHR<button type="button" class="term-help" data-term="rhr" aria-label="Explain Resting HR">?</button> / Avg<button type="button" class="term-help" data-term="avgHr" aria-label="Explain Avg HR">?</button></th>
+                <th>RHR<button type="button" class="term-help" data-term="rhr" aria-label="Explain Resting HR">?</button></th>
                 <th>SpO2<button type="button" class="term-help" data-term="spo2" aria-label="Explain SpO2">?</button></th>
-                <th>Note</th>
               </tr>
             </thead>
             <tbody id="logTableBody"></tbody>
@@ -1238,13 +1263,11 @@
       skyState.enabled = savedPref !== null ? savedPref === 'on' : !prefersReduced;
 
       const fxBtn = document.getElementById('fxToggle');
-      const fxLabel = document.getElementById('fxLabel');
 
       function applyFxUI() {
         document.body.classList.toggle('fx-off', !skyState.enabled);
         fxBtn.classList.toggle('active', skyState.enabled);
         fxBtn.setAttribute('aria-pressed', String(skyState.enabled));
-        fxLabel.textContent = skyState.enabled ? 'On' : 'Off';
       }
 
       function buildStars() {
@@ -1557,12 +1580,36 @@
 
     function getScoreTheme(score, totalMin) {
       if ((score != null && Number(score) < 65) || (totalMin != null && Number(totalMin) < 360)) {
-        return { stroke: '#F0A6B8', glow: 'rgba(240,166,184,0.55)', text: '#F7B8C6', label: 'Sleep Deficit', cls: 'tag-alert' };
+        return {
+          stroke: '#FDA4AF',
+          glow: 'rgba(196,181,253,0.62)',
+          aura: 'rgba(253,164,175,0.28)',
+          auraOuter: 'rgba(196,181,253,0.2)',
+          text: '#FDA4AF',
+          label: 'Deficit',
+          cls: 'tag-alert',
+        };
       }
       if (score != null && Number(score) >= 80) {
-        return { stroke: '#F0D79A', glow: 'rgba(240,215,154,0.62)', text: '#F0D79A', label: 'Well Rested', cls: 'tag-gold' };
+        return {
+          stroke: '#F0D79A',
+          glow: 'rgba(240,215,154,0.72)',
+          aura: 'rgba(240,215,154,0.34)',
+          auraOuter: 'rgba(240,215,154,0.16)',
+          text: '#F0D79A',
+          label: 'Rested',
+          cls: 'tag-gold',
+        };
       }
-      return { stroke: '#93C5FD', glow: 'rgba(147,197,253,0.52)', text: '#BFDBFE', label: 'Balanced', cls: 'tag-sapphire' };
+      return {
+        stroke: '#7DD3FC',
+        glow: 'rgba(125,211,252,0.65)',
+        aura: 'rgba(125,211,252,0.3)',
+        auraOuter: 'rgba(125,211,252,0.15)',
+        text: '#BAE6FD',
+        label: 'Balanced',
+        cls: 'tag-sapphire',
+      };
     }
 
     function getSelectedIndex() {
@@ -1616,14 +1663,14 @@
       const bedSuffix = isVeryLate ? ' (very late, past 02:00)' : isLate ? ' (late, past 01:30)' : '';
 
       let summaryLine = '';
-      if (theme.label === 'Sleep Deficit') {
+      if (theme.label === 'Deficit') {
         summaryLine = totalMin < 360
-          ? `Last night was short at ${fmtDuration(totalMin)}, leaving your body shy of a full restorative cycle.`
-          : `You scored ${score} with ${fmtDuration(totalMin)} of sleep — slightly lighter than your optimal recovery rhythm.`;
-      } else if (theme.label === 'Well Rested') {
-        summaryLine = `A calm, restorative night at ${score} points and ${fmtDuration(totalMin)} — your body and mind recharged smoothly.`;
+          ? `Short night at ${fmtDuration(totalMin)} — below your full recovery threshold.`
+          : `Scored ${score} (${fmtDuration(totalMin)}) — lighter recovery than usual.`;
+      } else if (theme.label === 'Rested') {
+        summaryLine = `Restorative night at ${score} points and ${fmtDuration(totalMin)}.`;
       } else {
-        summaryLine = `A steady night at ${score ?? '—'} points and ${fmtDuration(totalMin)} — a gentler wind-down tonight can deepen recovery further.`;
+        summaryLine = `Steady night at ${score ?? '—'} points and ${fmtDuration(totalMin)}.`;
       }
 
       const rhrAll = allRecords.filter((r) => r.restingHr != null);
@@ -1725,31 +1772,38 @@
         { name: 'Awake', key: 'awake', mins: awake, pct: (awake / sum) * 100, bg: 'rgba(248,246,238,0.24)', dot: 'rgba(248,246,238,0.5)' },
       ];
 
-      document.getElementById('heroCard').innerHTML = `
-        <div class="lunar-stage">
+      const heroEl = document.getElementById('heroCard');
+      heroEl.classList.remove('night-fade');
+      void heroEl.offsetWidth;
+      heroEl.classList.add('night-fade');
+
+      heroEl.innerHTML = `
+        <div class="lunar-stage" style="--aura-color:${th.aura};--aura-outer:${th.auraOuter}">
+          <div class="hero-aura" aria-hidden="true"></div>
+          <div class="hero-aura-outer" aria-hidden="true"></div>
           <svg class="lunar-orbit-svg" viewBox="0 0 186 186" aria-hidden="true">
             <defs>
               <filter id="moonGlow" x="-50%" y="-50%" width="200%" height="200%">
-                <feGaussianBlur stdDeviation="2.4" result="blur" />
+                <feGaussianBlur stdDeviation="2.6" result="blur" />
                 <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
               </filter>
             </defs>
             <g class="orbit-ring-cw">
-              <circle cx="93" cy="93" r="87" fill="none" stroke="rgba(240,215,154,0.24)" stroke-width="0.9" stroke-dasharray="3 5" />
-              <circle cx="93" cy="6" r="3.8" fill="#F0D79A" filter="url(#moonGlow)" />
+              <circle cx="93" cy="93" r="87" fill="none" stroke="rgba(240,215,154,0.26)" stroke-width="0.9" stroke-dasharray="3 5" />
+              <circle cx="93" cy="6" r="4" fill="#F0D79A" filter="url(#moonGlow)" />
               <g class="flare-pulse" transform="translate(180, 93)">
-                <line x1="-6" y1="0" x2="6" y2="0" stroke="#F8F6EE" stroke-width="0.9" />
-                <line x1="0" y1="-6" x2="0" y2="6" stroke="#F8F6EE" stroke-width="0.9" />
+                <line x1="-7" y1="0" x2="7" y2="0" stroke="#F8F6EE" stroke-width="1" />
+                <line x1="0" y1="-7" x2="0" y2="7" stroke="#F8F6EE" stroke-width="1" />
               </g>
-              <path d="M93 177 a3 3 0 1 0 0 5.6 a2.2 3 0 1 1 0 -5.6 Z" fill="#F0D79A" opacity="0.88" />
+              <path d="M93 177 a3.2 3.2 0 1 0 0 6 a2.3 3.2 0 1 1 0 -6 Z" fill="#F0D79A" opacity="0.9" />
             </g>
             <g class="orbit-ring-ccw">
-              <circle cx="93" cy="93" r="76" fill="none" stroke="rgba(147,197,253,0.24)" stroke-width="0.8" />
-              <circle cx="17" cy="93" r="2.8" fill="#93C5FD" filter="url(#moonGlow)" />
-              <path d="M147 35 L148.2 38.2 L151.4 39.4 L148.2 40.6 L147 43.8 L145.8 40.6 L142.6 39.4 L145.8 38.2 Z" fill="#93C5FD" opacity="0.9" />
+              <circle cx="93" cy="93" r="76" fill="none" stroke="rgba(125,211,252,0.26)" stroke-width="0.8" />
+              <circle cx="17" cy="93" r="3" fill="#7DD3FC" filter="url(#moonGlow)" />
+              <path d="M147 35 L148.2 38.2 L151.4 39.4 L148.2 40.6 L147 43.8 L145.8 40.6 L142.6 39.4 L145.8 38.2 Z" fill="#7DD3FC" opacity="0.92" />
             </g>
           </svg>
-          <svg class="score-ring-svg" viewBox="0 0 132 132" style="filter:drop-shadow(0 0 9px ${th.glow})">
+          <svg class="score-ring-svg" viewBox="0 0 132 132" style="filter:drop-shadow(0 0 12px ${th.glow})">
             <circle class="score-ring-track" cx="66" cy="66" r="${r}" />
             <circle class="score-ring-progress" cx="66" cy="66" r="${r}" stroke="${th.stroke}" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}" />
           </svg>
@@ -1758,19 +1812,19 @@
               <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" fill="${th.stroke}" />
             </svg>
             <div class="score-value" style="color:${th.text}">${score !== null ? score : '—'}</div>
-            <div class="score-label">Sleep Score</div>
+            <div class="score-label">Score</div>
           </div>
         </div>
 
         <div class="hero-info">
           <div class="hero-head-row">
             <div class="hero-window-row">
-              <span class="tag ${th.cls}">${th.label}</span>
               <strong>${fmtDuration(rec.totalMinutes)}</strong>
               <span>• ${win}${helpBtn('sleepWindow')}</span>
+              <span>• ${rec.restingHr != null ? `${rec.restingHr} bpm` : '—'}${helpBtn('rhr')}</span>
             </div>
-            <button class="hero-letter-btn" id="heroLetterBtn" type="button" aria-haspopup="dialog">
-              <span>✉</span><span>Sleep Letter</span>
+            <button class="hero-letter-btn" id="heroLetterBtn" type="button" aria-haspopup="dialog" aria-label="Open Sleep Letter">
+              <span aria-hidden="true">✉</span><span>Letter</span>
             </button>
           </div>
 
@@ -1779,41 +1833,41 @@
               ${stageItems.filter((it) => it.mins > 0).map((it) => `<div class="stage-seg" style="width:${it.pct.toFixed(2)}%;background:${it.bg}" title="${it.name}: ${it.mins}m (${Math.round(it.pct)}%)"></div>`).join('')}
             </div>
             <div class="stages-legend" style="margin-top:10px">
-              ${stageItems.map((it) => `<span class="stage-leg-item"><i class="dot" style="background:${it.dot}"></i>${it.name}${helpBtn(it.key)} <strong>${it.mins}m</strong> (${Math.round(it.pct)}%)</span>`).join('')}
+              ${stageItems.map((it) => `<span class="stage-leg-item"><i class="dot" style="background:${it.dot}"></i>${it.name}${helpBtn(it.key)} <strong>${it.mins}m</strong></span>`).join('')}
             </div>
           </div>
 
-          ${rec.note ? `<div class="hero-note-line">✦ Note: ${esc(rec.note)}</div>` : ''}
+          ${rec.note ? `<div class="hero-note-line">✦ ${esc(rec.note)}</div>` : ''}
         </div>
       `;
 
       document.getElementById('heroLetterBtn')?.addEventListener('click', openLetterModal);
 
-      // 4 Clean KPI Cards
+      // 4 Ultra-Clean KPI Numbers
       const debt = getDebt7(idx);
       const spo2Part = rec.avgSpo2 != null ? `SpO2${helpBtn('spo2')} ${rec.avgSpo2}%` : `SpO2${helpBtn('spo2')} —`;
       const avgHrPart = rec.avgHr != null ? `Avg${helpBtn('avgHr')} ${rec.avgHr}` : `Avg${helpBtn('avgHr')} —`;
 
       document.getElementById('kpiGrid').innerHTML = `
-        <article class="glass lift kpi-card">
-          <div class="kpi-kicker">Sleep Score${helpBtn('sleepScore')}</div>
+        <article class="glass kpi-card">
+          <div class="kpi-kicker">Score${helpBtn('sleepScore')}</div>
           <div class="kpi-num" style="color:${th.text}">${rec.sleepScore ?? '—'}</div>
-          <div class="kpi-meta">${th.label} • ${fmtShortDate(rec.date)}</div>
+          <div class="kpi-meta">${th.label}</div>
         </article>
-        <article class="glass lift kpi-card">
-          <div class="kpi-kicker">Total Sleep</div>
+        <article class="glass kpi-card">
+          <div class="kpi-kicker">Duration</div>
           <div class="kpi-num">${fmtDuration(rec.totalMinutes)}</div>
-          <div class="kpi-meta">${rec.totalMinutes ?? 0} min • Awake${helpBtn('awake')} ${awake}m</div>
+          <div class="kpi-meta">Awake${helpBtn('awake')} ${awake}m</div>
         </article>
-        <article class="glass lift kpi-card">
-          <div class="kpi-kicker">Resting HR${helpBtn('rhr')}</div>
+        <article class="glass kpi-card">
+          <div class="kpi-kicker">RHR${helpBtn('rhr')}</div>
           <div class="kpi-num">${rec.restingHr != null ? `${rec.restingHr} <span style="font-size:0.5em;color:var(--text-sub)">bpm</span>` : '—'}</div>
           <div class="kpi-meta">${avgHrPart} • ${spo2Part}</div>
         </article>
-        <article class="glass lift kpi-card">
-          <div class="kpi-kicker">7-Day Sleep Debt${helpBtn('sleepDebt')}</div>
+        <article class="glass kpi-card">
+          <div class="kpi-kicker">7D Debt${helpBtn('sleepDebt')}</div>
           <div class="kpi-num ${debt.isDebt ? 'alert' : 'gold'}">${debt.isDebt ? `-${fmtDuration(debt.abs)}` : `+${fmtDuration(debt.abs)}`}</div>
-          <div class="kpi-meta">${debt.isDebt ? 'Sleep deficit' : 'Recovery surplus'} (7h 30m base)</div>
+          <div class="kpi-meta">${debt.isDebt ? 'Deficit' : 'Surplus'}</div>
         </article>
       `;
     }
@@ -1983,25 +2037,17 @@
 
     function renderHistory() {
       let list = [...allRecords];
-      if (searchQuery) {
-        const q = searchQuery.toLowerCase();
-        list = list.filter((r) => String(r.date).toLowerCase().includes(q) || String(r.note || '').toLowerCase().includes(q));
-      }
       if (selectedFilter === 'star') list = list.filter((r) => r.sleepScore != null && Number(r.sleepScore) >= 80);
       else if (selectedFilter === 'short') list = list.filter((r) => r.totalMinutes != null && Number(r.totalMinutes) < 360);
 
-      if (selectedSort === 'score_desc') list.sort((a, b) => (b.sleepScore ?? -1) - (a.sleepScore ?? -1));
-      else if (selectedSort === 'score_asc') list.sort((a, b) => (a.sleepScore ?? 999) - (b.sleepScore ?? 999));
-      else list.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
-
-      document.getElementById('historyMeta').textContent = `${list.length} ${list.length === 1 ? 'night' : 'nights'} • Click any row to update Hero`;
+      list.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
 
       const tbody = document.getElementById('logTableBody');
       const cards = document.getElementById('logCards');
 
       if (!list.length) {
-        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text-muted)">No nights match the current filter.</td></tr>';
-        cards.innerHTML = '<div class="log-card" style="text-align:center;color:var(--text-muted)">No nights match the current filter.</div>';
+        tbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text-muted)">No matching nights.</td></tr>';
+        cards.innerHTML = '<div class="log-card" style="text-align:center;color:var(--text-muted)">No matching nights.</div>';
         return;
       }
 
@@ -2011,14 +2057,13 @@
           const win = r.sleepStart || r.sleepEnd ? `${r.sleepStart || '--:--'} – ${r.sleepEnd || '--:--'}` : '—';
           return `
             <tr class="${r.date === selectedDate ? 'selected' : ''}" data-date="${esc(r.date)}">
-              <td class="td-date">${esc(r.date)}</td>
+              <td class="td-date">${fmtShortDate(r.date)}</td>
               <td><span class="tag ${th.cls}">${r.sleepScore != null && Number(r.sleepScore) >= 80 ? '★ ' : ''}${r.sleepScore ?? '—'}</span></td>
               <td><strong style="color:var(--swan)">${fmtDuration(r.totalMinutes)}</strong></td>
               <td>${win}</td>
-              <td>${r.deepMinutes ?? 0}/${r.lightMinutes ?? 0}/${r.remMinutes ?? 0}m</td>
-              <td>${r.restingHr ?? '—'} / ${r.avgHr ?? '—'}</td>
+              <td>${r.deepMinutes ?? 0} / ${r.lightMinutes ?? 0} / ${r.remMinutes ?? 0}m</td>
+              <td>${r.restingHr != null ? `${r.restingHr} bpm` : '—'}</td>
               <td>${r.avgSpo2 != null ? `${r.avgSpo2}%` : '—'}</td>
-              <td class="td-note">${esc(r.note || '—')}</td>
             </tr>
           `;
         })
@@ -2146,9 +2191,32 @@
 
       document.addEventListener('scroll', () => { hideTooltip(); hideTermPopover(); }, { passive: true });
       window.addEventListener('resize', hideTermPopover, { passive: true });
+
+      if (window.visualViewport) {
+        window.visualViewport.addEventListener('resize', () => {
+          hideTermPopover();
+          const sheet = document.getElementById('letterSheet');
+          if (sheet) {
+            sheet.style.maxHeight = `${Math.floor(window.visualViewport.height * 0.86)}px`;
+          }
+        });
+      }
+    }
+
+    function registerServiceWorker() {
+      const isSecure =
+        window.location.protocol === 'https:' ||
+        window.location.hostname === 'localhost' ||
+        window.location.hostname === '127.0.0.1';
+      if ('serviceWorker' in navigator && isSecure) {
+        window.addEventListener('load', () => {
+          navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {});
+        });
+      }
     }
 
     async function init() {
+      registerServiceWorker();
       initSkyCanvas();
 
       let payload = { updatedAt: null, records: [] };
@@ -2172,7 +2240,6 @@
         return;
       }
 
-      document.getElementById('latestText').textContent = `Latest: ${allRecords[0].date}`;
       bindEvents();
       selectNight(allRecords[0].date);
     }

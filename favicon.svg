@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bgGlow" cx="62%" cy="38%" r="58%">
+      <stop offset="0%" stop-color="#1D4ED8" stop-opacity="0.42" />
+      <stop offset="48%" stop-color="#142B52" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#0A1026" stop-opacity="1" />
+    </radialGradient>
+    <radialGradient id="orbRim" cx="66%" cy="34%" r="48%">
+      <stop offset="0%" stop-color="#93C5FD" stop-opacity="0.28" />
+      <stop offset="55%" stop-color="#1E3A8A" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#0A1026" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="goldMoon" x1="20%" y1="15%" x2="85%" y2="85%">
+      <stop offset="0%" stop-color="#F8F6EE" />
+      <stop offset="35%" stop-color="#F0D79A" />
+      <stop offset="100%" stop-color="#D4B06A" />
+    </linearGradient>
+    <filter id="softGlow" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="8" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Solid Deep Space background (no transparency) -->
+  <rect width="512" height="512" fill="#0A1026" />
+  <rect width="512" height="512" fill="url(#bgGlow)" />
+
+  <!-- Subtle celestial orb halo (inspired by midnight sapphire rim) -->
+  <circle cx="256" cy="256" r="186" fill="url(#orbRim)" stroke="#3C507D" stroke-opacity="0.45" stroke-width="2.5" />
+
+  <!-- Crescent Moon centered inside 70% safe zone -->
+  <path
+    d="M328 308 A124 124 0 0 1 196 134 A126 126 0 1 0 328 308 Z"
+    fill="url(#goldMoon)"
+    filter="url(#softGlow)"
+  />
+
+  <!-- Crisp 4-point Starlight Sparkle -->
+  <path
+    d="M326 142 L336 174 L368 184 L336 194 L326 226 L316 194 L284 184 L316 174 Z"
+    fill="#F0D79A"
+    filter="url(#softGlow)"
+  />
+  <circle cx="362" cy="144" r="6" fill="#F8F6EE" opacity="0.9" />
+</svg>
