@@ -1397,6 +1397,646 @@
 
     .empty-state { grid-column: 1 / -1; text-align: center; padding: 54px 20px; }
 
+    /* ================= 7D / 30D REVIEW & 2026 WRAPPED TRIGGER ================= */
+    .review-section {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 20px 4px 24px;
+      border-bottom: 1px solid var(--hairline);
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .review-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .seg-tabs {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: repeat(2, 68px);
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(10, 16, 38, 0.56);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(147, 197, 253, 0.24);
+    }
+
+    .seg-indicator {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 68px;
+      height: calc(100% - 6px);
+      border-radius: 999px;
+      background: rgba(240, 215, 154, 0.16);
+      border: 1px solid rgba(240, 215, 154, 0.48);
+      transform: translateX(0);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    .seg-tabs[data-active="30"] .seg-indicator {
+      transform: translateX(68px);
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-sub);
+      font-family: var(--font-cinzel);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      height: 34px;
+      cursor: pointer;
+      transition: color 0.18s ease;
+    }
+
+    .seg-btn.active { color: var(--gold-soft); }
+
+    .wrapped-trigger-btn {
+      position: relative;
+      overflow: hidden;
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 0 18px;
+      min-height: 40px;
+      border-radius: 999px;
+      background: rgba(10, 16, 38, 0.56);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(240, 215, 154, 0.56);
+      color: var(--gold-soft);
+      font-family: var(--font-cinzel);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 0 22px rgba(240, 215, 154, 0.14);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .wrapped-trigger-btn::after {
+      content: '';
+      position: absolute;
+      inset: -40% auto -40% -60%;
+      width: 48%;
+      background: linear-gradient(105deg, transparent 0%, rgba(240, 215, 154, 0.28) 50%, transparent 100%);
+      transform: skewX(-18deg);
+      animation: wrappedShimmer 4.6s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes wrappedShimmer {
+      0%, 62% { transform: translateX(-120%) skewX(-18deg); }
+      100% { transform: translateX(420%) skewX(-18deg); }
+    }
+
+    .review-card {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      transition: opacity 0.18s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
+    }
+
+    .review-card.switching {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+
+    .review-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      border-top: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .review-kpi {
+      padding: 16px 14px;
+      border-right: 1px solid var(--hairline);
+      min-width: 0;
+    }
+
+    .review-kpi:first-child { padding-left: 2px; }
+    .review-kpi:last-child { border-right: none; padding-right: 2px; }
+
+    .review-kpi-label {
+      font-family: var(--font-astro);
+      font-size: 12.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-sub);
+      margin-bottom: 4px;
+    }
+
+    .review-kpi-val {
+      font-family: var(--font-cinzel);
+      font-size: clamp(20px, 2vw, 25px);
+      font-weight: 600;
+      color: var(--swan);
+      font-variant-numeric: tabular-nums lining-nums;
+      line-height: 1.15;
+    }
+
+    .review-kpi-val.gold { color: var(--gold-soft); }
+    .review-kpi-val.ice { color: #7DD3FC; }
+    .review-kpi-val.muted-ice { color: #93C5FD; }
+
+    .review-stage-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .review-stage-bar {
+      display: flex;
+      width: 100%;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: rgba(8, 12, 28, 0.48);
+      gap: 2px;
+    }
+
+    .review-stage-seg {
+      height: 100%;
+      border-radius: 2px;
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: width;
+    }
+
+    .review-stage-legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px 18px;
+      font-size: 12.5px;
+      color: var(--text-sub);
+    }
+
+    .review-stage-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+    }
+
+    .review-rhythm {
+      font-size: 12.5px;
+      color: var(--text-sub);
+    }
+
+    .review-rhythm strong { color: var(--swan); }
+
+    .review-insight {
+      font-family: var(--font-astro);
+      font-style: italic;
+      font-size: 15px;
+      color: var(--swan);
+      line-height: 1.5;
+    }
+
+    .stagger-item {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.36s ease, transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--stagger-delay, 0ms);
+    }
+
+    .stagger-item.in-view {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ================= 2026 WRAPPED — 6-SLIDE COSMIC STORY MODAL ================= */
+    .wrapped-modal {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 99990;
+      display: flex;
+      flex-direction: column;
+      background-color: #060B1D;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      transform: scale(0.96);
+      pointer-events: none;
+      transition: opacity 0.24s cubic-bezier(0.22, 1, 0.36, 1), transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.24s ease;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .wrapped-modal.open {
+      opacity: 1;
+      visibility: visible;
+      transform: scale(1);
+      pointer-events: auto;
+    }
+
+    .wrap-parallax-bg,
+    .wrap-parallax-stars,
+    .wrap-glow {
+      position: absolute;
+      inset: -6%;
+      pointer-events: none;
+      transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), background 0.55s ease;
+      will-change: transform;
+    }
+
+    .wrap-parallax-bg {
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 72% 58% at 50% 45%, rgba(20, 43, 82, 0.56) 0%, rgba(10, 16, 38, 0.9) 70%, #060B1D 100%),
+        url('./assets/blue-milky-way-galaxy-4k-7y.jpg?v=2') center/cover no-repeat;
+    }
+
+    .wrap-parallax-stars {
+      z-index: 1;
+      background-image:
+        radial-gradient(1.5px 1.5px at 14% 22%, rgba(248, 246, 238, 0.85), transparent),
+        radial-gradient(2px 2px at 82% 18%, rgba(240, 215, 154, 0.9), transparent),
+        radial-gradient(1.5px 1.5px at 36% 74%, rgba(125, 211, 252, 0.85), transparent),
+        radial-gradient(1.5px 1.5px at 72% 68%, rgba(248, 246, 238, 0.75), transparent),
+        radial-gradient(2px 2px at 24% 48%, rgba(240, 215, 154, 0.75), transparent),
+        radial-gradient(1.2px 1.2px at 62% 32%, rgba(147, 197, 253, 0.85), transparent);
+    }
+
+    .wrap-glow {
+      z-index: 1;
+      opacity: 0.75;
+    }
+
+    .wrap-topbar {
+      position: relative;
+      z-index: 4;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding:
+        calc(14px + env(safe-area-inset-top, 0px))
+        16px
+        10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wrap-progress {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 5px;
+    }
+
+    .wrap-seg-track {
+      height: 2.5px;
+      border-radius: 999px;
+      background: rgba(248, 246, 238, 0.18);
+      overflow: hidden;
+    }
+
+    .wrap-seg-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #7DD3FC, #F0D79A);
+      border-radius: 999px;
+      will-change: width;
+    }
+
+    .wrap-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .wrap-brand-tag {
+      font-family: var(--font-cinzel);
+      font-size: 11px;
+      letter-spacing: 0.24em;
+      color: var(--gold-soft);
+      text-transform: uppercase;
+    }
+
+    .wrap-top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wrap-icon-btn {
+      appearance: none;
+      min-width: 40px;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(240, 215, 154, 0.32);
+      background: rgba(10, 16, 38, 0.56);
+      color: var(--swan);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: manipulation;
+    }
+
+    .wrap-stage {
+      position: relative;
+      z-index: 3;
+      flex: 1;
+      width: 100%;
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 12px 22px calc(24px + env(safe-area-inset-bottom, 0px));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow-y: auto;
+      overflow-x: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .wrap-slide {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 18px;
+      animation: wrapSlideInNext 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+      will-change: transform, opacity;
+    }
+
+    .wrap-slide.dir-prev {
+      animation-name: wrapSlideInPrev;
+    }
+
+    @keyframes wrapSlideInNext {
+      from { opacity: 0; transform: translateX(26px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    @keyframes wrapSlideInPrev {
+      from { opacity: 0; transform: translateX(-26px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .wrap-kicker {
+      font-family: var(--font-cinzel);
+      font-size: 11px;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+    }
+
+    .wrap-headline {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 6.5vw, 42px);
+      font-weight: 600;
+      color: var(--swan);
+      line-height: 1.12;
+      text-shadow: 0 0 24px rgba(240, 215, 154, 0.32);
+    }
+
+    .wrap-big-num {
+      font-family: var(--font-cinzel);
+      font-size: clamp(44px, 11vw, 66px);
+      font-weight: 700;
+      line-height: 1;
+      color: var(--gold-soft);
+      font-variant-numeric: tabular-nums lining-nums;
+      text-shadow: 0 0 32px rgba(240, 215, 154, 0.42);
+    }
+
+    .wrap-sub {
+      font-size: 14.5px;
+      color: var(--text-sub);
+      max-width: 420px;
+      line-height: 1.6;
+    }
+
+    .wrap-shoot-line {
+      position: absolute;
+      top: 16%;
+      right: 6%;
+      width: 180px;
+      height: 1.5px;
+      background: linear-gradient(90deg, transparent, rgba(125, 211, 252, 0.75), #F8F6EE);
+      transform: rotate(-24deg);
+      opacity: 0;
+      pointer-events: none;
+      animation: wrapMeteor 2.2s cubic-bezier(0.22, 1, 0.36, 1) 0.2s both;
+    }
+
+    @keyframes wrapMeteor {
+      0% { opacity: 0; transform: translate(60px, -28px) rotate(-24deg) scaleX(0.3); }
+      30% { opacity: 0.95; }
+      100% { opacity: 0; transform: translate(-220px, 100px) rotate(-24deg) scaleX(1.1); }
+    }
+
+    .wrap-crown-box {
+      position: relative;
+      width: 100%;
+      padding: 22px 18px;
+      border-top: 1px solid rgba(240, 215, 154, 0.44);
+      border-bottom: 1px solid rgba(240, 215, 154, 0.44);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .wrap-crown-halo {
+      position: absolute;
+      inset: -18px;
+      background: radial-gradient(circle at 50% 50%, rgba(240, 215, 154, 0.2) 0%, transparent 68%);
+      pointer-events: none;
+      animation: auraBreathe 4.2s ease-in-out infinite alternate;
+    }
+
+    .wrap-stat-block {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .wrap-stat-label {
+      font-family: var(--font-astro);
+      font-size: 12.5px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-sub);
+    }
+
+    .wrap-stat-val {
+      font-family: var(--font-cinzel);
+      font-size: clamp(22px, 5vw, 28px);
+      font-weight: 600;
+      color: var(--gold-soft);
+      font-variant-numeric: tabular-nums lining-nums;
+    }
+
+    .wrap-stat-val.ice { color: #7DD3FC; }
+
+    .wrap-clock-svg {
+      width: 190px;
+      height: 190px;
+      overflow: visible;
+    }
+
+    .wrap-clock-arc {
+      fill: none;
+      stroke: url(#wrapArcGrad);
+      stroke-width: 7;
+      stroke-linecap: round;
+      transition: stroke-dashoffset 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .wrap-mini-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      border-top: 1px solid var(--hairline);
+      padding-top: 14px;
+    }
+
+    .wrap-months {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+    }
+
+    .wrap-month-row {
+      display: grid;
+      grid-template-columns: 54px minmax(0, 1fr) 54px;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .wrap-month-track {
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(248, 246, 238, 0.1);
+      overflow: hidden;
+    }
+
+    .wrap-month-fill {
+      height: 100%;
+      border-radius: 4px;
+      width: 0%;
+      background: linear-gradient(90deg, #3C507D, #7DD3FC);
+      transition: width 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--bar-delay, 0ms);
+    }
+
+    .wrap-month-row.best .wrap-month-fill {
+      background: linear-gradient(90deg, #E0C68F, #F0D79A);
+      box-shadow: 0 0 14px rgba(240, 215, 154, 0.65);
+    }
+
+    .wrap-month-row.best { color: var(--gold-soft); font-weight: 600; }
+
+    .wrap-persona-card {
+      position: relative;
+      overflow: hidden;
+      width: min(300px, 82vw);
+      aspect-ratio: 9 / 16;
+      max-height: min(520px, 64dvh);
+      padding: 24px 20px;
+      border-radius: 6px;
+      border: 1px solid rgba(240, 215, 154, 0.52);
+      background: linear-gradient(165deg, rgba(16, 30, 68, 0.78) 0%, rgba(10, 16, 38, 0.92) 60%, rgba(14, 34, 68, 0.84) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      text-align: center;
+    }
+
+    .wrap-persona-card::after {
+      content: '';
+      position: absolute;
+      inset: -30% auto -30% -60%;
+      width: 45%;
+      background: linear-gradient(105deg, transparent 0%, rgba(240, 215, 154, 0.22) 50%, transparent 100%);
+      animation: wrappedShimmer 4.8s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .wrap-persona-stamp {
+      font-family: var(--font-cinzel);
+      font-size: 10px;
+      letter-spacing: 0.26em;
+      color: var(--gold-soft);
+      opacity: 0.88;
+    }
+
+    .wrap-persona-title {
+      font-family: var(--font-display);
+      font-size: clamp(28px, 6vw, 34px);
+      font-weight: 600;
+      color: var(--gold-soft);
+      text-shadow: 0 0 22px rgba(240, 215, 154, 0.45);
+      line-height: 1.15;
+    }
+
+    .wrap-replay-btn {
+      position: relative;
+      z-index: 2;
+      appearance: none;
+      padding: 10px 24px;
+      min-height: 44px;
+      border-radius: 999px;
+      border: 1px solid rgba(240, 215, 154, 0.56);
+      background: rgba(10, 16, 38, 0.6);
+      color: var(--gold-soft);
+      font-family: var(--font-cinzel);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .wrapped-trigger-btn::after,
+      .wrap-persona-card::after,
+      .wrap-shoot-line,
+      .wrap-crown-halo,
+      .wrap-slide {
+        animation: none !important;
+      }
+      .stagger-item { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .review-card, .review-stage-seg, .wrap-clock-arc, .wrap-month-fill { transition: none !important; }
+    }
+
     /* ================= RESPONSIVE ================= */
     @media (max-width: 960px) {
       .dashboard {
@@ -1475,12 +2115,25 @@
       .log-card,
       .cal-grid,
       #calWidget,
+      #secReview,
+      .review-toolbar,
+      .review-card,
+      .review-kpis,
+      .review-kpi,
       #secTrends,
       #secHistory {
         min-width: 0;
         max-width: 100%;
         box-sizing: border-box;
       }
+      .review-section { padding: 16px 2px 20px; }
+      .review-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .review-kpi { padding: 14px 10px; }
+      .review-kpi:nth-child(2n) { border-right: none; }
+      .review-kpi:nth-child(1), .review-kpi:nth-child(2) { border-bottom: 1px solid var(--hairline); }
+      .review-kpi:nth-child(3) { padding-left: 2px; }
+      .wrapped-trigger-btn { min-height: 44px; }
+      .seg-btn { min-height: 38px; }
       .main-col { gap: 20px; width: 100%; }
       .sidebar { padding: 8px 4px 14px; gap: 10px; }
       .side-link, .hero-letter-btn, .pill-btn, .select-sort {
@@ -1654,6 +2307,24 @@
         <div class="kpi-grid" id="kpiGrid"></div>
       </section>
 
+      <!-- Row 1.5: 7D / 30D Review + 2026 WRAPPED Trigger -->
+      <section class="review-section reveal" id="secReview" style="--delay:130ms" aria-label="Sleep Review">
+        <div class="review-toolbar">
+          <div class="seg-tabs" id="reviewSegTabs" data-active="7" role="tablist" aria-label="Review Period">
+            <span class="seg-indicator" aria-hidden="true"></span>
+            <button class="seg-btn active" id="revTab7" type="button" role="tab" aria-selected="true" data-days="7">7D</button>
+            <button class="seg-btn" id="revTab30" type="button" role="tab" aria-selected="false" data-days="30">30D</button>
+          </div>
+          <button class="wrapped-trigger-btn" id="openWrappedBtn" type="button" aria-haspopup="dialog" aria-label="Open 2026 Wrapped">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" fill="#F0D79A" />
+            </svg>
+            <span>2026 WRAPPED</span>
+          </button>
+        </div>
+        <article class="review-card" id="reviewCard"></article>
+      </section>
+
       <!-- Row 2: Trend Chart + Compact Monthly Calendar -->
       <section class="mid-grid reveal" id="secTrends" style="--delay:160ms">
         <article class="glass card-pad">
@@ -1716,6 +2387,33 @@
   <!-- Sleep Letter Modal -->
   <div class="letter-modal" id="letterModal" role="dialog" aria-modal="true" aria-labelledby="letterGreeting" aria-hidden="true">
     <article class="letter-sheet" id="letterSheet"></article>
+  </div>
+
+  <!-- 2026 WRAPPED — 6-Slide Story Modal -->
+  <div class="wrapped-modal" id="wrappedModal" role="dialog" aria-modal="true" aria-label="2026 Wrapped" aria-hidden="true">
+    <div class="wrap-parallax-bg" id="wrapBg" aria-hidden="true"></div>
+    <div class="wrap-parallax-stars" id="wrapStars" aria-hidden="true"></div>
+    <div class="wrap-glow" id="wrapGlow" aria-hidden="true"></div>
+
+    <div class="wrap-topbar">
+      <div class="wrap-progress" id="wrapProgress">
+        <div class="wrap-seg-track"><div class="wrap-seg-fill" data-seg="0"></div></div>
+        <div class="wrap-seg-track"><div class="wrap-seg-fill" data-seg="1"></div></div>
+        <div class="wrap-seg-track"><div class="wrap-seg-fill" data-seg="2"></div></div>
+        <div class="wrap-seg-track"><div class="wrap-seg-fill" data-seg="3"></div></div>
+        <div class="wrap-seg-track"><div class="wrap-seg-fill" data-seg="4"></div></div>
+        <div class="wrap-seg-track"><div class="wrap-seg-fill" data-seg="5"></div></div>
+      </div>
+      <div class="wrap-header-row">
+        <span class="wrap-brand-tag">OYASUMI · 2026 WRAPPED</span>
+        <div class="wrap-top-actions">
+          <button class="wrap-icon-btn" id="wrapPauseBtn" type="button" aria-label="Pause story">❚❚</button>
+          <button class="wrap-icon-btn" id="wrapCloseBtn" type="button" aria-label="Close 2026 Wrapped">×</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="wrap-stage" id="wrapStage"></div>
   </div>
 
   <script>
@@ -3732,6 +4430,611 @@
       return filled.sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
     }
 
+    /* ============================================================
+       7D / 30D REVIEW ENGINE + 2026 WRAPPED 6-SLIDE STORY
+       ============================================================ */
+    let activeReviewDays = 7;
+    let reviewSwitchTimer = null;
+
+    function animateCountUp(el, targetVal, formatter, durMs = 420) {
+      if (!el) return;
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced || isNaN(targetVal)) {
+        el.textContent = formatter(targetVal);
+        return;
+      }
+      const start = performance.now();
+      function step(now) {
+        const p = Math.min(1, (now - start) / durMs);
+        const eased = 1 - Math.pow(1 - p, 3);
+        el.textContent = formatter(targetVal * eased);
+        if (p < 1) requestAnimationFrame(step);
+        else el.textContent = formatter(targetVal);
+      }
+      requestAnimationFrame(step);
+    }
+
+    function observeStaggerItems(rootEl) {
+      const items = rootEl.querySelectorAll('.stagger-item');
+      if (!items.length) return;
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced || typeof IntersectionObserver === 'undefined') {
+        items.forEach((it) => it.classList.add('in-view'));
+        return;
+      }
+      const io = new IntersectionObserver((entries, obs) => {
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            en.target.classList.add('in-view');
+            obs.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.05 });
+      items.forEach((it, idx) => {
+        it.style.setProperty('--stagger-delay', `${idx * 50}ms`);
+        io.observe(it);
+      });
+      // Safety fallback in case observer doesn't trigger immediately
+      setTimeout(() => items.forEach((it) => it.classList.add('in-view')), 450);
+    }
+
+    function computeReviewStats(days) {
+      const win = allRecords.slice(0, days);
+      const count = Math.max(1, win.length);
+      const logged = win.filter((r) => !r.isNoSleep);
+      const noSleepCount = win.filter((r) => r.isNoSleep).length;
+
+      const scores = logged.map((r) => r.sleepScore).filter((v) => v != null && !isNaN(Number(v))).map(Number);
+      const avgScore = scores.length ? Math.round(scores.reduce((s, v) => s + v, 0) / scores.length) : 0;
+
+      const totalMinAll = win.reduce((s, r) => s + (r.isNoSleep ? 0 : Number(r.totalMinutes || 0)), 0);
+      const avgSleepMin = Math.round(totalMinAll / count);
+      const debtDiff = totalMinAll - 450 * count;
+
+      const deepSum = logged.reduce((s, r) => s + Number(r.deepMinutes || 0), 0);
+      const remSum = logged.reduce((s, r) => s + Number(r.remMinutes || 0), 0);
+      const lightSum = logged.reduce((s, r) => s + Number(r.lightMinutes || 0), 0);
+      const stageTot = Math.max(1, deepSum + remSum + lightSum);
+      const deepPct = Math.round((deepSum / stageTot) * 100);
+      const remPct = Math.round((remSum / stageTot) * 100);
+      const lightPct = Math.max(0, 100 - deepPct - remPct);
+
+      const bedOffs = logged.map((r) => parseBedtimeOffset(r.sleepStart)).filter((v) => v !== null);
+      const wakeOffs = logged.map((r) => parseBedtimeOffset(r.sleepEnd)).filter((v) => v !== null);
+      const avgBed = bedOffs.length ? fmtOffsetClock(bedOffs.reduce((s, v) => s + v, 0) / bedOffs.length) : '—';
+      const avgWake = wakeOffs.length ? fmtOffsetClock(wakeOffs.reduce((s, v) => s + v, 0) / wakeOffs.length) : '—';
+
+      let insight = '';
+      if (noSleepCount >= 3) {
+        insight = `${noSleepCount} sleepless nights (0h) weighed down this ${count}-day window — anchoring an earlier lights-out will accelerate recovery.`;
+      } else if (debtDiff < -180) {
+        insight = `Averaging ${fmtDuration(avgSleepMin)}/night with ${deepPct + remPct}% restorative Deep + REM — trimming 30–45m off bedtime will pay down debt.`;
+      } else if (avgScore >= 78) {
+        insight = `Strong ${count}-day cadence: ${avgScore} avg score and ${deepPct + remPct}% Deep + REM — keep your ${avgBed} anchor steady.`;
+      } else {
+        insight = `Steady ${count}-day rhythm (${avgBed} → ${avgWake}) with ${deepPct + remPct}% Deep + REM restorative sleep.`;
+      }
+
+      return { count, avgScore, avgSleepMin, debtDiff, noSleepCount, deepPct, remPct, lightPct, avgBed, avgWake, insight };
+    }
+
+    function renderReviewCard(days, withTransition = false) {
+      const card = document.getElementById('reviewCard');
+      if (!card || !allRecords.length) return;
+      activeReviewDays = days;
+
+      const seg = document.getElementById('reviewSegTabs');
+      if (seg) seg.dataset.active = String(days);
+      document.querySelectorAll('#reviewSegTabs .seg-btn').forEach((b) => {
+        const isAct = Number(b.dataset.days) === days;
+        b.classList.toggle('active', isAct);
+        b.setAttribute('aria-selected', String(isAct));
+      });
+
+      const paint = () => {
+        const st = computeReviewStats(days);
+        const isDebt = st.debtDiff < 0;
+        const debtAbs = Math.abs(st.debtDiff);
+
+        card.innerHTML = `
+          <div class="review-kpis">
+            <div class="review-kpi stagger-item">
+              <div class="review-kpi-label">${days}D Avg Score${helpBtn('sleepScore')}</div>
+              <div class="review-kpi-val ${st.avgScore >= 80 ? 'gold' : 'ice'}" id="revValScore">0</div>
+            </div>
+            <div class="review-kpi stagger-item">
+              <div class="review-kpi-label">Avg Sleep</div>
+              <div class="review-kpi-val" id="revValSleep">0h 00m</div>
+            </div>
+            <div class="review-kpi stagger-item">
+              <div class="review-kpi-label">${days}D Debt${helpBtn('sleepDebt')}</div>
+              <div class="review-kpi-val ${isDebt ? 'muted-ice' : 'gold'}" id="revValDebt">${isDebt ? '-' : '+'}0h 00m</div>
+            </div>
+            <div class="review-kpi stagger-item">
+              <div class="review-kpi-label">No Sleep (0h)</div>
+              <div class="review-kpi-val muted-ice" id="revValNoSleep">0</div>
+            </div>
+          </div>
+
+          <div class="review-stage-wrap stagger-item">
+            <div class="review-stage-bar">
+              <div class="review-stage-seg" id="revSegDeep" style="width:0%;background:linear-gradient(90deg,#1E3A6E,#3C507D)"></div>
+              <div class="review-stage-seg" id="revSegLight" style="width:0%;background:linear-gradient(90deg,#38BDF8,#7DD3FC)"></div>
+              <div class="review-stage-seg" id="revSegRem" style="width:0%;background:linear-gradient(90deg,#E0C68F,#F0D79A)"></div>
+            </div>
+            <div class="review-stage-legend">
+              <div class="review-stage-items">
+                <span class="stage-leg-item"><i class="dot" style="background:#3C507D"></i>Deep <strong class="num-font">${st.deepPct}%</strong></span>
+                <span class="stage-leg-item"><i class="dot" style="background:#7DD3FC"></i>Light <strong class="num-font">${st.lightPct}%</strong></span>
+                <span class="stage-leg-item"><i class="dot" style="background:#F0D79A"></i>REM <strong class="num-font">${st.remPct}%</strong></span>
+              </div>
+              <div class="review-rhythm">Avg Window: <strong class="num-font">${st.avgBed} → ${st.avgWake}</strong></div>
+            </div>
+          </div>
+
+          <div class="review-insight stagger-item">✦ ${st.insight}</div>
+        `;
+
+        observeStaggerItems(card);
+
+        animateCountUp(document.getElementById('revValScore'), st.avgScore, (v) => String(Math.round(v)));
+        animateCountUp(document.getElementById('revValSleep'), st.avgSleepMin, (v) => fmtDuration(Math.round(v)));
+        animateCountUp(document.getElementById('revValDebt'), debtAbs, (v) => `${isDebt ? '-' : '+'}${fmtDuration(Math.round(v))}`);
+        animateCountUp(document.getElementById('revValNoSleep'), st.noSleepCount, (v) => String(Math.round(v)));
+
+        requestAnimationFrame(() => {
+          const dEl = document.getElementById('revSegDeep');
+          const lEl = document.getElementById('revSegLight');
+          const rEl = document.getElementById('revSegRem');
+          if (dEl) dEl.style.width = `${st.deepPct}%`;
+          if (lEl) lEl.style.width = `${st.lightPct}%`;
+          if (rEl) rEl.style.width = `${st.remPct}%`;
+        });
+      };
+
+      if (withTransition) {
+        if (reviewSwitchTimer) clearTimeout(reviewSwitchTimer);
+        card.classList.add('switching');
+        reviewSwitchTimer = setTimeout(() => {
+          paint();
+          card.classList.remove('switching');
+        }, 180);
+      } else {
+        paint();
+      }
+    }
+
+    const wrappedState = {
+      open: false,
+      slide: 0,
+      total: 6,
+      paused: false,
+      rafId: null,
+      elapsedMs: 0,
+      lastTick: 0,
+      slideDurMs: 6000,
+      data: null,
+      holdTimer: null,
+      wasHeld: false,
+      touchStartX: 0,
+      touchStartY: 0,
+    };
+
+    const WRAP_GLOWS = [
+      'radial-gradient(ellipse 68% 54% at 50% 42%, rgba(125,211,252,0.22) 0%, rgba(20,43,82,0.34) 55%, transparent 80%)',
+      'radial-gradient(ellipse 68% 54% at 50% 46%, rgba(240,215,154,0.24) 0%, rgba(20,43,82,0.3) 55%, transparent 80%)',
+      'radial-gradient(ellipse 68% 54% at 50% 44%, rgba(56,189,248,0.22) 0%, rgba(17,34,80,0.36) 55%, transparent 80%)',
+      'radial-gradient(ellipse 68% 54% at 50% 48%, rgba(147,197,253,0.22) 0%, rgba(240,215,154,0.14) 52%, transparent 80%)',
+      'radial-gradient(ellipse 68% 54% at 50% 45%, rgba(240,215,154,0.2) 0%, rgba(56,189,248,0.16) 55%, transparent 80%)',
+      'radial-gradient(ellipse 72% 58% at 50% 46%, rgba(240,215,154,0.26) 0%, rgba(125,211,252,0.18) 54%, transparent 82%)',
+    ];
+
+    function computeWrapped2026() {
+      const y2026 = allRecords.filter((r) => String(r.date).startsWith('2026-'));
+      const pool = y2026.length ? y2026 : allRecords;
+      const logged = pool.filter((r) => !r.isNoSleep);
+      const noSleepCount = pool.filter((r) => r.isNoSleep).length;
+
+      const totalMins = logged.reduce((s, r) => s + Number(r.totalMinutes || 0), 0);
+      const totalHours = Math.round(totalMins / 60);
+      const eqDays = (totalMins / 1440).toFixed(1);
+
+      const bestScoreRec = logged.reduce((best, r) => (!best || Number(r.sleepScore || 0) > Number(best.sleepScore || 0) ? r : best), null);
+      const longestRec = logged.reduce((best, r) => (!best || Number(r.totalMinutes || 0) > Number(best.totalMinutes || 0) ? r : best), null);
+
+      const bedOffs = logged.map((r) => parseBedtimeOffset(r.sleepStart)).filter((v) => v !== null);
+      const wakeOffs = logged.map((r) => parseBedtimeOffset(r.sleepEnd)).filter((v) => v !== null);
+      const earliestBedOff = bedOffs.length ? Math.min(...bedOffs) : 300;
+      const latestBedOff = bedOffs.length ? Math.max(...bedOffs) : 420;
+      const avgBedOff = bedOffs.length ? Math.round(bedOffs.reduce((s, v) => s + v, 0) / bedOffs.length) : 360;
+      const avgWakeOff = wakeOffs.length ? Math.round(wakeOffs.reduce((s, v) => s + v, 0) / wakeOffs.length) : avgBedOff + 450;
+
+      const deepSum = logged.reduce((s, r) => s + Number(r.deepMinutes || 0), 0);
+      const remSum = logged.reduce((s, r) => s + Number(r.remMinutes || 0), 0);
+      const lightSum = logged.reduce((s, r) => s + Number(r.lightMinutes || 0), 0);
+      const archTot = Math.max(1, deepSum + remSum + lightSum);
+      const deepPct = Math.round((deepSum / archTot) * 100);
+      const remPct = Math.round((remSum / archTot) * 100);
+      const lightPct = Math.max(0, 100 - deepPct - remPct);
+
+      const rhrs = logged.map((r) => r.restingHr).filter((v) => v != null && !isNaN(Number(v))).map(Number);
+      const lowestRhr = rhrs.length ? Math.min(...rhrs) : null;
+      const spo2s = logged.map((r) => r.avgSpo2).filter((v) => v != null && !isNaN(Number(v))).map(Number);
+      const avgSpo2 = spo2s.length ? (spo2s.reduce((s, v) => s + v, 0) / spo2s.length).toFixed(1) : null;
+
+      // Monthly ranking
+      const byMonth = {};
+      logged.forEach((r) => {
+        const mKey = String(r.date).slice(0, 7);
+        if (!byMonth[mKey]) byMonth[mKey] = { key: mKey, scores: [], mins: 0, nights: 0 };
+        if (r.sleepScore != null) byMonth[mKey].scores.push(Number(r.sleepScore));
+        byMonth[mKey].mins += Number(r.totalMinutes || 0);
+        byMonth[mKey].nights++;
+      });
+      const months = Object.values(byMonth)
+        .map((m) => {
+          const mIdx = Number(m.key.split('-')[1]) - 1;
+          const avgS = m.scores.length ? Math.round(m.scores.reduce((s, v) => s + v, 0) / m.scores.length) : 0;
+          return {
+            key: m.key,
+            label: MONTHS_SHORT[mIdx] || m.key,
+            avgScore: avgS,
+            avgMins: Math.round(m.mins / Math.max(1, m.nights)),
+            nights: m.nights,
+          };
+        })
+        .sort((a, b) => b.avgScore - a.avgScore || b.avgMins - a.avgMins);
+
+      // Persona calculation
+      let persona = 'Stargazer';
+      let personaDesc = 'Steady, balanced nights moving quietly with the lunar tide.';
+      if (avgBedOff >= 420) { // >= 01:00
+        persona = 'Night Owl';
+        personaDesc = 'You thrive past midnight, chasing deep quiet long after the city dims.';
+      } else if (deepPct >= 22) {
+        persona = 'Deep Diver';
+        personaDesc = 'Exceptional deep-wave recovery — your body rebuilds powerfully every night.';
+      } else if (avgBedOff <= 315) { // <= 23:15
+        persona = 'Dawn Chaser';
+        personaDesc = 'Anchored early to the horizon, greeting every morning with crisp clarity.';
+      } else if (remPct >= 23) {
+        persona = 'Dream Weaver';
+        personaDesc = 'Rich REM architecture fueling memory, creativity, and emotional calm.';
+      }
+
+      return {
+        loggedNights: logged.length,
+        noSleepCount,
+        totalHours,
+        eqDays,
+        bestScoreRec,
+        longestRec,
+        earliestBed: fmtOffsetClock(earliestBedOff),
+        latestBed: fmtOffsetClock(latestBedOff),
+        avgBed: fmtOffsetClock(avgBedOff),
+        avgWake: fmtOffsetClock(avgWakeOff),
+        avgBedOff,
+        avgWakeOff,
+        deepPct,
+        remPct,
+        lightPct,
+        lowestRhr,
+        avgSpo2,
+        months,
+        persona,
+        personaDesc,
+      };
+    }
+
+    function updateWrappedProgressBars() {
+      const pct = Math.max(0, Math.min(100, (wrappedState.elapsedMs / wrappedState.slideDurMs) * 100));
+      for (let i = 0; i < wrappedState.total; i++) {
+        const fill = document.querySelector(`.wrap-seg-fill[data-seg="${i}"]`);
+        if (!fill) continue;
+        if (i < wrappedState.slide) fill.style.width = '100%';
+        else if (i > wrappedState.slide) fill.style.width = '0%';
+        else fill.style.width = `${pct.toFixed(2)}%`;
+      }
+    }
+
+    function renderWrappedSlide(idx, dir = 'next') {
+      const stage = document.getElementById('wrapStage');
+      const d = wrappedState.data;
+      if (!stage || !d) return;
+
+      // 2-layer parallax shift + glow hue shift (strictly Blue + Gold)
+      const bg = document.getElementById('wrapBg');
+      const st = document.getElementById('wrapStars');
+      const gl = document.getElementById('wrapGlow');
+      if (bg) bg.style.transform = `translate3d(${(-idx * 1.4).toFixed(1)}%, 0, 0) scale(1.08)`;
+      if (st) st.style.transform = `translate3d(${(-idx * 3.2).toFixed(1)}%, ${(idx % 2 === 0 ? -1 : 1)}%, 0)`;
+      if (gl) gl.style.background = WRAP_GLOWS[idx % WRAP_GLOWS.length];
+
+      let inner = '';
+      if (idx === 0) {
+        inner = `
+          <div class="wrap-shoot-line" aria-hidden="true"></div>
+          <div class="wrap-kicker">01 · Your 2026 Sky</div>
+          <div class="wrap-big-num" id="wrapIntroHours">0h</div>
+          <h2 class="wrap-headline">Spent Beneath the Stars</h2>
+          <p class="wrap-sub">Across <strong class="num-font" style="color:var(--gold-soft)">${d.loggedNights} logged nights</strong> — equal to <strong class="num-font" style="color:#7DD3FC">${d.eqDays} full days</strong> of restorative cosmos.</p>
+        `;
+      } else if (idx === 1) {
+        const bScore = d.bestScoreRec ? d.bestScoreRec.sleepScore ?? '—' : '—';
+        const bDate = d.bestScoreRec ? fmtShortDate(d.bestScoreRec.date) : '—';
+        const lDur = d.longestRec ? fmtDuration(d.longestRec.totalMinutes) : '—';
+        const lDate = d.longestRec ? fmtShortDate(d.longestRec.date) : '—';
+        inner = `
+          <div class="wrap-kicker">02 · Crown Night</div>
+          <h2 class="wrap-headline">Your Brightest Orbit</h2>
+          <div class="wrap-crown-box">
+            <div class="wrap-crown-halo" aria-hidden="true"></div>
+            <div class="wrap-stat-block">
+              <div class="wrap-stat-label">Highest Score</div>
+              <div class="wrap-stat-val">${bScore}</div>
+              <div style="font-size:12px;color:var(--text-sub)">${bDate}</div>
+            </div>
+            <div class="wrap-stat-block">
+              <div class="wrap-stat-label">Longest Sleep</div>
+              <div class="wrap-stat-val ice">${lDur}</div>
+              <div style="font-size:12px;color:var(--text-sub)">${lDate}</div>
+            </div>
+          </div>
+          <p class="wrap-sub">Golden proof of how deeply your body restores when your rhythm aligns.</p>
+        `;
+      } else if (idx === 2) {
+        const r = 74, circ = 2 * Math.PI * r;
+        const sleepSpanFrac = Math.max(0.18, Math.min(0.55, ((d.avgWakeOff - d.avgBedOff + 1440) % 1440) / 1440));
+        const targetOff = circ * (1 - sleepSpanFrac);
+        const startDeg = (((d.avgBedOff + 18 * 60) % 1440) / 1440) * 360 - 90;
+        inner = `
+          <div class="wrap-kicker">03 · Night Rhythm</div>
+          <h2 class="wrap-headline">When You Drift Off</h2>
+          <svg class="wrap-clock-svg" viewBox="0 0 180 180" aria-hidden="true">
+            <defs>
+              <linearGradient id="wrapArcGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#7DD3FC" />
+                <stop offset="100%" stop-color="#F0D79A" />
+              </linearGradient>
+            </defs>
+            <circle cx="90" cy="90" r="${r}" fill="none" stroke="rgba(248,246,238,0.12)" stroke-width="6" />
+            <circle id="wrapClockArc" class="wrap-clock-arc" cx="90" cy="90" r="${r}" transform="rotate(${startDeg.toFixed(1)} 90 90)" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${circ.toFixed(1)}" data-target="${targetOff.toFixed(1)}" />
+            <text x="90" y="84" text-anchor="middle" fill="#F0D79A" font-family="Cinzel,serif" font-size="20" font-weight="600">${d.avgBed}</text>
+            <text x="90" y="104" text-anchor="middle" fill="#93C5FD" font-size="11" letter-spacing="1.4">AVG BEDTIME</text>
+          </svg>
+          <div class="wrap-mini-grid">
+            <div class="wrap-stat-block"><div class="wrap-stat-label">Earliest</div><div class="wrap-stat-val ice" style="font-size:18px">${d.earliestBed}</div></div>
+            <div class="wrap-stat-block"><div class="wrap-stat-label">Latest</div><div class="wrap-stat-val" style="font-size:18px">${d.latestBed}</div></div>
+            <div class="wrap-stat-block"><div class="wrap-stat-label">No Sleep (0h)</div><div class="wrap-stat-val ice" style="font-size:18px">${d.noSleepCount}</div></div>
+          </div>
+        `;
+      } else if (idx === 3) {
+        const c1 = 2 * Math.PI * 64, c2 = 2 * Math.PI * 48, c3 = 2 * Math.PI * 32;
+        inner = `
+          <div class="wrap-kicker">04 · Sleep Architecture</div>
+          <h2 class="wrap-headline">Layers of Recovery</h2>
+          <svg width="170" height="170" viewBox="0 0 160 160" aria-hidden="true">
+            <circle cx="80" cy="80" r="64" fill="none" stroke="rgba(248,246,238,0.09)" stroke-width="7" />
+            <circle cx="80" cy="80" r="48" fill="none" stroke="rgba(248,246,238,0.09)" stroke-width="7" />
+            <circle cx="80" cy="80" r="32" fill="none" stroke="rgba(248,246,238,0.09)" stroke-width="7" />
+            <circle class="wrap-clock-arc" cx="80" cy="80" r="64" transform="rotate(-90 80 80)" stroke="#7DD3FC" stroke-dasharray="${c1.toFixed(1)}" stroke-dashoffset="${c1.toFixed(1)}" data-target="${(c1 * (1 - d.lightPct / 100)).toFixed(1)}" />
+            <circle class="wrap-clock-arc" cx="80" cy="80" r="48" transform="rotate(-90 80 80)" stroke="#F0D79A" stroke-dasharray="${c2.toFixed(1)}" stroke-dashoffset="${c2.toFixed(1)}" data-target="${(c2 * (1 - d.remPct / 100)).toFixed(1)}" />
+            <circle class="wrap-clock-arc" cx="80" cy="80" r="32" transform="rotate(-90 80 80)" stroke="#3C507D" stroke-dasharray="${c3.toFixed(1)}" stroke-dashoffset="${c3.toFixed(1)}" data-target="${(c3 * (1 - d.deepPct / 100)).toFixed(1)}" />
+          </svg>
+          <div class="wrap-mini-grid">
+            <div class="wrap-stat-block"><div class="wrap-stat-label">Deep / REM</div><div class="wrap-stat-val" style="font-size:18px">${d.deepPct}% / ${d.remPct}%</div></div>
+            <div class="wrap-stat-block"><div class="wrap-stat-label">Lowest RHR</div><div class="wrap-stat-val ice" style="font-size:18px">${d.lowestRhr != null ? d.lowestRhr + ' bpm' : '—'}</div></div>
+            <div class="wrap-stat-block"><div class="wrap-stat-label">Avg SpO2</div><div class="wrap-stat-val ice" style="font-size:18px">${d.avgSpo2 != null ? d.avgSpo2 + '%' : '—'}</div></div>
+          </div>
+        `;
+      } else if (idx === 4) {
+        const bestMonth = d.months[0];
+        inner = `
+          <div class="wrap-kicker">05 · Peak Month</div>
+          <h2 class="wrap-headline">${bestMonth ? bestMonth.label + ' 2026 Shone Brightest' : 'Your Monthly Orbit'}</h2>
+          <div class="wrap-months">
+            ${d.months.slice(0, 6).map((m, mi) => `
+              <div class="wrap-month-row ${mi === 0 ? 'best' : ''}">
+                <span class="num-font">${m.label}</span>
+                <div class="wrap-month-track"><div class="wrap-month-fill" data-w="${Math.max(12, Math.min(100, m.avgScore))}" style="--bar-delay:${mi * 90}ms"></div></div>
+                <span class="num-font" style="text-align:right">${m.avgScore}</span>
+              </div>
+            `).join('')}
+          </div>
+          <p class="wrap-sub">${bestMonth ? `Averaging ${bestMonth.avgScore} points and ${fmtDuration(bestMonth.avgMins)} across ${bestMonth.nights} logged nights.` : 'Keep logging to unlock monthly rankings.'}</p>
+        `;
+      } else {
+        inner = `
+          <div class="wrap-persona-card">
+            <div class="wrap-persona-stamp">OYASUMI TRACKLOG · 2026</div>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" fill="#F0D79A" />
+                <path d="M18 3.6 L18.6 5.2 L20.2 5.8 L18.6 6.4 L18 8 L17.4 6.4 L15.8 5.8 L17.4 5.2 Z" fill="#7DD3FC" />
+              </svg>
+              <div class="wrap-kicker">Your Sleep Persona</div>
+              <div class="wrap-persona-title">${d.persona}</div>
+              <p class="wrap-sub" style="font-size:13px">${d.personaDesc}</p>
+            </div>
+            <button class="wrap-replay-btn" id="wrapReplayBtn" type="button">✦ Replay</button>
+          </div>
+        `;
+      }
+
+      stage.innerHTML = `<div class="wrap-slide ${dir === 'prev' ? 'dir-prev' : ''}" data-slide="${idx}">${inner}</div>`;
+
+      if (idx === 0) {
+        animateCountUp(document.getElementById('wrapIntroHours'), d.totalHours, (v) => `${Math.round(v)}h`, 750);
+      }
+
+      requestAnimationFrame(() => {
+        stage.querySelectorAll('.wrap-clock-arc[data-target]').forEach((c) => {
+          c.style.strokeDashoffset = c.dataset.target;
+        });
+        stage.querySelectorAll('.wrap-month-fill[data-w]').forEach((b) => {
+          b.style.width = `${b.dataset.w}%`;
+        });
+      });
+
+      document.getElementById('wrapReplayBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        goWrappedSlide(0, 'prev');
+      });
+    }
+
+    function stopWrappedLoop() {
+      if (wrappedState.rafId) { cancelAnimationFrame(wrappedState.rafId); wrappedState.rafId = null; }
+      if (wrappedState.holdTimer) { clearTimeout(wrappedState.holdTimer); wrappedState.holdTimer = null; }
+    }
+
+    function wrappedTick(now) {
+      if (!wrappedState.open) { wrappedState.rafId = null; return; }
+      const dt = Math.min(100, now - wrappedState.lastTick);
+      wrappedState.lastTick = now;
+      if (!wrappedState.paused) {
+        wrappedState.elapsedMs += dt;
+        updateWrappedProgressBars();
+        if (wrappedState.elapsedMs >= wrappedState.slideDurMs) {
+          if (wrappedState.slide < wrappedState.total - 1) {
+            goWrappedSlide(wrappedState.slide + 1, 'next');
+          } else {
+            closeWrappedModal();
+            return;
+          }
+        }
+      }
+      wrappedState.rafId = requestAnimationFrame(wrappedTick);
+    }
+
+    function goWrappedSlide(nextIdx, dir = 'next') {
+      const clamped = Math.max(0, Math.min(wrappedState.total - 1, nextIdx));
+      wrappedState.slide = clamped;
+      wrappedState.elapsedMs = 0;
+      wrappedState.lastTick = performance.now();
+      updateWrappedProgressBars();
+      renderWrappedSlide(clamped, dir);
+    }
+
+    function updateWrappedPauseUI() {
+      const btn = document.getElementById('wrapPauseBtn');
+      if (!btn) return;
+      btn.textContent = wrappedState.paused ? '▶' : '❚❚';
+      btn.setAttribute('aria-label', wrappedState.paused ? 'Resume story' : 'Pause story');
+    }
+
+    function openWrappedModal() {
+      const modal = document.getElementById('wrappedModal');
+      if (!modal || !allRecords.length) return;
+      stopWrappedLoop();
+      wrappedState.data = computeWrapped2026();
+      wrappedState.open = true;
+      wrappedState.paused = false;
+      updateWrappedPauseUI();
+      modal.classList.add('open');
+      modal.setAttribute('aria-hidden', 'false');
+      document.documentElement.classList.add('modal-open');
+      document.body.classList.add('modal-open');
+      goWrappedSlide(0, 'next');
+      wrappedState.lastTick = performance.now();
+      wrappedState.rafId = requestAnimationFrame(wrappedTick);
+    }
+
+    function closeWrappedModal() {
+      stopWrappedLoop();
+      wrappedState.open = false;
+      const modal = document.getElementById('wrappedModal');
+      if (modal) {
+        modal.classList.remove('open');
+        modal.setAttribute('aria-hidden', 'true');
+      }
+      document.documentElement.classList.remove('modal-open');
+      document.body.classList.remove('modal-open');
+      document.body.style.overflow = '';
+    }
+
+    function bindReviewAndWrapped() {
+      document.querySelectorAll('#reviewSegTabs .seg-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const days = Number(btn.dataset.days);
+          if (days !== activeReviewDays) renderReviewCard(days, true);
+        });
+      });
+
+      document.getElementById('openWrappedBtn')?.addEventListener('click', openWrappedModal);
+      document.getElementById('wrapCloseBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        closeWrappedModal();
+      });
+      document.getElementById('wrapPauseBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        wrappedState.paused = !wrappedState.paused;
+        wrappedState.lastTick = performance.now();
+        updateWrappedPauseUI();
+      });
+
+      const stage = document.getElementById('wrapStage');
+      if (stage) {
+        stage.addEventListener('pointerdown', (e) => {
+          if (e.target.closest('button')) return;
+          wrappedState.wasHeld = false;
+          wrappedState.touchStartX = e.clientX;
+          wrappedState.touchStartY = e.clientY;
+          wrappedState.holdTimer = setTimeout(() => {
+            wrappedState.wasHeld = true;
+            wrappedState.paused = true;
+            updateWrappedPauseUI();
+          }, 200);
+        });
+
+        stage.addEventListener('pointerup', (e) => {
+          if (wrappedState.holdTimer) { clearTimeout(wrappedState.holdTimer); wrappedState.holdTimer = null; }
+          if (wrappedState.wasHeld) {
+            wrappedState.wasHeld = false;
+            wrappedState.paused = false;
+            wrappedState.lastTick = performance.now();
+            updateWrappedPauseUI();
+            return;
+          }
+          if (e.target.closest('button')) return;
+          const dx = e.clientX - wrappedState.touchStartX;
+          const dy = e.clientY - wrappedState.touchStartY;
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
+            if (dx < 0) {
+              if (wrappedState.slide < wrappedState.total - 1) goWrappedSlide(wrappedState.slide + 1, 'next');
+              else closeWrappedModal();
+            } else if (wrappedState.slide > 0) {
+              goWrappedSlide(wrappedState.slide - 1, 'prev');
+            }
+            return;
+          }
+          const rect = stage.getBoundingClientRect();
+          const relX = (e.clientX - rect.left) / Math.max(1, rect.width);
+          if (relX < 0.32) {
+            if (wrappedState.slide > 0) goWrappedSlide(wrappedState.slide - 1, 'prev');
+          } else {
+            if (wrappedState.slide < wrappedState.total - 1) goWrappedSlide(wrappedState.slide + 1, 'next');
+            else closeWrappedModal();
+          }
+        });
+      }
+
+      document.addEventListener('keydown', (e) => {
+        if (!wrappedState.open) return;
+        if (e.key === 'Escape') { closeWrappedModal(); }
+        else if (e.key === 'ArrowRight') {
+          if (wrappedState.slide < wrappedState.total - 1) goWrappedSlide(wrappedState.slide + 1, 'next');
+          else closeWrappedModal();
+        } else if (e.key === 'ArrowLeft' && wrappedState.slide > 0) {
+          goWrappedSlide(wrappedState.slide - 1, 'prev');
+        } else if (e.key === ' ') {
+          e.preventDefault();
+          wrappedState.paused = !wrappedState.paused;
+          wrappedState.lastTick = performance.now();
+          updateWrappedPauseUI();
+        }
+      });
+    }
+
     async function init() {
       bindSplashControls();
       bindAmbientAudio();
@@ -3759,6 +5062,8 @@
       }
 
       bindEvents();
+      bindReviewAndWrapped();
+      renderReviewCard(7, false);
       const firstLogged = allRecords.find((r) => !r.isNoSleep);
       selectNight(firstLogged ? firstLogged.date : allRecords[0].date);
     }
