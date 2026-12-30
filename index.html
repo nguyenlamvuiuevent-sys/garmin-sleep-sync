@@ -2830,13 +2830,40 @@
        ============================================================ */
     let sharedAudioCtx = null;
 
+    function enableIOSAudioSession() {
+      try {
+        if (typeof navigator !== 'undefined' && navigator.audioSession) {
+          navigator.audioSession.type = 'playback';
+        }
+      } catch (_) {}
+    }
+
     function getSharedAudioCtx() {
+      enableIOSAudioSession();
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) return null;
       if (!sharedAudioCtx) {
         try { sharedAudioCtx = new AudioCtx(); } catch (_) { return null; }
       }
       return sharedAudioCtx;
+    }
+
+    function unlockIOSAudioSync() {
+      enableIOSAudioSession();
+      const ctx = getSharedAudioCtx();
+      if (!ctx) return null;
+      try {
+        if (ctx.state === 'suspended' || ctx.state === 'interrupted') {
+          ctx.resume().catch(() => {});
+        }
+        // Play 1-sample silent buffer synchronously inside user gesture to release iOS Safari audio lock
+        const silentBuf = ctx.createBuffer(1, 1, 22050);
+        const silentSrc = ctx.createBufferSource();
+        silentSrc.buffer = silentBuf;
+        silentSrc.connect(ctx.destination);
+        silentSrc.start(0);
+      } catch (_) {}
+      return ctx;
     }
 
     const splashCtrl = {
@@ -2892,89 +2919,103 @@
       return buf;
     }
 
-    function playOyasumiChime(force = false) {
+    function playOyasumiChime(force = false, fromUserGesture = false) {
       if (splashCtrl.muted || splashCtrl.soundPlayed) return;
       if (!force && !splashCtrl.active) return;
-      const ctx = getSharedAudioCtx();
+      const ctx = fromUserGesture ? unlockIOSAudioSync() : getSharedAudioCtx();
       if (!ctx) return;
 
-      if (ctx.state === 'suspended') {
+      // Only defer if NOT inside a synchronous user gesture; inside ENTER/logo click, schedule immediately
+      if (!fromUserGesture && ctx.state === 'suspended') {
         ctx.resume().then(() => {
           if (ctx.state === 'running' && !splashCtrl.soundPlayed && !splashCtrl.muted && (force || splashCtrl.active)) {
-            playOyasumiChime(true);
+            playOyasumiChime(true, false);
           }
         }).catch(() => {});
         return;
       }
-      if (ctx.state !== 'running') return;
+      if (!fromUserGesture && ctx.state !== 'running') return;
 
       try {
         stopSplashChime();
         splashCtrl.soundPlayed = true;
 
-        const now = ctx.currentTime;
+        const now = ctx.currentTime + 0.01;
         const created = [];
 
-        // Master chain: DynamicsCompressorNode + Master Gain (smooth zero-pop fade at 3.0s)
-        const compressor = ctx.createDynamicsCompressor();
-        compressor.threshold.setValueAtTime(-16, now);
-        compressor.knee.setValueAtTime(24, now);
-        compressor.ratio.setValueAtTime(3.5, now);
-        compressor.attack.setValueAtTime(0.008, now);
-        compressor.release.setValueAtTime(0.24, now);
-
+        // Master chain: optional DynamicsCompressorNode + Master Gain (smooth zero-pop fade at 3.0s)
         const master = ctx.createGain();
         master.gain.setValueAtTime(0.0001, now);
-        master.gain.linearRampToValueAtTime(0.25, now + 0.08);
-        master.gain.setValueAtTime(0.25, now + 2.35);
+        master.gain.linearRampToValueAtTime(0.28, now + 0.08);
+        master.gain.setValueAtTime(0.28, now + 2.35);
         master.gain.exponentialRampToValueAtTime(0.0001, now + 2.98);
         master.gain.linearRampToValueAtTime(0, now + 3.04);
-
-        compressor.connect(master);
         master.connect(ctx.destination);
-        created.push(compressor, master);
+        created.push(master);
 
-        // Space ConvolverNode reverb (short algorithmic noise-decay IR)
+        let masterIn = master;
+        if (typeof ctx.createDynamicsCompressor === 'function') {
+          try {
+            const compressor = ctx.createDynamicsCompressor();
+            compressor.threshold.setValueAtTime(-16, now);
+            compressor.knee.setValueAtTime(24, now);
+            compressor.ratio.setValueAtTime(3.5, now);
+            compressor.attack.setValueAtTime(0.008, now);
+            compressor.release.setValueAtTime(0.24, now);
+            compressor.connect(master);
+            masterIn = compressor;
+            created.push(compressor);
+          } catch (_) {
+            masterIn = master;
+          }
+        }
+
+        // Space ConvolverNode reverb (short algorithmic noise-decay IR, safe fallback to dryBus)
         const dryBus = ctx.createGain();
         dryBus.gain.setValueAtTime(1.0, now);
-        dryBus.connect(compressor);
+        dryBus.connect(masterIn);
         created.push(dryBus);
 
         let wetBus = dryBus;
         if (typeof ctx.createConvolver === 'function') {
           try {
             const convolver = ctx.createConvolver();
-            convolver.buffer = getCosmicReverbBuffer(ctx);
-            const revFilter = ctx.createBiquadFilter();
-            revFilter.type = 'lowpass';
-            revFilter.frequency.setValueAtTime(3200, now);
-            const revGain = ctx.createGain();
-            revGain.gain.setValueAtTime(0.42, now);
+            const revBuf = getCosmicReverbBuffer(ctx);
+            if (revBuf) {
+              convolver.buffer = revBuf;
+              const revFilter = ctx.createBiquadFilter();
+              revFilter.type = 'lowpass';
+              revFilter.frequency.setValueAtTime(3200, now);
+              const revGain = ctx.createGain();
+              revGain.gain.setValueAtTime(0.42, now);
 
-            convolver.connect(revFilter);
-            revFilter.connect(revGain);
-            revGain.connect(compressor);
+              convolver.connect(revFilter);
+              revFilter.connect(revGain);
+              revGain.connect(masterIn);
 
-            wetBus = ctx.createGain();
-            wetBus.gain.setValueAtTime(1.0, now);
-            wetBus.connect(dryBus);
-            wetBus.connect(convolver);
-            created.push(convolver, revFilter, revGain, wetBus);
+              wetBus = ctx.createGain();
+              wetBus.gain.setValueAtTime(1.0, now);
+              wetBus.connect(dryBus);
+              wetBus.connect(convolver);
+              created.push(convolver, revFilter, revGain, wetBus);
+            }
           } catch (_) {
             wetBus = dryBus;
           }
         }
 
-        // Helper for optional StereoPannerNode (Safari-safe)
+        // Helper for optional StereoPannerNode (iOS Safari/WebKit-safe fallback)
         function connectPanned(srcNode, panVal) {
           if (typeof ctx.createStereoPanner === 'function') {
             try {
               const panner = ctx.createStereoPanner();
-              panner.pan.setValueAtTime(Math.max(-1, Math.min(1, panVal)), now);
-              srcNode.connect(panner);
-              panner.connect(wetBus);
-              created.push(panner);
-              return;
+              if (panner && panner.pan) {
+                panner.pan.setValueAtTime(Math.max(-1, Math.min(1, panVal)), now);
+                srcNode.connect(panner);
+                panner.connect(wetBus);
+                created.push(panner);
+                return;
+              }
             } catch (_) {}
           }
           srcNode.connect(wetBus);
@@ -3412,6 +3453,9 @@
     }
 
     function triggerSplashSequence(isReplay = false) {
+      // FIRST LINE inside click handler: unlock iOS Safari AudioContext & playback audioSession synchronously
+      unlockIOSAudioSync();
+
       const el = document.getElementById('splashOverlay');
       const enterBtn = document.getElementById('splashEnterBtn');
       if (!el || (!isReplay && splashCtrl.launching)) return;
@@ -3424,25 +3468,12 @@
         enterBtn.disabled = true;
       }
 
-      // Synchronously unlock WebAudio inside user gesture (silent buffer + resume + full chime)
-      const ctx = getSharedAudioCtx();
-      if (ctx) {
-        try {
-          if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-          const silentBuf = ctx.createBuffer(1, 1, 22050);
-          const silentSrc = ctx.createBufferSource();
-          silentSrc.buffer = silentBuf;
-          silentSrc.connect(ctx.destination);
-          silentSrc.start(0);
-        } catch (_) {}
-      }
-
       // Re-trigger orbital rings + wordmark bloom + flare sweep
       el.classList.remove('launching');
       void el.offsetWidth;
       el.classList.add('launching');
 
-      playOyasumiChime(true);
+      playOyasumiChime(true, true);
 
       if (splashCtrl.timerId) clearTimeout(splashCtrl.timerId);
       if (splashCtrl.failsafeId) clearTimeout(splashCtrl.failsafeId);
@@ -3620,12 +3651,14 @@
       const enterBtn = document.getElementById('splashEnterBtn');
       const replayBtn = document.getElementById('replaySplashBtn');
 
-      // Single click listener (no duplicate touchstart) to prevent double-fire
+      // Single click listener (no duplicate touchstart) — synchronous iOS audio unlock on line 1
       enterBtn?.addEventListener('click', () => {
+        unlockIOSAudioSync();
         triggerSplashSequence(false);
       });
 
       replayBtn?.addEventListener('click', () => {
+        unlockIOSAudioSync();
         startSplash(true);
       });
     }
