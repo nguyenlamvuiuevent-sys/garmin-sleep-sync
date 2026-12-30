@@ -2869,6 +2869,29 @@
       });
     }
 
+    let sharedReverbBuffer = null;
+
+    function getCosmicReverbBuffer(ctx) {
+      if (sharedReverbBuffer && sharedReverbBuffer.sampleRate === ctx.sampleRate) {
+        return sharedReverbBuffer;
+      }
+      const duration = 1.7;
+      const length = Math.floor(ctx.sampleRate * duration);
+      const buf = ctx.createBuffer(2, length, ctx.sampleRate);
+      for (let ch = 0; ch < 2; ch++) {
+        const data = buf.getChannelData(ch);
+        let last = 0;
+        for (let i = 0; i < length; i++) {
+          const t = 1 - i / length;
+          const white = Math.random() * 2 - 1;
+          last = last * 0.62 + white * 0.38; // gentle low-pass coloration
+          data[i] = last * Math.pow(t, 2.7);
+        }
+      }
+      sharedReverbBuffer = buf;
+      return buf;
+    }
+
     function playOyasumiChime(force = false) {
       if (splashCtrl.muted || splashCtrl.soundPlayed) return;
       if (!force && !splashCtrl.active) return;
@@ -2888,112 +2911,228 @@
       try {
         stopSplashChime();
         splashCtrl.soundPlayed = true;
-        const soundBtn = document.getElementById('splashSoundBtn');
-        if (soundBtn) soundBtn.textContent = '♪ Sound on';
 
         const now = ctx.currentTime;
+        const created = [];
+
+        // Master chain: DynamicsCompressorNode + Master Gain (smooth zero-pop fade at 3.0s)
+        const compressor = ctx.createDynamicsCompressor();
+        compressor.threshold.setValueAtTime(-16, now);
+        compressor.knee.setValueAtTime(24, now);
+        compressor.ratio.setValueAtTime(3.5, now);
+        compressor.attack.setValueAtTime(0.008, now);
+        compressor.release.setValueAtTime(0.24, now);
+
         const master = ctx.createGain();
         master.gain.setValueAtTime(0.0001, now);
-        master.gain.linearRampToValueAtTime(0.24, now + 0.05);
-        master.gain.exponentialRampToValueAtTime(0.0008, now + 3.2);
+        master.gain.linearRampToValueAtTime(0.25, now + 0.08);
+        master.gain.setValueAtTime(0.25, now + 2.35);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + 2.98);
+        master.gain.linearRampToValueAtTime(0, now + 3.04);
+
+        compressor.connect(master);
         master.connect(ctx.destination);
+        created.push(compressor, master);
 
-        // Soft shimmer reverb/delay tail
-        const delay = ctx.createDelay(1.0);
-        delay.delayTime.setValueAtTime(0.24, now);
-        const fbGain = ctx.createGain();
-        fbGain.gain.setValueAtTime(0.32, now);
-        const wetFilter = ctx.createBiquadFilter();
-        wetFilter.type = 'lowpass';
-        wetFilter.frequency.setValueAtTime(2600, now);
-        const wetGain = ctx.createGain();
-        wetGain.gain.setValueAtTime(0.38, now);
-
-        delay.connect(wetFilter);
-        wetFilter.connect(fbGain);
-        fbGain.connect(delay);
-        wetFilter.connect(wetGain);
-        wetGain.connect(master);
-
+        // Space ConvolverNode reverb (short algorithmic noise-decay IR)
         const dryBus = ctx.createGain();
         dryBus.gain.setValueAtTime(1.0, now);
-        dryBus.connect(master);
-        dryBus.connect(delay);
+        dryBus.connect(compressor);
+        created.push(dryBus);
 
-        const created = [master, delay, fbGain, wetFilter, wetGain, dryBus];
+        let wetBus = dryBus;
+        if (typeof ctx.createConvolver === 'function') {
+          try {
+            const convolver = ctx.createConvolver();
+            convolver.buffer = getCosmicReverbBuffer(ctx);
+            const revFilter = ctx.createBiquadFilter();
+            revFilter.type = 'lowpass';
+            revFilter.frequency.setValueAtTime(3200, now);
+            const revGain = ctx.createGain();
+            revGain.gain.setValueAtTime(0.42, now);
 
-        // Crisp sparkling celesta Cmaj9 arpeggio (C5, E5, G5, B5, D6, E6)
-        const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1318.51];
-        notes.forEach((freq, idx) => {
-          const t0 = now + idx * 0.14;
+            convolver.connect(revFilter);
+            revFilter.connect(revGain);
+            revGain.connect(compressor);
+
+            wetBus = ctx.createGain();
+            wetBus.gain.setValueAtTime(1.0, now);
+            wetBus.connect(dryBus);
+            wetBus.connect(convolver);
+            created.push(convolver, revFilter, revGain, wetBus);
+          } catch (_) {
+            wetBus = dryBus;
+          }
+        }
+
+        // Helper for optional StereoPannerNode (Safari-safe)
+        function connectPanned(srcNode, panVal) {
+          if (typeof ctx.createStereoPanner === 'function') {
+            try {
+              const panner = ctx.createStereoPanner();
+              panner.pan.setValueAtTime(Math.max(-1, Math.min(1, panVal)), now);
+              srcNode.connect(panner);
+              panner.connect(wetBus);
+              created.push(panner);
+              return;
+            } catch (_) {}
+          }
+          srcNode.connect(wetBus);
+        }
+
+        // ============================================================
+        // LAYER 1 (0.0s – 1.8s): Cosmic Whoosh & Warm Sub-Pad Swell
+        // ============================================================
+        const whooshDur = 1.88;
+        const noiseLen = Math.floor(ctx.sampleRate * whooshDur);
+        const noiseBuf = ctx.createBuffer(1, noiseLen, ctx.sampleRate);
+        const ch = noiseBuf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0; // soft pink-noise filter
+        for (let i = 0; i < noiseLen; i++) {
+          const white = Math.random() * 2 - 1;
+          b0 = 0.99765 * b0 + white * 0.099046;
+          b1 = 0.96300 * b1 + white * 0.2965164;
+          b2 = 0.57000 * b2 + white * 1.0526913;
+          ch[i] = (b0 + b1 + b2 + white * 0.1848) * 0.09;
+        }
+
+        const noiseSrc = ctx.createBufferSource();
+        noiseSrc.buffer = noiseBuf;
+
+        const whooshBP = ctx.createBiquadFilter();
+        whooshBP.type = 'bandpass';
+        whooshBP.Q.setValueAtTime(1.75, now);
+        whooshBP.frequency.setValueAtTime(220, now);
+        whooshBP.frequency.exponentialRampToValueAtTime(1800, now + 0.85);
+        whooshBP.frequency.exponentialRampToValueAtTime(360, now + 1.8);
+
+        const whooshGain = ctx.createGain();
+        whooshGain.gain.setValueAtTime(0.0001, now);
+        whooshGain.gain.linearRampToValueAtTime(0.28, now + 0.72);
+        whooshGain.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+        whooshGain.gain.linearRampToValueAtTime(0, now + 1.85);
+
+        noiseSrc.connect(whooshBP);
+        whooshBP.connect(whooshGain);
+        whooshGain.connect(wetBus);
+        noiseSrc.start(now);
+        noiseSrc.stop(now + whooshDur);
+        created.push(noiseSrc, whooshBP, whooshGain);
+
+        // Warm sub-pad (C3 = 130.81Hz & G3 = 196.00Hz, detune ±5 cents)
+        const padLP = ctx.createBiquadFilter();
+        padLP.type = 'lowpass';
+        padLP.frequency.setValueAtTime(560, now);
+        padLP.frequency.exponentialRampToValueAtTime(840, now + 1.1);
+        padLP.frequency.exponentialRampToValueAtTime(420, now + 2.85);
+
+        const padGain = ctx.createGain();
+        padGain.gain.setValueAtTime(0.0001, now);
+        padGain.gain.linearRampToValueAtTime(0.16, now + 0.65);
+        padGain.gain.exponentialRampToValueAtTime(0.06, now + 1.85);
+        padGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.94);
+        padGain.gain.linearRampToValueAtTime(0, now + 3.0);
+
+        padLP.connect(padGain);
+        padGain.connect(wetBus);
+        created.push(padLP, padGain);
+
+        const subVoices = [
+          { freq: 130.81, type: 'sine', detune: -5, g: 0.45 },
+          { freq: 130.81, type: 'triangle', detune: 5, g: 0.16 },
+          { freq: 196.00, type: 'sine', detune: 5, g: 0.30 },
+          { freq: 196.00, type: 'triangle', detune: -5, g: 0.12 },
+        ];
+        subVoices.forEach((v) => {
           const osc = ctx.createOscillator();
-          const over = ctx.createOscillator();
-          const g = ctx.createGain();
+          const vg = ctx.createGain();
+          osc.type = v.type;
+          osc.frequency.setValueAtTime(v.freq, now);
+          osc.detune.setValueAtTime(v.detune, now);
+          vg.gain.setValueAtTime(v.g, now);
+          osc.connect(vg);
+          vg.connect(padLP);
+          osc.start(now);
+          osc.stop(now + 3.02);
+          created.push(osc, vg);
+        });
+
+        // ============================================================
+        // LAYER 2 (0.2s – 2.2s): Cascading Celestial Chimes (Left → Right)
+        // Bright pentatonic: C5, D5, E5, G5, A5, B5, D6, E6
+        // ============================================================
+        const chimes = [
+          { freq: 523.25, t: 0.20, dur: 1.05, pan: -0.68, amp: 0.18 },
+          { freq: 587.33, t: 0.36, dur: 0.95, pan: -0.48, amp: 0.16 },
+          { freq: 659.25, t: 0.56, dur: 1.15, pan: -0.26, amp: 0.19 },
+          { freq: 783.99, t: 0.78, dur: 1.20, pan: -0.04, amp: 0.18 },
+          { freq: 880.00, t: 1.02, dur: 1.05, pan:  0.18, amp: 0.16 },
+          { freq: 987.77, t: 1.26, dur: 1.25, pan:  0.38, amp: 0.17 },
+          { freq: 1174.66, t: 1.54, dur: 1.32, pan: 0.56, amp: 0.16 },
+          { freq: 1318.51, t: 1.82, dur: 1.12, pan: 0.72, amp: 0.15 },
+        ];
+
+        chimes.forEach((c) => {
+          const t0 = now + c.t;
+          const tEnd = Math.min(now + 2.96, t0 + c.dur);
+          const osc = ctx.createOscillator();
+          const bell = ctx.createOscillator();
+          const bellG = ctx.createGain();
+          const env = ctx.createGain();
+
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, t0);
-          over.type = 'triangle';
-          over.frequency.setValueAtTime(freq * 2, t0);
+          osc.frequency.setValueAtTime(c.freq, t0);
+          bell.type = 'sine';
+          bell.frequency.setValueAtTime(c.freq * 2, t0);
+          bellG.gain.setValueAtTime(0.16, t0);
 
-          const overGain = ctx.createGain();
-          overGain.gain.setValueAtTime(0.22, t0);
+          env.gain.setValueAtTime(0.0001, t0);
+          env.gain.linearRampToValueAtTime(c.amp, t0 + 0.015);
+          env.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+          env.gain.linearRampToValueAtTime(0, tEnd + 0.03);
 
-          g.gain.setValueAtTime(0.0001, t0);
-          g.gain.linearRampToValueAtTime(0.26 - idx * 0.018, t0 + 0.015);
-          g.gain.exponentialRampToValueAtTime(0.0005, t0 + 1.65);
-
-          osc.connect(g);
-          over.connect(overGain);
-          overGain.connect(g);
-          g.connect(dryBus);
+          osc.connect(env);
+          bell.connect(bellG);
+          bellG.connect(env);
+          connectPanned(env, c.pan);
 
           osc.start(t0);
-          over.start(t0);
-          osc.stop(t0 + 1.75);
-          over.stop(t0 + 1.75);
-          created.push(osc, over);
+          bell.start(t0);
+          osc.stop(tEnd + 0.04);
+          bell.stop(tEnd + 0.04);
+          created.push(osc, bell, bellG, env);
         });
 
-        // Subtle shimmer pad swell
-        [987.77, 1318.51].forEach((freq) => {
-          const pad = ctx.createOscillator();
-          const pg = ctx.createGain();
-          pad.type = 'sine';
-          pad.frequency.setValueAtTime(freq, now);
-          pg.gain.setValueAtTime(0.0001, now);
-          pg.gain.linearRampToValueAtTime(0.055, now + 0.85);
-          pg.gain.exponentialRampToValueAtTime(0.0005, now + 2.9);
-          pad.connect(pg);
-          pg.connect(dryBus);
-          pad.start(now);
-          pad.stop(now + 3.0);
-          created.push(pad);
+        // ============================================================
+        // LAYER 3 (2.0s – 3.0s): Ethereal Cmaj9 Resolution Chord
+        // ============================================================
+        const chordNotes = [
+          { freq: 261.63, pan: -0.25, amp: 0.075 }, // C4
+          { freq: 329.63, pan:  0.22, amp: 0.068 }, // E4
+          { freq: 392.00, pan: -0.12, amp: 0.062 }, // G4
+          { freq: 493.88, pan:  0.32, amp: 0.055 }, // B4
+          { freq: 587.33, pan:  0.00, amp: 0.052 }, // D5
+        ];
+
+        const chordStart = now + 1.95;
+        chordNotes.forEach((cn) => {
+          const osc = ctx.createOscillator();
+          const env = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(cn.freq, chordStart);
+
+          env.gain.setValueAtTime(0.0001, chordStart);
+          env.gain.linearRampToValueAtTime(cn.amp, chordStart + 0.30);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + 2.96);
+          env.gain.linearRampToValueAtTime(0, now + 3.02);
+
+          osc.connect(env);
+          connectPanned(env, cn.pan);
+
+          osc.start(chordStart);
+          osc.stop(now + 3.04);
+          created.push(osc, env);
         });
-
-        // Faint meteor whoosh (filtered noise sweep)
-        const bufSize = Math.floor(ctx.sampleRate * 0.65);
-        const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
-        const ch = noiseBuf.getChannelData(0);
-        for (let i = 0; i < bufSize; i++) ch[i] = Math.random() * 2 - 1;
-
-        const noise = ctx.createBufferSource();
-        noise.buffer = noiseBuf;
-        const filter = ctx.createBiquadFilter();
-        filter.type = 'bandpass';
-        filter.Q.setValueAtTime(3.2, now + 0.15);
-        filter.frequency.setValueAtTime(2400, now + 0.15);
-        filter.frequency.exponentialRampToValueAtTime(620, now + 0.78);
-
-        const ng = ctx.createGain();
-        ng.gain.setValueAtTime(0.0001, now + 0.15);
-        ng.gain.linearRampToValueAtTime(0.08, now + 0.32);
-        ng.gain.exponentialRampToValueAtTime(0.0005, now + 0.78);
-
-        noise.connect(filter);
-        filter.connect(ng);
-        ng.connect(dryBus);
-        noise.start(now + 0.15);
-        noise.stop(now + 0.8);
-        created.push(noise);
 
         splashCtrl.activeNodes = created;
       } catch (_) {}
