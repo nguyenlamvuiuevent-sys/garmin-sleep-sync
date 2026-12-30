@@ -113,7 +113,7 @@
       transform: scale(0.97);
     }
 
-    /* Full-Screen Custom Cosmic Background + Subtle Dark Overlay */
+    /* Full-Screen Custom Cosmic Background + Slow Nebula Drift */
     .bg-photo-layer {
       position: fixed;
       inset: 0;
@@ -128,6 +128,13 @@
       background-position: center;
       background-repeat: no-repeat;
       transform: scale(1.08);
+      animation: nebulaFloat 68s ease-in-out infinite alternate;
+      will-change: transform;
+    }
+
+    @keyframes nebulaFloat {
+      0% { transform: scale(1.08) translate3d(-1.2%, -0.8%, 0); }
+      100% { transform: scale(1.14) translate3d(1.4%, 1.1%, 0); }
     }
 
     .bg-overlay-layer {
@@ -139,7 +146,7 @@
         radial-gradient(ellipse at 50% 45%, rgba(10, 16, 38, 0.34) 0%, rgba(10, 16, 38, 0.46) 72%, rgba(6, 11, 29, 0.64) 100%);
     }
 
-    /* Subtle Background Orbital Celestial Accent */
+    /* Subtle Rotating Background Orbital Celestial Accent */
     .bg-orbit-accent {
       position: fixed;
       inset: 0;
@@ -147,8 +154,11 @@
       height: 100%;
       pointer-events: none;
       z-index: 0;
-      opacity: 0.22;
+      opacity: 0.24;
     }
+
+    .bg-orbit-cw { transform-origin: 1220px 160px; animation: orbitCW 115s linear infinite; }
+    .bg-orbit-ccw { transform-origin: 180px 780px; animation: orbitCCW 140s linear infinite; }
 
     /* ================= 3.0s STARLIT METEOR SPLASH INTRO ================= */
     .splash-overlay {
@@ -341,6 +351,9 @@
 
     body.fx-off #skyCanvas { opacity: 0.2; }
     body.fx-off .aurora-layer { opacity: 0.24; }
+    body.fx-off .bg-photo-layer,
+    body.fx-off .bg-orbit-cw,
+    body.fx-off .bg-orbit-ccw,
     body.fx-off .aurora-layer,
     body.fx-off .orbit-ring-cw,
     body.fx-off .orbit-ring-ccw,
@@ -349,6 +362,7 @@
     body.fx-off .hero-aura-outer { animation: none !important; }
 
     @media (prefers-reduced-motion: reduce) {
+      .bg-photo-layer, .bg-orbit-cw, .bg-orbit-ccw,
       .aurora-layer, .orbit-ring-cw, .orbit-ring-ccw, .reveal,
       .letter-modal.open .letter-sheet, .letter-sparkle, .flare-pulse,
       .hero-aura, .hero-aura-outer, .night-fade {
@@ -483,6 +497,12 @@
     }
 
     .side-spacer { flex: 1; min-height: 12px; }
+
+    .side-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
 
     .fx-toggle {
       appearance: none;
@@ -1269,7 +1289,13 @@
       .side-link { padding: 7px 11px; font-size: 12.5px; border-left: none; border-bottom: 1.5px solid transparent; }
       .side-link.active { border-bottom-color: var(--gold-soft); background: transparent; }
       .side-spacer { display: none; }
-      .fx-toggle { width: auto; gap: 8px; padding: 7px 12px; }
+      .side-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fx-toggle { width: auto; gap: 8px; padding: 7px 12px; }
       .mid-grid { grid-template-columns: 1fr; }
       .mid-grid > :first-child { padding-right: 4px; }
       .mid-grid > :last-child { padding-left: 4px; border-left: none; border-top: 1px solid var(--hairline); }
@@ -1350,9 +1376,15 @@
   <div class="bg-photo-layer" aria-hidden="true"></div>
   <div class="bg-overlay-layer" aria-hidden="true"></div>
   <svg class="bg-orbit-accent" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-    <circle cx="1220" cy="160" r="320" fill="none" stroke="rgba(240,215,154,0.28)" stroke-width="0.8" stroke-dasharray="4 8" />
-    <circle cx="1220" cy="160" r="240" fill="none" stroke="rgba(125,211,252,0.24)" stroke-width="0.7" />
-    <circle cx="180" cy="780" r="260" fill="none" stroke="rgba(147,197,253,0.2)" stroke-width="0.7" />
+    <g class="bg-orbit-cw">
+      <circle cx="1220" cy="160" r="320" fill="none" stroke="rgba(240,215,154,0.28)" stroke-width="0.8" stroke-dasharray="4 8" />
+      <circle cx="1220" cy="160" r="240" fill="none" stroke="rgba(125,211,252,0.24)" stroke-width="0.7" />
+      <circle cx="900" cy="160" r="3" fill="#F0D79A" opacity="0.8" />
+    </g>
+    <g class="bg-orbit-ccw">
+      <circle cx="180" cy="780" r="260" fill="none" stroke="rgba(147,197,253,0.22)" stroke-width="0.7" stroke-dasharray="3 7" />
+      <circle cx="440" cy="780" r="2.5" fill="#7DD3FC" opacity="0.75" />
+    </g>
   </svg>
   <canvas id="skyCanvas" aria-hidden="true"></canvas>
   <div class="aurora-layer" id="auroraLayer" aria-hidden="true"></div>
@@ -1380,7 +1412,10 @@
 
       <div class="side-spacer"></div>
 
-      <button class="fx-toggle active" id="fxToggle" type="button" aria-pressed="true" aria-label="Toggle Ambient Sky FX" title="Ambient Sky FX">✦</button>
+      <div class="side-controls">
+        <button class="fx-toggle active" id="fxToggle" type="button" aria-pressed="true" aria-label="Toggle Ambient Sky FX" title="Ambient Sky FX">✦</button>
+        <button class="fx-toggle" id="ambientAudioBtn" type="button" aria-pressed="false" aria-label="Toggle Galaxy Soundscape" title="Galaxy Soundscape">♫</button>
+      </div>
     </aside>
 
     <!-- WIDE MAIN WORKSPACE -->
@@ -2709,6 +2744,154 @@
       window.addEventListener('keydown', unlockOnce, { once: true });
     }
 
+    /* ============================================================
+       SOOTHING GALAXY SOUNDSCAPE (PURE WEBAUDIO, DEFAULT OFF)
+       ============================================================ */
+    const ambientAudio = {
+      running: false,
+      ctx: null,
+      masterGain: null,
+      nodes: [],
+      chimeTimer: null,
+    };
+
+    function updateAmbientAudioUI() {
+      const btn = document.getElementById('ambientAudioBtn');
+      if (!btn) return;
+      btn.classList.toggle('active', ambientAudio.running);
+      btn.setAttribute('aria-pressed', String(ambientAudio.running));
+    }
+
+    function scheduleAmbientBell() {
+      if (!ambientAudio.running || !ambientAudio.ctx || !ambientAudio.masterGain) return;
+      const delayMs = 6200 + Math.random() * 5200;
+      ambientAudio.chimeTimer = setTimeout(() => {
+        if (!ambientAudio.running || !ambientAudio.ctx) return;
+        try {
+          const ctx = ambientAudio.ctx;
+          const now = ctx.currentTime;
+          const scale = [587.33, 659.25, 783.99, 987.77, 1174.66]; // D5, E5, G5, B5, D6
+          const freq = scale[Math.floor(Math.random() * scale.length)];
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.04, now + 0.08);
+          gain.gain.exponentialRampToValueAtTime(0.0003, now + 2.6);
+          osc.connect(gain);
+          gain.connect(ambientAudio.masterGain);
+          osc.start(now);
+          osc.stop(now + 2.7);
+        } catch (_) {}
+        scheduleAmbientBell();
+      }, delayMs);
+    }
+
+    function startAmbientSoundscape() {
+      if (ambientAudio.running) return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+
+      try {
+        if (!ambientAudio.ctx) ambientAudio.ctx = new AudioCtx();
+        const ctx = ambientAudio.ctx;
+        if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+
+        const now = ctx.currentTime;
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(0.16, now + 1.6);
+        master.connect(ctx.destination);
+
+        // Warm low-pass filter with slow LFO breathing
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(380, now);
+        filter.Q.setValueAtTime(1.2, now);
+        filter.connect(master);
+
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        lfo.type = 'sine';
+        lfo.frequency.setValueAtTime(0.06, now);
+        lfoGain.gain.setValueAtTime(140, now);
+        lfo.connect(lfoGain);
+        lfoGain.connect(filter.frequency);
+        lfo.start(now);
+
+        // Detuned warm fifths pad (C3, G3, C4, G4)
+        const voices = [
+          { freq: 130.81, type: 'sine', gain: 0.24, detune: 0 },
+          { freq: 196.00, type: 'triangle', gain: 0.12, detune: 3 },
+          { freq: 261.63, type: 'sine', gain: 0.14, detune: -4 },
+          { freq: 392.00, type: 'sine', gain: 0.08, detune: 5 },
+        ];
+
+        const created = [lfo];
+        voices.forEach((v) => {
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = v.type;
+          osc.frequency.setValueAtTime(v.freq, now);
+          osc.detune.setValueAtTime(v.detune, now);
+          g.gain.setValueAtTime(v.gain, now);
+          osc.connect(g);
+          g.connect(filter);
+          osc.start(now);
+          created.push(osc);
+        });
+
+        ambientAudio.masterGain = master;
+        ambientAudio.nodes = created;
+        ambientAudio.running = true;
+        localStorage.setItem('oyasumi_ambient_audio', 'on');
+        updateAmbientAudioUI();
+        scheduleAmbientBell();
+      } catch (_) {}
+    }
+
+    function stopAmbientSoundscape() {
+      if (!ambientAudio.running) return;
+      ambientAudio.running = false;
+      localStorage.setItem('oyasumi_ambient_audio', 'off');
+      updateAmbientAudioUI();
+
+      if (ambientAudio.chimeTimer) {
+        clearTimeout(ambientAudio.chimeTimer);
+        ambientAudio.chimeTimer = null;
+      }
+
+      const nodesToStop = ambientAudio.nodes;
+      const master = ambientAudio.masterGain;
+      ambientAudio.nodes = [];
+      ambientAudio.masterGain = null;
+
+      try {
+        if (ambientAudio.ctx && master) {
+          const now = ambientAudio.ctx.currentTime;
+          master.gain.cancelScheduledValues(now);
+          master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
+          master.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+          setTimeout(() => {
+            nodesToStop.forEach((n) => { try { n.stop(); } catch (_) {} });
+          }, 820);
+        } else {
+          nodesToStop.forEach((n) => { try { n.stop(); } catch (_) {} });
+        }
+      } catch (_) {}
+    }
+
+    function bindAmbientAudio() {
+      const btn = document.getElementById('ambientAudioBtn');
+      if (!btn) return;
+      updateAmbientAudioUI();
+      btn.addEventListener('click', () => {
+        if (ambientAudio.running) stopAmbientSoundscape();
+        else startAmbientSoundscape();
+      });
+    }
+
     function registerServiceWorker() {
       const isSecure =
         window.location.protocol === 'https:' ||
@@ -2723,6 +2906,7 @@
 
     async function init() {
       bindSplashControls();
+      bindAmbientAudio();
       startSplash(false);
       registerServiceWorker();
       initSkyCanvas();
