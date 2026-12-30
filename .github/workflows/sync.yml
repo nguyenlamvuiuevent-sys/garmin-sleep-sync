@@ -39,8 +39,7 @@ jobs:
           GARMIN_EMAIL: ${{ secrets.GARMIN_EMAIL }}
           GARMIN_PASSWORD: ${{ secrets.GARMIN_PASSWORD }}
           APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL || 'https://script.google.com/macros/s/AKfycbyhNgR946JHnxEmDCjEk3uOzQd-lvnScVkTXmhtHSQCEEtBVQA4SlzCjkbitxbJKPq3/exec' }}
-          SYNC_DAYS: ${{ github.event.inputs.days || '7' }}
-        run: python sync.py
+        run: python sync.py --days ${{ inputs.days || 7 }}
 
       - name: Commit and push updated sleep.json
         run: |
