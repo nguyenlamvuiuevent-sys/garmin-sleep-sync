@@ -1076,6 +1076,83 @@
     .tag-sapphire { background: rgba(103, 183, 225, 0.16); border: 1px solid rgba(103, 183, 225, 0.42); color: #B4E0F8; }
     .tag-alert { background: var(--alert-bg); border: 1px solid var(--alert-border); color: var(--alert-text); }
 
+    /* Tiny ? Term Help Button + Smart Popover */
+    .term-help {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      margin-left: 4px;
+      padding: 0;
+      border-radius: 50%;
+      border: 1px solid rgba(224, 198, 143, 0.42);
+      background: rgba(224, 198, 143, 0.1);
+      color: var(--gold-soft);
+      font-family: var(--font-sans);
+      font-size: 10px;
+      font-weight: 700;
+      line-height: 1;
+      vertical-align: middle;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .term-help::after {
+      content: '';
+      position: absolute;
+      inset: -7px;
+    }
+
+    .term-help:focus-visible,
+    .term-help.active {
+      outline: none;
+      background: rgba(240, 215, 154, 0.24);
+      border-color: var(--gold-soft);
+    }
+
+    @media (hover: hover) {
+      .term-help:hover {
+        background: rgba(240, 215, 154, 0.22);
+        border-color: var(--gold-soft);
+      }
+    }
+
+    .term-popover {
+      position: fixed;
+      z-index: 120;
+      max-width: min(310px, calc(100vw - 24px));
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(10, 16, 38, 0.96);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(240, 215, 154, 0.48);
+      box-shadow: 0 12px 30px rgba(2, 5, 16, 0.72), 0 0 18px rgba(224, 198, 143, 0.12);
+      color: var(--swan);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      line-height: 1.48;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(4px);
+      transition: opacity 0.14s ease, transform 0.14s ease, visibility 0.14s ease;
+      pointer-events: none;
+    }
+
+    .term-popover.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .term-popover strong {
+      color: var(--gold-soft);
+      font-weight: 600;
+    }
+
     /* Tooltip */
     .tooltip {
       position: fixed;
@@ -1419,7 +1496,7 @@
           </div>
           <svg id="trendChart" class="trend-svg" viewBox="0 0 580 218" preserveAspectRatio="none"></svg>
           <div class="chart-legend">
-            <span class="legend-item"><i class="dot" style="background:#F0D79A"></i> Sleep Score</span>
+            <span class="legend-item"><i class="dot" style="background:#F0D79A"></i> Sleep Score<button type="button" class="term-help" data-term="sleepScore" aria-label="Giải thích Sleep Score">?</button></span>
             <span class="legend-item"><i class="dot" style="background:#67B7E1"></i> Thời lượng (giờ)</span>
           </div>
         </article>
@@ -1464,12 +1541,12 @@
             <thead>
               <tr>
                 <th>Ngày</th>
-                <th>Điểm</th>
+                <th>Điểm<button type="button" class="term-help" data-term="sleepScore" aria-label="Giải thích Sleep Score">?</button></th>
                 <th>Tổng ngủ</th>
-                <th>Khung giờ</th>
-                <th>D / L / R</th>
-                <th>RHR / Avg</th>
-                <th>SpO2</th>
+                <th>Khung giờ<button type="button" class="term-help" data-term="sleepWindow" aria-label="Giải thích Giờ ngủ">?</button></th>
+                <th>Deep<button type="button" class="term-help" data-term="deep" aria-label="Giải thích Deep">?</button> / Light<button type="button" class="term-help" data-term="light" aria-label="Giải thích Light">?</button> / REM<button type="button" class="term-help" data-term="rem" aria-label="Giải thích REM">?</button></th>
+                <th>RHR<button type="button" class="term-help" data-term="rhr" aria-label="Giải thích RHR">?</button> / Avg<button type="button" class="term-help" data-term="avgHr" aria-label="Giải thích Avg HR">?</button></th>
+                <th>SpO2<button type="button" class="term-help" data-term="spo2" aria-label="Giải thích SpO2">?</button></th>
                 <th>Ghi chú</th>
               </tr>
             </thead>
@@ -1495,6 +1572,7 @@
   </div>
 
   <div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
+  <div class="term-popover" id="termPopover" role="tooltip" aria-hidden="true"></div>
 
   <!-- Sleep Letter Modal -->
   <div class="letter-modal" id="letterModal" role="dialog" aria-modal="true" aria-labelledby="letterGreeting" aria-hidden="true">
@@ -1767,6 +1845,80 @@
     }
 
     /* ============================================================
+       TERM GLOSSARY & SMART POPOVER
+       ============================================================ */
+    const TERM_GLOSSARY = {
+      sleepScore: ['Sleep Score', 'Điểm tổng hợp chất lượng & độ hồi phục giấc ngủ đêm.'],
+      deep: ['Deep (Ngủ sâu)', 'Giai đoạn hồi phục cơ bắp và tái tạo thể chất mạnh nhất.'],
+      light: ['Light (Ngủ nông)', 'Giai đoạn chuyển tiếp chiếm phần lớn thời gian ngủ.'],
+      rem: ['REM', 'Giai đoạn mơ, xử lý trí nhớ và cảm xúc.'],
+      awake: ['Awake (Thức giấc)', 'Khoảng tỉnh giấc ngắn trong đêm (kể cả lúc không nhớ).'],
+      rhr: ['Resting HR (RHR)', 'Nhịp tim nghỉ thấp nhất, phản ánh nền thể lực & mức độ hồi phục.'],
+      avgHr: ['Avg HR', 'Nhịp tim trung bình suốt thời gian ngủ.'],
+      spo2: ['SpO2', 'Độ bão hòa oxy trong máu khi ngủ (trống nếu đồng hồ chưa bật/ghi).'],
+      sleepDebt: ['Sleep Debt (Nợ ngủ)', 'Tổng chênh lệch thiếu hụt so với mốc ngủ chuẩn 7 ngày.'],
+      sleepWindow: ['Midpoint / Giờ ngủ', 'Khung giờ lên giường – thức dậy và điểm giữa giấc ngủ.'],
+    };
+
+    let activeTermBtn = null;
+
+    function helpBtn(key) {
+      return `<button type="button" class="term-help" data-term="${key}" aria-label="Giải thích thuật ngữ">?</button>`;
+    }
+
+    function hideTermPopover() {
+      const pop = document.getElementById('termPopover');
+      if (pop) {
+        pop.classList.remove('visible');
+        pop.setAttribute('aria-hidden', 'true');
+      }
+      if (activeTermBtn) {
+        activeTermBtn.classList.remove('active');
+        activeTermBtn = null;
+      }
+    }
+
+    function showTermPopover(btn) {
+      const key = btn.dataset.term;
+      const entry = TERM_GLOSSARY[key];
+      const pop = document.getElementById('termPopover');
+      if (!entry || !pop) return;
+
+      if (activeTermBtn === btn && pop.classList.contains('visible')) {
+        hideTermPopover();
+        return;
+      }
+
+      if (activeTermBtn) activeTermBtn.classList.remove('active');
+      activeTermBtn = btn;
+      btn.classList.add('active');
+
+      pop.innerHTML = `<strong>${entry[0]}:</strong> ${entry[1]}`;
+      pop.style.left = '12px';
+      pop.style.top = '12px';
+      pop.classList.add('visible');
+      pop.setAttribute('aria-hidden', 'false');
+
+      const btnRect = btn.getBoundingClientRect();
+      const popRect = pop.getBoundingClientRect();
+      const margin = 10;
+
+      let left = btnRect.left + btnRect.width / 2 - popRect.width / 2;
+      left = Math.max(margin, Math.min(window.innerWidth - popRect.width - margin, left));
+
+      let top = btnRect.top - popRect.height - 8;
+      if (top < margin) {
+        top = btnRect.bottom + 8;
+      }
+      if (top + popRect.height > window.innerHeight - margin) {
+        top = Math.max(margin, window.innerHeight - popRect.height - margin);
+      }
+
+      pop.style.left = `${Math.round(left)}px`;
+      pop.style.top = `${Math.round(top)}px`;
+    }
+
+    /* ============================================================
        MODAL: SLEEP LETTER
        ============================================================ */
     function openLetterModal() {
@@ -1778,6 +1930,7 @@
     }
 
     function closeLetterModal() {
+      hideTermPopover();
       const modal = document.getElementById('letterModal');
       if (!modal) return;
       modal.classList.remove('open');
@@ -1870,9 +2023,9 @@
           <h2 class="letter-greeting" id="letterGreeting">Gửi Vũ — Đêm ${rec.date},</h2>
           <p class="letter-summary">${summaryLine}</p>
           <ul class="letter-stats">
-            <li><strong>Nợ ngủ 7 ngày:</strong> ${debtLine} (chuẩn 7h30/đêm)</li>
-            <li><strong>Deep + REM:</strong> ${restRatio}% (${deepMin + remMin} phút phục hồi sâu)</li>
-            <li><strong>Giờ ngủ:</strong> ${rec.sleepStart || '--:--'} – ${rec.sleepEnd || '--:--'}${bedSuffix}</li>
+            <li><strong>Nợ ngủ 7 ngày${helpBtn('sleepDebt')}:</strong> ${debtLine} (chuẩn 7h30/đêm)</li>
+            <li><strong>Deep${helpBtn('deep')} + REM${helpBtn('rem')}:</strong> ${restRatio}% (${deepMin + remMin} phút phục hồi sâu)</li>
+            <li><strong>Giờ ngủ${helpBtn('sleepWindow')}:</strong> ${rec.sleepStart || '--:--'} – ${rec.sleepEnd || '--:--'}${bedSuffix}</li>
           </ul>
           <p class="letter-advice">${sentences.join(' ')}</p>
           <div class="letter-sign">— Oyasumi Night Note</div>
@@ -1897,27 +2050,27 @@
 
       const theme = getScoreTheme(rec.sleepScore, rec.totalMinutes);
       const debt = getDebt7(idx);
-      const spo2Part = rec.avgSpo2 != null ? `SpO2 ${rec.avgSpo2}%` : 'SpO2 —';
-      const avgHrPart = rec.avgHr != null ? `Avg ${rec.avgHr}` : 'Avg —';
+      const spo2Part = rec.avgSpo2 != null ? `SpO2${helpBtn('spo2')} ${rec.avgSpo2}%` : `SpO2${helpBtn('spo2')} —`;
+      const avgHrPart = rec.avgHr != null ? `Avg${helpBtn('avgHr')} ${rec.avgHr}` : `Avg${helpBtn('avgHr')} —`;
 
       document.getElementById('secOverview').innerHTML = `
         <article class="glass lift kpi-card">
-          <div class="kpi-kicker">Sleep Score</div>
+          <div class="kpi-kicker">Sleep Score${helpBtn('sleepScore')}</div>
           <div class="kpi-num" style="color:${theme.text}">${rec.sleepScore ?? '—'}</div>
           <div class="kpi-meta">${theme.label} • Đêm ${fmtShortDate(rec.date)}</div>
         </article>
         <article class="glass lift kpi-card">
           <div class="kpi-kicker">Tổng ngủ</div>
           <div class="kpi-num">${fmtDuration(rec.totalMinutes)}</div>
-          <div class="kpi-meta">${rec.totalMinutes ?? 0} phút • Thức ${rec.awakeMinutes ?? 0}m</div>
+          <div class="kpi-meta">${rec.totalMinutes ?? 0} phút • Thức${helpBtn('awake')} ${rec.awakeMinutes ?? 0}m</div>
         </article>
         <article class="glass lift kpi-card">
-          <div class="kpi-kicker">Nhịp tim nghỉ</div>
+          <div class="kpi-kicker">Nhịp tim nghỉ${helpBtn('rhr')}</div>
           <div class="kpi-num">${rec.restingHr != null ? `${rec.restingHr} <span style="font-size:0.5em;font-family:var(--font-sans);color:var(--text-sub)">bpm</span>` : '—'}</div>
           <div class="kpi-meta">${avgHrPart} • ${spo2Part}</div>
         </article>
         <article class="glass lift kpi-card">
-          <div class="kpi-kicker">Nợ ngủ 7 ngày</div>
+          <div class="kpi-kicker">Nợ ngủ 7 ngày${helpBtn('sleepDebt')}</div>
           <div class="kpi-num ${debt.isDebt ? 'alert' : 'gold'}">${debt.isDebt ? `-${fmtDuration(debt.abs)}` : `+${fmtDuration(debt.abs)}`}</div>
           <div class="kpi-meta">${debt.isDebt ? 'Nợ ngủ' : 'Dư hồi phục'} (chuẩn 7h30)</div>
         </article>
@@ -2071,10 +2224,10 @@
         document.getElementById('stagesMeta').textContent = `Đêm ${rec.date} • Deep ${deep}m / Light ${light}m / REM ${rem}m / Awake ${awake}m`;
 
         const items = [
-          { name: 'Deep', mins: deep, pct: (deep / sum) * 100, bg: 'linear-gradient(90deg,#3C507D,#6787C2)', dot: '#6787C2' },
-          { name: 'Light', mins: light, pct: (light / sum) * 100, bg: '#4D8CE8', dot: '#4D8CE8' },
-          { name: 'REM', mins: rem, pct: (rem / sum) * 100, bg: 'linear-gradient(90deg,#E0C68F,#F0D79A)', dot: '#F0D79A' },
-          { name: 'Awake', mins: awake, pct: (awake / sum) * 100, bg: 'rgba(248,246,238,0.24)', dot: 'rgba(248,246,238,0.5)' },
+          { name: 'Deep', key: 'deep', mins: deep, pct: (deep / sum) * 100, bg: 'linear-gradient(90deg,#3C507D,#6787C2)', dot: '#6787C2' },
+          { name: 'Light', key: 'light', mins: light, pct: (light / sum) * 100, bg: '#4D8CE8', dot: '#4D8CE8' },
+          { name: 'REM', key: 'rem', mins: rem, pct: (rem / sum) * 100, bg: 'linear-gradient(90deg,#E0C68F,#F0D79A)', dot: '#F0D79A' },
+          { name: 'Awake', key: 'awake', mins: awake, pct: (awake / sum) * 100, bg: 'rgba(248,246,238,0.24)', dot: 'rgba(248,246,238,0.5)' },
         ];
 
         document.getElementById('stagesBar').innerHTML = items
@@ -2083,7 +2236,7 @@
           .join('');
 
         document.getElementById('stagesInline').innerHTML = items
-          .map((it) => `<div class="stage-pill"><span class="stage-pill-label"><i class="dot" style="background:${it.dot}"></i>${it.name}</span><strong>${it.mins}m <span style="font-weight:400;color:var(--text-muted)">${Math.round(it.pct)}%</span></strong></div>`)
+          .map((it) => `<div class="stage-pill"><span class="stage-pill-label"><i class="dot" style="background:${it.dot}"></i>${it.name}${helpBtn(it.key)}</span><strong>${it.mins}m <span style="font-weight:400;color:var(--text-muted)">${Math.round(it.pct)}%</span></strong></div>`)
           .join('');
       }
 
@@ -2142,8 +2295,8 @@
               </div>
               <div class="log-card-stats">
                 <div><span>Tổng ngủ</span>${fmtDuration(r.totalMinutes)}</div>
-                <div><span>Deep / REM</span>${r.deepMinutes ?? 0}m / ${r.remMinutes ?? 0}m</div>
-                <div><span>RHR</span>${r.restingHr != null ? r.restingHr + ' bpm' : '—'}</div>
+                <div><span>Deep${helpBtn('deep')} / REM${helpBtn('rem')}</span>${r.deepMinutes ?? 0}m / ${r.remMinutes ?? 0}m</div>
+                <div><span>RHR${helpBtn('rhr')}</span>${r.restingHr != null ? r.restingHr + ' bpm' : '—'}</div>
               </div>
             </article>
           `;
@@ -2151,7 +2304,10 @@
         .join('');
 
       document.querySelectorAll('#logTableBody tr[data-date], #logCards .log-card[data-date]').forEach((el) => {
-        el.addEventListener('click', () => selectNight(el.dataset.date));
+        el.addEventListener('click', (e) => {
+          if (e.target.closest('.term-help')) return;
+          selectNight(el.dataset.date);
+        });
       });
     }
 
@@ -2205,7 +2361,7 @@
             <div class="score-label">Sleep Score</div>
           </div>
         </div>
-        <div class="hero-window">${win} • <strong>${fmtDuration(rec.totalMinutes)}</strong></div>
+        <div class="hero-window">${win}${helpBtn('sleepWindow')} • <strong>${fmtDuration(rec.totalMinutes)}</strong></div>
         <button class="hero-letter-btn" id="heroLetterBtn" type="button" aria-haspopup="dialog">
           <span>✉</span><span>Mở Thư của đêm</span>
         </button>
@@ -2359,8 +2515,33 @@
 
       const modal = document.getElementById('letterModal');
       modal?.addEventListener('click', (e) => { if (e.target === modal) closeLetterModal(); });
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeLetterModal(); });
-      document.addEventListener('scroll', hideTooltip, { passive: true });
+
+      // Global delegated handler for all .term-help buttons (dashboard + modal)
+      document.addEventListener('click', (e) => {
+        const help = e.target.closest('.term-help');
+        if (help) {
+          e.stopPropagation();
+          e.preventDefault();
+          showTermPopover(help);
+          return;
+        }
+        if (activeTermBtn) hideTermPopover();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (activeTermBtn) {
+            hideTermPopover();
+          } else {
+            closeLetterModal();
+          }
+        }
+      });
+      document.addEventListener('scroll', () => {
+        hideTooltip();
+        hideTermPopover();
+      }, { passive: true });
+      window.addEventListener('resize', hideTermPopover, { passive: true });
     }
 
     async function init() {
