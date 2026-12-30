@@ -2315,11 +2315,11 @@
             <button class="seg-btn active" id="revTab7" type="button" role="tab" aria-selected="true" data-days="7">7D</button>
             <button class="seg-btn" id="revTab30" type="button" role="tab" aria-selected="false" data-days="30">30D</button>
           </div>
-          <button class="wrapped-trigger-btn" id="openWrappedBtn" type="button" aria-haspopup="dialog" aria-label="Open 2026 Wrapped">
+          <button class="wrapped-trigger-btn" id="openWrappedBtn" type="button" aria-haspopup="dialog" aria-label="Open Yearly Wrapped">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M12 2L14.2 9.8L22 12L14.2 14.2L12 22L9.8 14.2L2 12L9.8 9.8L12 2Z" fill="#F0D79A" />
             </svg>
-            <span>2026 WRAPPED</span>
+            <span id="wrappedTriggerLabel">WRAPPED</span>
           </button>
         </div>
         <article class="review-card" id="reviewCard"></article>
@@ -2405,10 +2405,11 @@
         <div class="wrap-seg-track"><div class="wrap-seg-fill" data-seg="5"></div></div>
       </div>
       <div class="wrap-header-row">
-        <span class="wrap-brand-tag">OYASUMI · 2026 WRAPPED</span>
+        <span class="wrap-brand-tag" id="wrapBrandTag">OYASUMI · WRAPPED</span>
         <div class="wrap-top-actions">
+          <button class="wrap-icon-btn" id="wrapMuteBtn" type="button" aria-pressed="false" aria-label="Mute story audio" title="Mute / Unmute">♪</button>
           <button class="wrap-icon-btn" id="wrapPauseBtn" type="button" aria-label="Pause story">❚❚</button>
-          <button class="wrap-icon-btn" id="wrapCloseBtn" type="button" aria-label="Close 2026 Wrapped">×</button>
+          <button class="wrap-icon-btn" id="wrapCloseBtn" type="button" aria-label="Close Wrapped">×</button>
         </div>
       </div>
     </div>
@@ -4609,16 +4610,276 @@
       slide: 0,
       total: 6,
       paused: false,
+      muted: false,
       rafId: null,
       elapsedMs: 0,
       lastTick: 0,
       slideDurMs: 6000,
       data: null,
+      year: new Date().getFullYear(),
       holdTimer: null,
       wasHeld: false,
       touchStartX: 0,
       touchStartY: 0,
     };
+
+    /* ============================================================
+       WRAPPED 6-MOTIF WEBAUDIO ENGINE (iOS-SAFE, ZERO-LEAK)
+       ============================================================ */
+    const wrappedAudio = {
+      masterGain: null,
+      nodes: [],
+      timers: [],
+    };
+
+    function stopWrappedAudio(fadeMs = 120) {
+      wrappedAudio.timers.forEach((t) => clearTimeout(t));
+      wrappedAudio.timers = [];
+
+      const oldNodes = wrappedAudio.nodes;
+      const oldMaster = wrappedAudio.masterGain;
+      wrappedAudio.nodes = [];
+      wrappedAudio.masterGain = null;
+
+      if (!oldNodes.length && !oldMaster) return;
+
+      try {
+        const ctx = getSharedAudioCtx();
+        if (ctx && oldMaster && fadeMs > 0) {
+          const now = ctx.currentTime;
+          const dur = Math.max(0.05, fadeMs / 1000);
+          oldMaster.gain.cancelScheduledValues(now);
+          oldMaster.gain.setValueAtTime(Math.max(0.0001, oldMaster.gain.value || 0.0001), now);
+          oldMaster.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+          oldMaster.gain.linearRampToValueAtTime(0, now + dur + 0.02);
+          setTimeout(() => {
+            oldNodes.forEach((n) => {
+              try { if (typeof n.stop === 'function') n.stop(); } catch (_) {}
+              try { if (typeof n.disconnect === 'function') n.disconnect(); } catch (_) {}
+            });
+          }, fadeMs + 60);
+          return;
+        }
+      } catch (_) {}
+
+      oldNodes.forEach((n) => {
+        try { if (typeof n.stop === 'function') n.stop(); } catch (_) {}
+        try { if (typeof n.disconnect === 'function') n.disconnect(); } catch (_) {}
+      });
+    }
+
+    function playWrappedReplayChime() {
+      if (wrappedState.muted) return;
+      try {
+        const ctx = unlockIOSAudioSync();
+        if (!ctx) return;
+        const now = ctx.currentTime + 0.01;
+        [1318.51, 1975.53].forEach((freq, i) => {
+          const t0 = now + i * 0.08;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t0);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.09, t0 + 0.012);
+          g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.55);
+          g.gain.linearRampToValueAtTime(0, t0 + 0.58);
+          osc.connect(g);
+          g.connect(ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + 0.6);
+        });
+      } catch (_) {}
+    }
+
+    function playWrappedSlideMotif(slideIdx, fromUserGesture = false) {
+      stopWrappedAudio(120);
+      if (wrappedState.muted || !wrappedState.open || wrappedState.paused) return;
+
+      const ctx = fromUserGesture ? unlockIOSAudioSync() : getSharedAudioCtx();
+      if (!ctx) return;
+      if (!fromUserGesture && ctx.state === 'suspended') {
+        ctx.resume().catch(() => {});
+      }
+
+      try {
+        const now = ctx.currentTime + 0.02;
+        const created = [];
+
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(0.22, now + 0.14);
+        master.gain.setValueAtTime(0.22, now + 5.1);
+        master.gain.exponentialRampToValueAtTime(0.0001, now + 5.75);
+        master.gain.linearRampToValueAtTime(0, now + 5.82);
+        master.connect(ctx.destination);
+        created.push(master);
+
+        let masterIn = master;
+        if (typeof ctx.createDynamicsCompressor === 'function') {
+          try {
+            const comp = ctx.createDynamicsCompressor();
+            comp.threshold.setValueAtTime(-16, now);
+            comp.knee.setValueAtTime(22, now);
+            comp.ratio.setValueAtTime(3.2, now);
+            comp.connect(master);
+            masterIn = comp;
+            created.push(comp);
+          } catch (_) { masterIn = master; }
+        }
+
+        const dryBus = ctx.createGain();
+        dryBus.gain.setValueAtTime(1.0, now);
+        dryBus.connect(masterIn);
+        created.push(dryBus);
+
+        let wetBus = dryBus;
+        if (typeof ctx.createConvolver === 'function') {
+          try {
+            const conv = ctx.createConvolver();
+            const buf = getCosmicReverbBuffer(ctx);
+            if (buf) {
+              conv.buffer = buf;
+              const lp = ctx.createBiquadFilter();
+              lp.type = 'lowpass';
+              lp.frequency.setValueAtTime(3000, now);
+              const rg = ctx.createGain();
+              rg.gain.setValueAtTime(0.38, now);
+              conv.connect(lp);
+              lp.connect(rg);
+              rg.connect(masterIn);
+              wetBus = ctx.createGain();
+              wetBus.gain.setValueAtTime(1.0, now);
+              wetBus.connect(dryBus);
+              wetBus.connect(conv);
+              created.push(conv, lp, rg, wetBus);
+            }
+          } catch (_) { wetBus = dryBus; }
+        }
+
+        function panTo(src, panVal) {
+          if (typeof ctx.createStereoPanner === 'function') {
+            try {
+              const p = ctx.createStereoPanner();
+              if (p && p.pan) {
+                p.pan.setValueAtTime(Math.max(-1, Math.min(1, panVal)), now);
+                src.connect(p);
+                p.connect(wetBus);
+                created.push(p);
+                return;
+              }
+            } catch (_) {}
+          }
+          src.connect(wetBus);
+        }
+
+        function playTone(freq, tOff, dur, amp, type = 'sine', pan = 0, attack = 0.02, detune = 0) {
+          const t0 = now + tOff;
+          const tEnd = t0 + dur;
+          const osc = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, t0);
+          if (detune) osc.detune.setValueAtTime(detune, t0);
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(amp, t0 + attack);
+          g.gain.exponentialRampToValueAtTime(0.0001, tEnd);
+          g.gain.linearRampToValueAtTime(0, tEnd + 0.03);
+          osc.connect(g);
+          panTo(g, pan);
+          osc.start(t0);
+          osc.stop(tEnd + 0.04);
+          created.push(osc, g);
+        }
+
+        if (slideIdx === 0) {
+          // 1. Intro: Cosmic sweep + shooting star chimes
+          const len = Math.floor(ctx.sampleRate * 1.9);
+          const nbuf = ctx.createBuffer(1, len, ctx.sampleRate);
+          const d = nbuf.getChannelData(0);
+          let last = 0;
+          for (let i = 0; i < len; i++) { last = last * 0.85 + (Math.random() * 2 - 1) * 0.15; d[i] = last * 0.65; }
+          const nsrc = ctx.createBufferSource();
+          nsrc.buffer = nbuf;
+          const bp = ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.Q.setValueAtTime(1.8, now);
+          bp.frequency.setValueAtTime(240, now);
+          bp.frequency.exponentialRampToValueAtTime(1500, now + 0.8);
+          bp.frequency.exponentialRampToValueAtTime(420, now + 1.8);
+          const ng = ctx.createGain();
+          ng.gain.setValueAtTime(0.0001, now);
+          ng.gain.linearRampToValueAtTime(0.22, now + 0.65);
+          ng.gain.exponentialRampToValueAtTime(0.0001, now + 1.82);
+          ng.gain.linearRampToValueAtTime(0, now + 1.86);
+          nsrc.connect(bp); bp.connect(ng); ng.connect(wetBus);
+          nsrc.start(now); nsrc.stop(now + 1.88);
+          created.push(nsrc, bp, ng);
+
+          playTone(130.81, 0.0, 4.6, 0.11, 'sine', 0, 0.5);
+          [[783.99, 0.35, -0.55], [987.77, 0.62, -0.18], [1174.66, 0.92, 0.22], [1318.51, 1.25, 0.58]].forEach(([f, t, p]) => {
+            playTone(f, t, 1.4, 0.14, 'sine', p, 0.015);
+          });
+        } else if (slideIdx === 1) {
+          // 2. Crown Night: Warm Starlight Gold maj9 chord + slow arpeggio
+          [[261.63, -0.25], [329.63, 0.2], [392.00, -0.1], [493.88, 0.28], [587.33, 0]].forEach(([f, p]) => {
+            playTone(f, 0.05, 4.6, 0.068, 'sine', p, 0.45);
+          });
+          [[523.25, 0.45, -0.4], [783.99, 0.95, -0.1], [987.77, 1.45, 0.2], [1174.66, 1.95, 0.48]].forEach(([f, t, p]) => {
+            playTone(f, t, 1.6, 0.11, 'sine', p, 0.025);
+          });
+        } else if (slideIdx === 2) {
+          // 3. Night Rhythm: Soft nocturnal clock tick-chime
+          playTone(196.00, 0.0, 4.8, 0.075, 'sine', 0, 0.4);
+          for (let k = 0; k < 6; k++) {
+            const f = k % 2 === 0 ? 659.25 : 493.88;
+            playTone(f, 0.25 + k * 0.75, 0.42, 0.085, 'sine', k % 2 === 0 ? -0.28 : 0.28, 0.01);
+          }
+        } else if (slideIdx === 3) {
+          // 4. Sleep Architecture: Deep sub-pad + expanding shimmer
+          playTone(130.81, 0.0, 4.9, 0.12, 'sine', -0.15, 0.55, -4);
+          playTone(196.00, 0.0, 4.9, 0.08, 'triangle', 0.15, 0.65, 4);
+          playTone(261.63, 0.2, 4.6, 0.07, 'sine', 0, 0.6);
+          playTone(783.99, 0.7, 3.6, 0.055, 'sine', -0.35, 0.8);
+          playTone(1174.66, 1.1, 3.2, 0.05, 'sine', 0.35, 0.9);
+        } else if (slideIdx === 4) {
+          // 5. Best Month: Ascending pentatonic crescendo to peak
+          const scale = [523.25, 587.33, 659.25, 783.99, 880.00, 1046.50, 1174.66];
+          scale.forEach((f, i) => {
+            const amp = 0.09 + i * 0.014;
+            const pan = -0.55 + (i / (scale.length - 1)) * 1.1;
+            playTone(f, 0.18 + i * 0.24, 1.25, amp, 'sine', pan, 0.016);
+          });
+          playTone(261.63, 0.1, 4.4, 0.08, 'sine', 0, 0.4);
+        } else {
+          // 6. Persona Card: Long serene resolution chord
+          [[130.81, 0, 0.09], [261.63, -0.25, 0.075], [329.63, 0.25, 0.07], [392.00, -0.12, 0.065], [493.88, 0.32, 0.058], [587.33, -0.08, 0.055], [783.99, 0.18, 0.042]].forEach(([f, p, a]) => {
+            playTone(f, 0.08, 5.1, a, 'sine', p, 0.65);
+          });
+        }
+
+        wrappedAudio.masterGain = master;
+        wrappedAudio.nodes = created;
+      } catch (_) {}
+    }
+
+    function detectLatestWrappedYear() {
+      const logged = allRecords.filter((r) => !r.isNoSleep && r.date);
+      const src = logged.length ? logged : allRecords.filter((r) => r && r.date);
+      const years = [...new Set(src.map((r) => Number(String(r.date).slice(0, 4))).filter((y) => y >= 2020 && y <= 2100))].sort((a, b) => b - a);
+      return years.length ? years[0] : new Date().getFullYear();
+    }
+
+    function updateWrappedYearLabels() {
+      const yr = detectLatestWrappedYear();
+      wrappedState.year = yr;
+      const trig = document.getElementById('wrappedTriggerLabel');
+      const trigBtn = document.getElementById('openWrappedBtn');
+      const brand = document.getElementById('wrapBrandTag');
+      if (trig) trig.textContent = `${yr} WRAPPED`;
+      if (trigBtn) trigBtn.setAttribute('aria-label', `Open ${yr} Wrapped`);
+      if (brand) brand.textContent = `OYASUMI · ${yr} WRAPPED`;
+    }
 
     const WRAP_GLOWS = [
       'radial-gradient(ellipse 68% 54% at 50% 42%, rgba(125,211,252,0.22) 0%, rgba(20,43,82,0.34) 55%, transparent 80%)',
@@ -4629,9 +4890,10 @@
       'radial-gradient(ellipse 72% 58% at 50% 46%, rgba(240,215,154,0.26) 0%, rgba(125,211,252,0.18) 54%, transparent 82%)',
     ];
 
-    function computeWrapped2026() {
-      const y2026 = allRecords.filter((r) => String(r.date).startsWith('2026-'));
-      const pool = y2026.length ? y2026 : allRecords;
+    function computeWrappedForYear(year) {
+      const prefix = `${year}-`;
+      const yRecs = allRecords.filter((r) => String(r.date).startsWith(prefix));
+      const pool = yRecs.length ? yRecs : allRecords;
       const logged = pool.filter((r) => !r.isNoSleep);
       const noSleepCount = pool.filter((r) => r.isNoSleep).length;
 
@@ -4685,16 +4947,15 @@
         })
         .sort((a, b) => b.avgScore - a.avgScore || b.avgMins - a.avgMins);
 
-      // Persona calculation
       let persona = 'Stargazer';
       let personaDesc = 'Steady, balanced nights moving quietly with the lunar tide.';
-      if (avgBedOff >= 420) { // >= 01:00
+      if (avgBedOff >= 420) {
         persona = 'Night Owl';
         personaDesc = 'You thrive past midnight, chasing deep quiet long after the city dims.';
       } else if (deepPct >= 22) {
         persona = 'Deep Diver';
         personaDesc = 'Exceptional deep-wave recovery — your body rebuilds powerfully every night.';
-      } else if (avgBedOff <= 315) { // <= 23:15
+      } else if (avgBedOff <= 315) {
         persona = 'Dawn Chaser';
         personaDesc = 'Anchored early to the horizon, greeting every morning with crisp clarity.';
       } else if (remPct >= 23) {
@@ -4703,6 +4964,7 @@
       }
 
       return {
+        year,
         loggedNights: logged.length,
         noSleepCount,
         totalHours,
@@ -4742,19 +5004,21 @@
       const d = wrappedState.data;
       if (!stage || !d) return;
 
-      // 2-layer parallax shift + glow hue shift (strictly Blue + Gold)
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const bg = document.getElementById('wrapBg');
       const st = document.getElementById('wrapStars');
       const gl = document.getElementById('wrapGlow');
-      if (bg) bg.style.transform = `translate3d(${(-idx * 1.4).toFixed(1)}%, 0, 0) scale(1.08)`;
-      if (st) st.style.transform = `translate3d(${(-idx * 3.2).toFixed(1)}%, ${(idx % 2 === 0 ? -1 : 1)}%, 0)`;
+      if (!prefersReduced) {
+        if (bg) bg.style.transform = `translate3d(${(-idx * 1.4).toFixed(1)}%, 0, 0) scale(1.08)`;
+        if (st) st.style.transform = `translate3d(${(-idx * 3.2).toFixed(1)}%, ${(idx % 2 === 0 ? -1 : 1)}%, 0)`;
+      }
       if (gl) gl.style.background = WRAP_GLOWS[idx % WRAP_GLOWS.length];
 
       let inner = '';
       if (idx === 0) {
         inner = `
           <div class="wrap-shoot-line" aria-hidden="true"></div>
-          <div class="wrap-kicker">01 · Your 2026 Sky</div>
+          <div class="wrap-kicker">01 · Your ${d.year} Sky</div>
           <div class="wrap-big-num" id="wrapIntroHours">0h</div>
           <h2 class="wrap-headline">Spent Beneath the Stars</h2>
           <p class="wrap-sub">Across <strong class="num-font" style="color:var(--gold-soft)">${d.loggedNights} logged nights</strong> — equal to <strong class="num-font" style="color:#7DD3FC">${d.eqDays} full days</strong> of restorative cosmos.</p>
@@ -4831,7 +5095,7 @@
         const bestMonth = d.months[0];
         inner = `
           <div class="wrap-kicker">05 · Peak Month</div>
-          <h2 class="wrap-headline">${bestMonth ? bestMonth.label + ' 2026 Shone Brightest' : 'Your Monthly Orbit'}</h2>
+          <h2 class="wrap-headline">${bestMonth ? `${bestMonth.label} ${d.year} Shone Brightest` : 'Your Monthly Orbit'}</h2>
           <div class="wrap-months">
             ${d.months.slice(0, 6).map((m, mi) => `
               <div class="wrap-month-row ${mi === 0 ? 'best' : ''}">
@@ -4846,7 +5110,7 @@
       } else {
         inner = `
           <div class="wrap-persona-card">
-            <div class="wrap-persona-stamp">OYASUMI TRACKLOG · 2026</div>
+            <div class="wrap-persona-stamp">OYASUMI TRACKLOG · ${d.year}</div>
             <div style="display:flex;flex-direction:column;align-items:center;gap:12px">
               <svg width="34" height="34" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" fill="#F0D79A" />
@@ -4878,7 +5142,8 @@
 
       document.getElementById('wrapReplayBtn')?.addEventListener('click', (e) => {
         e.stopPropagation();
-        goWrappedSlide(0, 'prev');
+        playWrappedReplayChime();
+        goWrappedSlide(0, 'prev', true);
       });
     }
 
@@ -4896,7 +5161,7 @@
         updateWrappedProgressBars();
         if (wrappedState.elapsedMs >= wrappedState.slideDurMs) {
           if (wrappedState.slide < wrappedState.total - 1) {
-            goWrappedSlide(wrappedState.slide + 1, 'next');
+            goWrappedSlide(wrappedState.slide + 1, 'next', false);
           } else {
             closeWrappedModal();
             return;
@@ -4906,13 +5171,14 @@
       wrappedState.rafId = requestAnimationFrame(wrappedTick);
     }
 
-    function goWrappedSlide(nextIdx, dir = 'next') {
+    function goWrappedSlide(nextIdx, dir = 'next', fromGesture = false) {
       const clamped = Math.max(0, Math.min(wrappedState.total - 1, nextIdx));
       wrappedState.slide = clamped;
       wrappedState.elapsedMs = 0;
       wrappedState.lastTick = performance.now();
       updateWrappedProgressBars();
       renderWrappedSlide(clamped, dir);
+      playWrappedSlideMotif(clamped, fromGesture);
     }
 
     function updateWrappedPauseUI() {
@@ -4922,25 +5188,40 @@
       btn.setAttribute('aria-label', wrappedState.paused ? 'Resume story' : 'Pause story');
     }
 
+    function updateWrappedMuteUI() {
+      const btn = document.getElementById('wrapMuteBtn');
+      if (!btn) return;
+      btn.textContent = wrappedState.muted ? '✕' : '♪';
+      btn.setAttribute('aria-pressed', String(wrappedState.muted));
+      btn.setAttribute('aria-label', wrappedState.muted ? 'Unmute story audio' : 'Mute story audio');
+    }
+
     function openWrappedModal() {
+      // FIRST LINE inside user click: unlock iOS Safari AudioContext synchronously
+      unlockIOSAudioSync();
+
       const modal = document.getElementById('wrappedModal');
       if (!modal || !allRecords.length) return;
       stopWrappedLoop();
-      wrappedState.data = computeWrapped2026();
+      updateWrappedYearLabels();
+      wrappedState.data = computeWrappedForYear(wrappedState.year);
       wrappedState.open = true;
       wrappedState.paused = false;
+      wrappedState.muted = false;
       updateWrappedPauseUI();
+      updateWrappedMuteUI();
       modal.classList.add('open');
       modal.setAttribute('aria-hidden', 'false');
       document.documentElement.classList.add('modal-open');
       document.body.classList.add('modal-open');
-      goWrappedSlide(0, 'next');
+      goWrappedSlide(0, 'next', true);
       wrappedState.lastTick = performance.now();
       wrappedState.rafId = requestAnimationFrame(wrappedTick);
     }
 
     function closeWrappedModal() {
       stopWrappedLoop();
+      stopWrappedAudio(120);
       wrappedState.open = false;
       const modal = document.getElementById('wrappedModal');
       if (modal) {
@@ -4965,11 +5246,20 @@
         e.stopPropagation();
         closeWrappedModal();
       });
+      document.getElementById('wrapMuteBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        wrappedState.muted = !wrappedState.muted;
+        updateWrappedMuteUI();
+        if (wrappedState.muted) stopWrappedAudio(120);
+        else playWrappedSlideMotif(wrappedState.slide, true);
+      });
       document.getElementById('wrapPauseBtn')?.addEventListener('click', (e) => {
         e.stopPropagation();
         wrappedState.paused = !wrappedState.paused;
         wrappedState.lastTick = performance.now();
         updateWrappedPauseUI();
+        if (wrappedState.paused) stopWrappedAudio(120);
+        else playWrappedSlideMotif(wrappedState.slide, true);
       });
 
       const stage = document.getElementById('wrapStage');
@@ -5044,7 +5334,7 @@
 
       let payload = { updatedAt: null, records: [] };
       try {
-        const res = await fetch('./data/sleep.json', { cache: 'no-store' });
+        const res = await fetch(`./data/sleep.json?v=${Math.floor(Date.now() / 60000)}`, { cache: 'no-store' });
         if (res.ok) {
           const json = await res.json();
           const list = Array.isArray(json) ? json : json.records;
@@ -5063,6 +5353,7 @@
 
       bindEvents();
       bindReviewAndWrapped();
+      updateWrappedYearLabels();
       renderReviewCard(7, false);
       const firstLogged = allRecords.find((r) => !r.isNoSleep);
       selectNight(firstLogged ? firstLogged.date : allRecords[0].date);
