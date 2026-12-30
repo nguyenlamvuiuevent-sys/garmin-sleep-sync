@@ -1,4 +1,4 @@
-const CACHE_NAME = 'oyasumi-pwa-v3';
+const CACHE_NAME = 'oyasumi-pwa-v6';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -7,7 +7,7 @@ const APP_SHELL = [
   '/apple-touch-icon.png',
   '/icon-192.png',
   '/icon-512.png',
-  '/assets/nebula-bg.jpg',
+  '/assets/cosmic-bg.jpg',
 ];
 
 self.addEventListener('install', (event) => {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
-  <meta name="theme-color" content="#09081B" />
+  <meta name="theme-color" content="#0A1026" />
   <meta name="color-scheme" content="dark" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -119,11 +119,15 @@
       inset: 0;
       pointer-events: none;
       z-index: 0;
-      background-color: #09081B;
-      background-image: url('./assets/nebula-bg.jpg');
+      background-color: #0A1026;
+      background-image:
+        radial-gradient(ellipse 68% 48% at 24% 22%, rgba(20, 43, 82, 0.45) 0%, transparent 68%),
+        radial-gradient(ellipse 60% 42% at 78% 76%, rgba(125, 211, 252, 0.14) 0%, transparent 65%),
+        url('./assets/cosmic-bg.jpg');
       background-size: cover;
       background-position: center;
       background-repeat: no-repeat;
+      transform: scale(1.08);
     }
 
     .bg-overlay-layer {
@@ -132,7 +136,167 @@
       pointer-events: none;
       z-index: 0;
       background:
-        radial-gradient(ellipse at 50% 45%, rgba(8, 12, 28, 0.30) 0%, rgba(8, 12, 28, 0.42) 72%, rgba(6, 7, 20, 0.56) 100%);
+        radial-gradient(ellipse at 50% 45%, rgba(10, 16, 38, 0.34) 0%, rgba(10, 16, 38, 0.46) 72%, rgba(6, 11, 29, 0.64) 100%);
+    }
+
+    /* Subtle Background Orbital Celestial Accent */
+    .bg-orbit-accent {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.22;
+    }
+
+    /* ================= 3.0s STARLIT METEOR SPLASH INTRO ================= */
+    .splash-overlay {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse 70% 55% at 50% 46%, rgba(20, 43, 82, 0.65) 0%, rgba(10, 16, 38, 0.94) 68%, #060B1D 100%),
+        url('./assets/cosmic-bg.jpg') center/cover no-repeat;
+      cursor: pointer;
+      opacity: 1;
+      transform: scale(1);
+      transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .splash-overlay.exiting {
+      opacity: 0;
+      transform: scale(1.045);
+      pointer-events: none;
+    }
+
+    .splash-overlay.hidden {
+      display: none;
+      pointer-events: none;
+    }
+
+    #splashCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .splash-center {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      place-items: center;
+      width: min(360px, 84vw);
+      height: min(360px, 84vw);
+      pointer-events: none;
+    }
+
+    .splash-orbit-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    .splash-ring-cw { transform-origin: 180px 180px; animation: orbitCW 24s linear infinite; }
+    .splash-ring-ccw { transform-origin: 180px 180px; animation: orbitCCW 34s linear infinite; }
+
+    .splash-wordmark {
+      position: relative;
+      z-index: 3;
+      text-align: center;
+      animation: splashBloomIn 1.35s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .splash-title {
+      font-family: var(--font-display);
+      font-size: clamp(44px, 9vw, 76px);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      color: var(--swan);
+      line-height: 1.05;
+      text-shadow:
+        0 0 22px rgba(240, 215, 154, 0.62),
+        0 0 54px rgba(125, 211, 252, 0.38),
+        0 2px 14px rgba(4, 8, 22, 0.72);
+    }
+
+    .splash-sub {
+      font-family: var(--font-cinzel);
+      font-size: 11px;
+      letter-spacing: 0.34em;
+      text-transform: uppercase;
+      color: var(--gold-soft);
+      margin-top: 8px;
+      opacity: 0.86;
+    }
+
+    @keyframes splashBloomIn {
+      0% { opacity: 0; transform: scale(0.9); filter: blur(6px); }
+      100% { opacity: 1; transform: scale(1); filter: blur(0); }
+    }
+
+    .splash-footer {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      pointer-events: none;
+    }
+
+    .splash-skip-hint {
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(226, 232, 240, 0.64);
+    }
+
+    .splash-mute-btn {
+      pointer-events: auto;
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(240, 215, 154, 0.36);
+      background: rgba(10, 16, 38, 0.56);
+      color: var(--gold-soft);
+      font-size: 14px;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+
+    .brand-btn {
+      appearance: none;
+      background: transparent;
+      border: none;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 0;
     }
 
     #skyCanvas {
@@ -1150,8 +1314,46 @@
   </style>
 </head>
 <body>
+  <!-- 3.0s Starlit Meteor Splash Intro -->
+  <div class="splash-overlay" id="splashOverlay" role="dialog" aria-label="Oyasumi Intro">
+    <canvas id="splashCanvas" aria-hidden="true"></canvas>
+    <div class="splash-center">
+      <svg class="splash-orbit-svg" viewBox="0 0 360 360" aria-hidden="true">
+        <defs>
+          <filter id="splashGlow" x="-40%" y="-40%" width="180%" height="180%">
+            <feGaussianBlur stdDeviation="3" result="blur" />
+            <feMerge><feMergeNode in="blur" /><feMergeNode in="SourceGraphic" /></feMerge>
+          </filter>
+        </defs>
+        <g class="splash-ring-cw">
+          <circle cx="180" cy="180" r="162" fill="none" stroke="rgba(240,215,154,0.28)" stroke-width="0.9" stroke-dasharray="3 6" />
+          <circle cx="180" cy="18" r="4.2" fill="#F0D79A" filter="url(#splashGlow)" />
+          <path d="M342 174 L343.6 178.4 L348 180 L343.6 181.6 L342 186 L340.4 181.6 L336 180 L340.4 178.4 Z" fill="#F8F6EE" />
+        </g>
+        <g class="splash-ring-ccw">
+          <circle cx="180" cy="180" r="134" fill="none" stroke="rgba(125,211,252,0.26)" stroke-width="0.85" />
+          <circle cx="46" cy="180" r="3.4" fill="#7DD3FC" filter="url(#splashGlow)" />
+          <path d="M180 310 a3.8 3.8 0 1 0 0 7.2 a2.8 3.8 0 1 1 0 -7.2 Z" fill="#F0D79A" opacity="0.92" />
+        </g>
+      </svg>
+      <div class="splash-wordmark">
+        <div class="splash-title">Oyasumi</div>
+        <div class="splash-sub">Celestial Sleep</div>
+      </div>
+    </div>
+    <div class="splash-footer">
+      <span class="splash-skip-hint">Tap to skip</span>
+      <button class="splash-mute-btn" id="splashMuteBtn" type="button" aria-label="Toggle intro sound" title="Toggle sound">♪</button>
+    </div>
+  </div>
+
   <div class="bg-photo-layer" aria-hidden="true"></div>
   <div class="bg-overlay-layer" aria-hidden="true"></div>
+  <svg class="bg-orbit-accent" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <circle cx="1220" cy="160" r="320" fill="none" stroke="rgba(240,215,154,0.28)" stroke-width="0.8" stroke-dasharray="4 8" />
+    <circle cx="1220" cy="160" r="240" fill="none" stroke="rgba(125,211,252,0.24)" stroke-width="0.7" />
+    <circle cx="180" cy="780" r="260" fill="none" stroke="rgba(147,197,253,0.2)" stroke-width="0.7" />
+  </svg>
   <canvas id="skyCanvas" aria-hidden="true"></canvas>
   <div class="aurora-layer" id="auroraLayer" aria-hidden="true"></div>
 
@@ -1159,13 +1361,15 @@
     <!-- SLIM LEFT SIDEBAR -->
     <aside class="glass sidebar reveal" style="--delay:0ms" aria-label="Navigation">
       <div class="brand">
-        <div class="brand-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
-            <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" fill="#F0D79A" stroke="#E0C68F" stroke-width="1.1" stroke-linejoin="round" />
-            <path d="M18 3.6 L18.5 5.2 L20.1 5.7 L18.5 6.2 L18 7.8 L17.5 6.2 L15.9 5.7 L17.5 5.2 Z" fill="#F8F6EE" />
-          </svg>
-        </div>
-        <div class="brand-title">OYASUMI</div>
+        <button class="brand-btn" id="replaySplashBtn" type="button" title="Replay Starlit Intro" aria-label="Oyasumi — Replay Starlit Intro">
+          <span class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" fill="#F0D79A" stroke="#E0C68F" stroke-width="1.1" stroke-linejoin="round" />
+              <path d="M18 3.6 L18.5 5.2 L20.1 5.7 L18.5 6.2 L18 7.8 L17.5 6.2 L15.9 5.7 L17.5 5.2 Z" fill="#F8F6EE" />
+            </svg>
+          </span>
+          <span class="brand-title">OYASUMI</span>
+        </button>
       </div>
 
       <nav class="side-nav" id="sideNav">
@@ -2228,6 +2432,283 @@
       }
     }
 
+    /* ============================================================
+       STARLIT METEOR SPLASH INTRO (~3.0s) + WEBAUDIO CHIME SYNTH
+       ============================================================ */
+    const splashCtrl = {
+      active: false,
+      rafId: null,
+      timerId: null,
+      hideTimerId: null,
+      audioCtx: null,
+      soundPlayed: false,
+      muted: localStorage.getItem('oyasumi_sound_muted') === '1',
+    };
+
+    function playOyasumiChime() {
+      if (splashCtrl.muted || splashCtrl.soundPlayed) return;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return;
+
+      try {
+        if (!splashCtrl.audioCtx) splashCtrl.audioCtx = new AudioCtx();
+        const ctx = splashCtrl.audioCtx;
+        if (ctx.state === 'suspended') {
+          ctx.resume().then(() => {
+            if (ctx.state === 'running' && !splashCtrl.soundPlayed) playOyasumiChime();
+          }).catch(() => {});
+          return;
+        }
+        if (ctx.state !== 'running') return;
+
+        splashCtrl.soundPlayed = true;
+        const now = ctx.currentTime;
+        const master = ctx.createGain();
+        master.gain.setValueAtTime(0.0001, now);
+        master.gain.linearRampToValueAtTime(0.22, now + 0.06);
+        master.gain.exponentialRampToValueAtTime(0.0008, now + 2.9);
+        master.connect(ctx.destination);
+
+        // Dreamy celesta Cmaj9 arpeggio (C5, E5, G5, B5, D6, E6)
+        const notes = [523.25, 659.25, 783.99, 987.77, 1174.66, 1318.51];
+        notes.forEach((freq, idx) => {
+          const t0 = now + idx * 0.16;
+          const osc = ctx.createOscillator();
+          const over = ctx.createOscillator();
+          const g = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t0);
+          over.type = 'triangle';
+          over.frequency.setValueAtTime(freq * 2, t0);
+
+          const overGain = ctx.createGain();
+          overGain.gain.setValueAtTime(0.18, t0);
+
+          g.gain.setValueAtTime(0.0001, t0);
+          g.gain.linearRampToValueAtTime(0.24 - idx * 0.02, t0 + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0005, t0 + 1.55);
+
+          osc.connect(g);
+          over.connect(overGain);
+          overGain.connect(g);
+          g.connect(master);
+
+          osc.start(t0);
+          over.start(t0);
+          osc.stop(t0 + 1.65);
+          over.stop(t0 + 1.65);
+        });
+
+        // Subtle shimmer pad swell
+        [987.77, 1318.51].forEach((freq) => {
+          const pad = ctx.createOscillator();
+          const pg = ctx.createGain();
+          pad.type = 'sine';
+          pad.frequency.setValueAtTime(freq, now);
+          pg.gain.setValueAtTime(0.0001, now);
+          pg.gain.linearRampToValueAtTime(0.045, now + 0.9);
+          pg.gain.exponentialRampToValueAtTime(0.0005, now + 2.75);
+          pad.connect(pg);
+          pg.connect(master);
+          pad.start(now);
+          pad.stop(now + 2.8);
+        });
+
+        // Faint meteor whoosh (filtered noise sweep)
+        const bufSize = Math.floor(ctx.sampleRate * 0.65);
+        const noiseBuf = ctx.createBuffer(1, bufSize, ctx.sampleRate);
+        const ch = noiseBuf.getChannelData(0);
+        for (let i = 0; i < bufSize; i++) ch[i] = Math.random() * 2 - 1;
+
+        const noise = ctx.createBufferSource();
+        noise.buffer = noiseBuf;
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'bandpass';
+        filter.Q.setValueAtTime(3.2, now + 0.15);
+        filter.frequency.setValueAtTime(2400, now + 0.15);
+        filter.frequency.exponentialRampToValueAtTime(620, now + 0.78);
+
+        const ng = ctx.createGain();
+        ng.gain.setValueAtTime(0.0001, now + 0.15);
+        ng.gain.linearRampToValueAtTime(0.07, now + 0.32);
+        ng.gain.exponentialRampToValueAtTime(0.0005, now + 0.78);
+
+        noise.connect(filter);
+        filter.connect(ng);
+        ng.connect(master);
+        noise.start(now + 0.15);
+        noise.stop(now + 0.8);
+      } catch (_) {}
+    }
+
+    function updateSplashMuteUI() {
+      const btn = document.getElementById('splashMuteBtn');
+      if (!btn) return;
+      btn.textContent = splashCtrl.muted ? '✕' : '♪';
+      btn.setAttribute('aria-pressed', String(!splashCtrl.muted));
+    }
+
+    function stopSplashAnim() {
+      splashCtrl.active = false;
+      if (splashCtrl.rafId) { cancelAnimationFrame(splashCtrl.rafId); splashCtrl.rafId = null; }
+      if (splashCtrl.timerId) { clearTimeout(splashCtrl.timerId); splashCtrl.timerId = null; }
+    }
+
+    function dismissSplash() {
+      const el = document.getElementById('splashOverlay');
+      if (!el || el.classList.contains('hidden')) return;
+      stopSplashAnim();
+      el.classList.add('exiting');
+      if (splashCtrl.hideTimerId) clearTimeout(splashCtrl.hideTimerId);
+      splashCtrl.hideTimerId = setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('exiting');
+      }, 480);
+    }
+
+    function startSplash(isReplay = false) {
+      const el = document.getElementById('splashOverlay');
+      const canvas = document.getElementById('splashCanvas');
+      if (!el || !canvas) return;
+
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReduced && !isReplay) {
+        el.classList.add('hidden');
+        return;
+      }
+
+      if (splashCtrl.hideTimerId) { clearTimeout(splashCtrl.hideTimerId); splashCtrl.hideTimerId = null; }
+      stopSplashAnim();
+      splashCtrl.active = true;
+      splashCtrl.soundPlayed = false;
+
+      el.classList.remove('hidden', 'exiting');
+      updateSplashMuteUI();
+
+      // Re-trigger title bloom animation on replay
+      const wm = el.querySelector('.splash-wordmark');
+      if (wm) {
+        wm.style.animation = 'none';
+        void wm.offsetWidth;
+        wm.style.animation = '';
+      }
+
+      const ctx = canvas.getContext('2d');
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      const palette = ['#F8F6EE', '#F0D79A', '#7DD3FC', '#93C5FD'];
+      const stars = Array.from({ length: 85 }, (_, i) => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 0.8 + Math.random() * 1.6,
+        phase: Math.random() * Math.PI * 2,
+        speed: 1.1 + Math.random() * 1.8,
+        color: palette[i % palette.length],
+      }));
+
+      // Pre-scheduled diagonal meteor shower over ~3.0s
+      const startMs = performance.now();
+      const meteors = [0.18, 0.55, 1.05, 1.55, 2.05].map((delay, idx) => {
+        const ang = (Math.PI / 180) * (25 + (idx % 3) * 6);
+        const spd = 760 + idx * 70;
+        return {
+          delay,
+          dur: 0.72,
+          x0: w * (0.28 + ((idx * 0.17) % 0.65)),
+          y0: h * (0.04 + ((idx * 0.09) % 0.28)),
+          vx: -Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          len: 120 + (idx % 2) * 45,
+          tint: idx % 2 === 0 ? '240,215,154' : '125,211,252',
+        };
+      });
+
+      function tick(now) {
+        if (!splashCtrl.active) return;
+        const elapsed = (now - startMs) / 1000;
+        ctx.clearRect(0, 0, w, h);
+
+        for (let i = 0; i < stars.length; i++) {
+          const st = stars[i];
+          const a = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(elapsed * st.speed + st.phase));
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fillStyle = st.color;
+          ctx.globalAlpha = a;
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        meteors.forEach((m) => {
+          const dt = elapsed - m.delay;
+          if (dt < 0 || dt > m.dur) return;
+          const p = dt / m.dur;
+          const x = m.x0 + m.vx * dt;
+          const y = m.y0 + m.vy * dt;
+          const mag = Math.hypot(m.vx, m.vy) || 1;
+          const tx = x - (m.vx / mag) * m.len;
+          const ty = y - (m.vy / mag) * m.len;
+          const a = Math.sin(p * Math.PI) * 0.94;
+          const grad = ctx.createLinearGradient(x, y, tx, ty);
+          grad.addColorStop(0, `rgba(248,246,238,${a.toFixed(3)})`);
+          grad.addColorStop(0.35, `rgba(${m.tint},${(a * 0.72).toFixed(3)})`);
+          grad.addColorStop(1, `rgba(${m.tint},0)`);
+          ctx.save();
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(x, y);
+          ctx.lineTo(tx, ty);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        splashCtrl.rafId = requestAnimationFrame(tick);
+      }
+
+      splashCtrl.rafId = requestAnimationFrame(tick);
+      playOyasumiChime();
+      splashCtrl.timerId = setTimeout(dismissSplash, 3000);
+    }
+
+    function bindSplashControls() {
+      const el = document.getElementById('splashOverlay');
+      const muteBtn = document.getElementById('splashMuteBtn');
+      const replayBtn = document.getElementById('replaySplashBtn');
+
+      muteBtn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        splashCtrl.muted = !splashCtrl.muted;
+        localStorage.setItem('oyasumi_sound_muted', splashCtrl.muted ? '1' : '0');
+        updateSplashMuteUI();
+        if (!splashCtrl.muted) playOyasumiChime();
+      });
+
+      el?.addEventListener('click', () => {
+        playOyasumiChime();
+        dismissSplash();
+      });
+
+      replayBtn?.addEventListener('click', () => {
+        startSplash(true);
+      });
+
+      // Seamless audio unlock on first gesture if autoplay was blocked
+      const unlockOnce = () => {
+        if (splashCtrl.active && !splashCtrl.soundPlayed && !splashCtrl.muted) {
+          playOyasumiChime();
+        }
+      };
+      window.addEventListener('pointerdown', unlockOnce, { once: true, passive: true });
+      window.addEventListener('keydown', unlockOnce, { once: true });
+    }
+
     function registerServiceWorker() {
       const isSecure =
         window.location.protocol === 'https:' ||
@@ -2241,6 +2722,8 @@
     }
 
     async function init() {
+      bindSplashControls();
+      startSplash(false);
       registerServiceWorker();
       initSkyCanvas();
 
