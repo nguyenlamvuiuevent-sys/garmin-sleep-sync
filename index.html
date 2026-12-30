@@ -5,46 +5,49 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0A1026" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>OYASUMI TRACKLOG — Celestial Sleep Journal</title>
+  <title>OYASUMI TRACKLOG — Celestial Sanctuary</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Playfair+Display:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
     rel="stylesheet"
   />
   <style>
     :root {
       --bg-deep: #0A1026;
+      --bg-royal: #112250;
       --bg-midnight: #142B52;
-      --bg-constellation: #254A7A;
-      --aurora: #5D7EA8;
-      --gold: #D4B06A;
+      --sapphire: #3C507D;
+      --sapphire-glow: #67B7E1;
+      --gold: #E0C68F;
       --gold-soft: #F0D79A;
-      --text-main: #F8F6EE;
-      --text-sub: #C7D2E0;
-      --text-muted: rgba(199, 210, 224, 0.62);
+      --swan: #F5F0E9;
+      --shellstone: #D9C8C2;
+      --text-sub: #C8D3E3;
+      --text-muted: rgba(217, 200, 194, 0.68);
 
-      --stage-deep: #254A7A;
-      --stage-deep-hi: #5D7EA8;
-      --stage-light: #4A88E8;
+      --stage-deep: #3C507D;
+      --stage-deep-hi: #6787C2;
+      --stage-light: #4D8CE8;
       --stage-rem: #F0D79A;
-      --stage-awake: rgba(255, 255, 255, 0.22);
+      --stage-awake: rgba(245, 240, 233, 0.22);
 
-      --alert-bg: rgba(244, 114, 130, 0.14);
-      --alert-border: rgba(244, 114, 130, 0.36);
-      --alert-text: #FDA4AF;
+      --alert-bg: rgba(240, 166, 184, 0.14);
+      --alert-border: rgba(240, 166, 184, 0.42);
+      --alert-text: #F7B8C6;
 
-      --glass-bg: rgba(20, 43, 82, 0.45);
-      --glass-bg-strong: rgba(14, 29, 60, 0.62);
-      --glass-border: rgba(212, 176, 106, 0.22);
-      --glass-border-hi: rgba(240, 215, 154, 0.55);
+      --glass-bg: rgba(17, 34, 80, 0.52);
+      --glass-border: rgba(224, 198, 143, 0.28);
+      --glass-border-hi: rgba(240, 215, 154, 0.62);
+      --glass-inner: inset 0 1px 0 rgba(240, 215, 154, 0.15), inset 0 0 28px rgba(60, 80, 125, 0.16);
 
-      --radius-lg: 22px;
+      --radius-lg: 24px;
       --radius-md: 16px;
       --radius-sm: 12px;
 
-      --font-serif: 'Playfair Display', Georgia, serif;
-      --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-astro: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     }
 
     * {
@@ -64,118 +67,223 @@
       min-height: 100vh;
       min-height: 100dvh;
       background:
-        radial-gradient(1200px 620px at 18% -8%, rgba(93, 126, 168, 0.28) 0%, transparent 62%),
-        radial-gradient(900px 540px at 88% 6%, rgba(37, 74, 122, 0.38) 0%, transparent 60%),
-        linear-gradient(180deg, #0A1026 0%, #101E40 48%, #142B52 100%);
-      color: var(--text-main);
+        radial-gradient(1200px 680px at 14% -6%, rgba(60, 80, 125, 0.36) 0%, transparent 62%),
+        radial-gradient(960px 580px at 88% 8%, rgba(20, 43, 82, 0.58) 0%, transparent 62%),
+        linear-gradient(180deg, #0A1026 0%, #0E1B3D 46%, #112250 100%);
+      color: var(--swan);
       font-family: var(--font-sans);
       font-variant-numeric: tabular-nums;
       line-height: 1.5;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
       padding-top: env(safe-area-inset-top);
-      padding-bottom: calc(36px + env(safe-area-inset-bottom));
+      padding-bottom: calc(38px + env(safe-area-inset-bottom));
     }
 
-    /* Subtle Fixed Starfield (GPU composited, 60fps) */
-    .starfield {
+    /* Ambient Sky Canvas + Slow Aurora Nebulae */
+    #skyCanvas {
       position: fixed;
       inset: 0;
+      width: 100%;
+      height: 100%;
       pointer-events: none;
       z-index: 0;
-      overflow: hidden;
+      transition: opacity 0.4s ease;
     }
 
-    .star {
-      position: absolute;
-      border-radius: 50%;
-      background: var(--text-main);
-      opacity: var(--o, 0.55);
-      animation: twinkle var(--d, 5s) ease-in-out infinite alternate;
-      will-change: opacity;
+    .aurora-layer {
+      position: fixed;
+      inset: -12% -10% auto -10%;
+      height: 62vh;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.72;
+      background:
+        radial-gradient(ellipse 46% 36% at 24% 28%, rgba(103, 183, 225, 0.14) 0%, transparent 72%),
+        radial-gradient(ellipse 52% 40% at 74% 22%, rgba(224, 198, 143, 0.11) 0%, transparent 72%),
+        radial-gradient(ellipse 40% 34% at 52% 46%, rgba(60, 80, 125, 0.24) 0%, transparent 70%);
+      filter: blur(34px);
+      transform: translate3d(0, 0, 0);
+      animation: auroraDrift 22s ease-in-out infinite alternate;
+      transition: opacity 0.4s ease;
+      will-change: transform;
     }
 
-    .star.gold {
-      background: var(--gold-soft);
-      box-shadow: 0 0 6px rgba(240, 215, 154, 0.55);
+    @keyframes auroraDrift {
+      0% { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+      100% { transform: translate3d(1.8%, 1.6%, 0) scale(1.05); }
     }
 
-    @keyframes twinkle {
-      0% { opacity: calc(var(--o, 0.5) * 0.3); }
-      100% { opacity: var(--o, 0.8); }
+    body.fx-off #skyCanvas {
+      opacity: 0.18;
+    }
+
+    body.fx-off .aurora-layer,
+    body.fx-off .orbit-ring-cw,
+    body.fx-off .orbit-ring-ccw {
+      animation: none !important;
+    }
+
+    body.fx-off .aurora-layer {
+      opacity: 0.25;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .star { animation: none; }
+      .aurora-layer,
+      .orbit-ring-cw,
+      .orbit-ring-ccw,
+      .reveal {
+        animation: none !important;
+        opacity: 1 !important;
+        transform: none !important;
+      }
     }
 
     .app-shell {
       position: relative;
       z-index: 1;
       width: 100%;
-      max-width: 1120px;
+      max-width: 1140px;
       margin: 0 auto;
-      padding: 20px 18px 40px;
+      padding: 20px 18px 44px;
     }
 
-    /* Glass Card */
+    /* Glass Sanctuary Card + Light Sheen */
     .glass {
+      position: relative;
       background: var(--glass-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--glass-border);
       border-radius: var(--radius-lg);
-      box-shadow: 0 18px 42px rgba(4, 9, 24, 0.38);
+      box-shadow: var(--glass-inner), 0 20px 46px rgba(4, 8, 22, 0.44);
+      overflow: hidden;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.26s ease, box-shadow 0.26s ease;
+    }
+
+    .glass::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 22%, rgba(240, 215, 154, 0.09) 48%, transparent 74%);
+      transform: translateX(-115%);
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    @media (hover: hover) {
+      .glass.lift:hover {
+        transform: translateY(-2px);
+        border-color: rgba(240, 215, 154, 0.44);
+        box-shadow: var(--glass-inner), 0 24px 54px rgba(4, 8, 22, 0.56);
+      }
+      .glass.lift:hover::before {
+        transform: translateX(115%);
+      }
+    }
+
+    .glass > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Staggered Entrance */
+    .reveal {
+      opacity: 0;
+      transform: translateY(14px);
+      animation: fadeUp 0.65s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation-delay: var(--delay, 0ms);
+    }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
     }
 
     /* Header */
     .header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
       padding: 6px 2px 20px;
-      border-bottom: 1px solid rgba(212, 176, 106, 0.16);
+      border-bottom: 1px solid rgba(224, 198, 143, 0.2);
       margin-bottom: 22px;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 13px;
       min-width: 0;
     }
 
     .brand-icon {
-      width: 38px;
-      height: 38px;
+      width: 42px;
+      height: 42px;
       border-radius: 50%;
       display: grid;
       place-items: center;
-      background: radial-gradient(circle at 30% 30%, rgba(240, 215, 154, 0.22), rgba(20, 43, 82, 0.7));
-      border: 1px solid rgba(212, 176, 106, 0.42);
+      background: radial-gradient(circle at 30% 30%, rgba(240, 215, 154, 0.26), rgba(17, 34, 80, 0.78));
+      border: 1px solid rgba(224, 198, 143, 0.48);
+      box-shadow: 0 0 18px rgba(240, 215, 154, 0.22);
       flex-shrink: 0;
     }
 
-    .brand-text {
-      min-width: 0;
-    }
-
     .brand-title {
-      font-family: var(--font-serif);
-      font-size: clamp(19px, 3.2vw, 26px);
+      font-family: var(--font-display);
+      font-size: clamp(20px, 3.2vw, 27px);
       font-weight: 600;
       letter-spacing: 0.06em;
-      color: var(--text-main);
+      color: var(--swan);
       line-height: 1.1;
     }
 
     .brand-sub {
-      font-size: 11px;
+      font-family: var(--font-astro);
+      font-style: italic;
+      font-size: 13px;
       letter-spacing: 0.14em;
-      text-transform: uppercase;
       color: var(--gold);
-      margin-top: 3px;
+      margin-top: 2px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .fx-toggle {
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      background: rgba(10, 16, 38, 0.56);
+      border: 1px solid rgba(224, 198, 143, 0.28);
+      color: var(--shellstone);
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+    }
+
+    .fx-toggle:hover {
+      border-color: var(--gold-soft);
+      color: var(--gold-soft);
+    }
+
+    .fx-toggle.active {
+      color: var(--gold-soft);
+      background: rgba(224, 198, 143, 0.12);
     }
 
     .latest-pill {
@@ -184,12 +292,11 @@
       gap: 8px;
       padding: 7px 13px;
       border-radius: 999px;
-      background: rgba(10, 16, 38, 0.55);
-      border: 1px solid rgba(212, 176, 106, 0.26);
+      background: rgba(10, 16, 38, 0.56);
+      border: 1px solid rgba(224, 198, 143, 0.28);
       font-size: 12px;
       color: var(--text-sub);
       white-space: nowrap;
-      flex-shrink: 0;
     }
 
     .latest-dot {
@@ -197,31 +304,17 @@
       height: 7px;
       border-radius: 50%;
       background: var(--gold-soft);
-      box-shadow: 0 0 8px rgba(240, 215, 154, 0.85);
+      box-shadow: 0 0 10px rgba(240, 215, 154, 0.9);
     }
 
-    /* Hero Section */
+    /* Lunar Orbit Hero */
     .hero {
-      position: relative;
-      overflow: hidden;
-      padding: 26px 26px 34px;
+      padding: 26px 28px 34px;
       margin-bottom: 18px;
       background:
-        radial-gradient(620px 260px at 78% 12%, rgba(93, 126, 168, 0.34) 0%, transparent 70%),
-        radial-gradient(480px 220px at 18% 0%, rgba(212, 176, 106, 0.14) 0%, transparent 65%),
-        linear-gradient(160deg, rgba(16, 32, 66, 0.86) 0%, rgba(10, 16, 38, 0.82) 100%);
-    }
-
-    .hero-aurora {
-      position: absolute;
-      inset: -30% -10% auto -10%;
-      height: 240px;
-      background:
-        radial-gradient(ellipse at 32% 45%, rgba(93, 126, 168, 0.26) 0%, transparent 60%),
-        radial-gradient(ellipse at 72% 35%, rgba(56, 189, 248, 0.12) 0%, transparent 58%);
-      filter: blur(26px);
-      pointer-events: none;
-      z-index: 0;
+        radial-gradient(640px 280px at 18% 12%, rgba(224, 198, 143, 0.14) 0%, transparent 66%),
+        radial-gradient(620px 280px at 82% 16%, rgba(103, 183, 225, 0.16) 0%, transparent 68%),
+        linear-gradient(155deg, rgba(17, 34, 80, 0.82) 0%, rgba(10, 16, 38, 0.84) 100%);
     }
 
     .hero-silhouette {
@@ -230,15 +323,10 @@
       right: 0;
       bottom: 0;
       width: 100%;
-      height: 64px;
+      height: 66px;
       pointer-events: none;
       z-index: 0;
-      opacity: 0.42;
-    }
-
-    .hero-inner {
-      position: relative;
-      z-index: 1;
+      opacity: 0.45;
     }
 
     .hero-top {
@@ -247,7 +335,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 22px;
     }
 
     .hero-kicker {
@@ -258,18 +346,18 @@
     }
 
     .hero-date {
-      font-family: var(--font-serif);
-      font-size: clamp(20px, 3.2vw, 27px);
+      font-family: var(--font-display);
+      font-size: clamp(20px, 3vw, 28px);
       font-weight: 600;
-      color: var(--text-main);
+      color: var(--swan);
     }
 
     .night-nav {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      background: rgba(10, 16, 38, 0.52);
-      border: 1px solid rgba(212, 176, 106, 0.22);
+      gap: 4px;
+      background: rgba(10, 16, 38, 0.56);
+      border: 1px solid rgba(224, 198, 143, 0.24);
       border-radius: 999px;
       padding: 4px;
     }
@@ -278,7 +366,7 @@
       appearance: none;
       border: none;
       background: transparent;
-      color: var(--text-main);
+      color: var(--swan);
       font-family: var(--font-sans);
       font-size: 12px;
       font-weight: 500;
@@ -289,7 +377,7 @@
     }
 
     .nav-btn:hover:not(:disabled) {
-      background: rgba(212, 176, 106, 0.18);
+      background: rgba(224, 198, 143, 0.18);
       color: var(--gold-soft);
     }
 
@@ -300,70 +388,108 @@
 
     .nav-pos {
       font-size: 11px;
-      color: var(--text-muted);
+      color: var(--shellstone);
       padding: 0 6px;
     }
 
     .hero-grid {
       display: grid;
       grid-template-columns: auto 1fr;
-      gap: 28px;
+      gap: 30px;
       align-items: center;
     }
 
-    /* Circular Score Ring */
-    .score-ring-wrap {
+    /* Lunar Orbit + Score Ring */
+    .lunar-stage {
       position: relative;
-      width: 158px;
-      height: 158px;
+      width: 214px;
+      height: 214px;
       display: grid;
       place-items: center;
       flex-shrink: 0;
     }
 
-    .score-ring-svg {
+    .lunar-orbit-svg {
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
+      overflow: visible;
+      pointer-events: none;
+    }
+
+    .orbit-ring-cw {
+      transform-origin: 107px 107px;
+      animation: orbitCW 38s linear infinite;
+    }
+
+    .orbit-ring-ccw {
+      transform-origin: 107px 107px;
+      animation: orbitCCW 52s linear infinite;
+    }
+
+    @keyframes orbitCW {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes orbitCCW {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+
+    .score-ring-svg {
+      width: 152px;
+      height: 152px;
       transform: rotate(-90deg);
+      position: relative;
+      z-index: 2;
     }
 
     .score-ring-track {
       fill: none;
-      stroke: rgba(199, 210, 224, 0.12);
-      stroke-width: 7;
+      stroke: rgba(217, 200, 194, 0.14);
+      stroke-width: 6.5;
     }
 
     .score-ring-progress {
       fill: none;
-      stroke-width: 7;
+      stroke-width: 6.5;
       stroke-linecap: round;
-      transition: stroke-dashoffset 0.7s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
+      transition: stroke-dashoffset 0.8s cubic-bezier(0.22, 1, 0.36, 1), stroke 0.3s ease;
     }
 
     .score-ring-center {
       position: absolute;
       inset: 0;
+      z-index: 3;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
+      pointer-events: none;
+    }
+
+    .score-moon-mini {
+      margin-bottom: 2px;
+      opacity: 0.9;
     }
 
     .score-value {
-      font-family: var(--font-serif);
+      font-family: var(--font-display);
       font-size: 46px;
       font-weight: 700;
-      line-height: 1;
-      color: var(--gold-soft);
+      line-height: 0.95;
     }
 
     .score-label {
-      font-size: 10px;
-      letter-spacing: 0.14em;
+      font-family: var(--font-astro);
+      font-size: 12px;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
-      color: var(--text-sub);
-      margin-top: 6px;
+      color: var(--shellstone);
+      margin-top: 5px;
     }
 
     .hero-metrics {
@@ -373,24 +499,25 @@
     }
 
     .metric-box {
-      background: rgba(10, 16, 38, 0.42);
-      border: 1px solid rgba(212, 176, 106, 0.16);
+      background: rgba(10, 16, 38, 0.45);
+      border: 1px solid rgba(224, 198, 143, 0.2);
       border-radius: var(--radius-md);
       padding: 14px 16px;
     }
 
     .metric-label {
-      font-size: 11px;
+      font-family: var(--font-astro);
+      font-size: 13px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 6px;
+      color: var(--shellstone);
+      margin-bottom: 5px;
     }
 
     .metric-val {
-      font-size: clamp(18px, 2.5vw, 24px);
+      font-size: clamp(18px, 2.4vw, 24px);
       font-weight: 600;
-      color: var(--text-main);
+      color: var(--swan);
       line-height: 1.2;
     }
 
@@ -404,8 +531,8 @@
       margin-top: 14px;
       padding: 10px 14px;
       border-radius: var(--radius-sm);
-      background: rgba(212, 176, 106, 0.09);
-      border: 1px solid rgba(212, 176, 106, 0.2);
+      background: rgba(224, 198, 143, 0.1);
+      border: 1px solid rgba(224, 198, 143, 0.24);
       font-size: 13px;
       color: var(--text-sub);
       display: flex;
@@ -414,9 +541,9 @@
     }
 
     .hero-note strong {
+      font-family: var(--font-astro);
       color: var(--gold-soft);
-      font-weight: 500;
-      font-size: 11px;
+      font-size: 13px;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       flex-shrink: 0;
@@ -436,15 +563,15 @@
     }
 
     .tag-gold {
-      background: rgba(212, 176, 106, 0.18);
-      border: 1px solid rgba(240, 215, 154, 0.45);
+      background: rgba(224, 198, 143, 0.18);
+      border: 1px solid rgba(240, 215, 154, 0.48);
       color: var(--gold-soft);
     }
 
-    .tag-calm {
-      background: rgba(93, 126, 168, 0.22);
-      border: 1px solid rgba(93, 126, 168, 0.42);
-      color: var(--text-sub);
+    .tag-sapphire {
+      background: rgba(103, 183, 225, 0.16);
+      border: 1px solid rgba(103, 183, 225, 0.42);
+      color: #B4E0F8;
     }
 
     .tag-alert {
@@ -453,7 +580,7 @@
       color: var(--alert-text);
     }
 
-    /* Sleep Stages Card */
+    /* Sections */
     .section-card {
       padding: 20px 22px;
       margin-bottom: 18px;
@@ -469,25 +596,28 @@
     }
 
     .section-title {
-      font-family: var(--font-serif);
-      font-size: 19px;
+      font-family: var(--font-display);
+      font-size: 20px;
       font-weight: 600;
-      color: var(--text-main);
+      color: var(--swan);
     }
 
     .section-sub {
-      font-size: 12px;
-      color: var(--text-muted);
+      font-family: var(--font-astro);
+      font-size: 14px;
+      letter-spacing: 0.03em;
+      color: var(--shellstone);
     }
 
+    /* Sleep Stages */
     .stages-bar {
       display: flex;
       width: 100%;
-      height: 16px;
+      height: 17px;
       border-radius: 999px;
       overflow: hidden;
-      background: rgba(10, 16, 38, 0.65);
-      border: 1px solid rgba(212, 176, 106, 0.2);
+      background: rgba(10, 16, 38, 0.68);
+      border: 1px solid rgba(224, 198, 143, 0.24);
       gap: 2px;
       padding: 2px;
     }
@@ -495,7 +625,7 @@
     .stage-seg {
       height: 100%;
       border-radius: 999px;
-      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: width 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .stages-legend {
@@ -506,8 +636,8 @@
     }
 
     .stage-item {
-      background: rgba(10, 16, 38, 0.38);
-      border: 1px solid rgba(199, 210, 224, 0.1);
+      background: rgba(10, 16, 38, 0.42);
+      border: 1px solid rgba(217, 200, 194, 0.12);
       border-radius: var(--radius-sm);
       padding: 11px 13px;
     }
@@ -517,7 +647,7 @@
       align-items: center;
       gap: 7px;
       font-size: 12px;
-      color: var(--text-sub);
+      color: var(--shellstone);
       margin-bottom: 4px;
     }
 
@@ -531,7 +661,7 @@
     .stage-item-val {
       font-size: 16px;
       font-weight: 600;
-      color: var(--text-main);
+      color: var(--swan);
     }
 
     .stage-item-pct {
@@ -546,7 +676,7 @@
       padding: 22px 24px;
       margin-bottom: 18px;
       background:
-        radial-gradient(520px 220px at 95% 0%, rgba(212, 176, 106, 0.12) 0%, transparent 65%),
+        radial-gradient(520px 220px at 94% 0%, rgba(224, 198, 143, 0.14) 0%, transparent 66%),
         var(--glass-bg);
     }
 
@@ -563,14 +693,14 @@
       padding: 14px 16px;
       border-radius: var(--radius-md);
       background: rgba(10, 16, 38, 0.48);
-      border: 1px solid rgba(212, 176, 106, 0.22);
+      border: 1px solid rgba(224, 198, 143, 0.24);
       margin-bottom: 14px;
     }
 
     .coach-verdict-text {
       font-size: 13.5px;
-      color: var(--text-main);
-      line-height: 1.55;
+      color: var(--swan);
+      line-height: 1.58;
     }
 
     .coach-tri {
@@ -581,24 +711,25 @@
     }
 
     .coach-metric {
-      background: rgba(10, 16, 38, 0.4);
-      border: 1px solid rgba(199, 210, 224, 0.12);
+      background: rgba(10, 16, 38, 0.42);
+      border: 1px solid rgba(217, 200, 194, 0.14);
       border-radius: var(--radius-sm);
       padding: 12px 14px;
     }
 
     .coach-metric-label {
-      font-size: 11px;
+      font-family: var(--font-astro);
+      font-size: 12.5px;
       text-transform: uppercase;
-      letter-spacing: 0.07em;
-      color: var(--text-muted);
-      margin-bottom: 5px;
+      letter-spacing: 0.08em;
+      color: var(--shellstone);
+      margin-bottom: 4px;
     }
 
     .coach-metric-val {
       font-size: 16px;
       font-weight: 600;
-      color: var(--text-main);
+      color: var(--swan);
     }
 
     .coach-metric-val.gold { color: var(--gold-soft); }
@@ -618,38 +749,38 @@
     }
 
     .pillar-box {
-      background: rgba(10, 16, 38, 0.36);
-      border: 1px solid rgba(212, 176, 106, 0.15);
+      background: rgba(10, 16, 38, 0.38);
+      border: 1px solid rgba(224, 198, 143, 0.16);
       border-radius: var(--radius-sm);
       padding: 13px 15px;
     }
 
     .pillar-title {
-      font-size: 12px;
+      font-size: 12.5px;
       font-weight: 600;
       color: var(--gold-soft);
-      letter-spacing: 0.03em;
       margin-bottom: 5px;
     }
 
     .pillar-body {
       font-size: 12.5px;
       color: var(--text-sub);
-      line-height: 1.5;
+      line-height: 1.52;
     }
 
     .coach-advice {
-      background: rgba(212, 176, 106, 0.08);
-      border: 1px solid rgba(212, 176, 106, 0.24);
+      background: rgba(224, 198, 143, 0.09);
+      border: 1px solid rgba(224, 198, 143, 0.26);
       border-radius: var(--radius-md);
       padding: 14px 16px;
     }
 
     .coach-advice-title {
-      font-size: 12px;
+      font-family: var(--font-astro);
+      font-size: 14px;
       font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.1em;
       color: var(--gold-soft);
       margin-bottom: 8px;
     }
@@ -663,10 +794,10 @@
 
     .coach-advice-list li {
       position: relative;
-      padding-left: 16px;
+      padding-left: 17px;
       font-size: 13px;
-      color: var(--text-main);
-      line-height: 1.5;
+      color: var(--swan);
+      line-height: 1.52;
     }
 
     .coach-advice-list li::before {
@@ -686,7 +817,7 @@
       font-style: italic;
     }
 
-    /* Overview KPI Grid */
+    /* Overview KPIs */
     .kpi-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -700,24 +831,23 @@
     }
 
     .kpi-kicker {
-      font-size: 11px;
+      font-family: var(--font-astro);
+      font-size: 13px;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--text-muted);
-      margin-bottom: 8px;
+      color: var(--shellstone);
+      margin-bottom: 6px;
     }
 
     .kpi-num {
-      font-family: var(--font-serif);
+      font-family: var(--font-display);
       font-size: clamp(24px, 3vw, 30px);
       font-weight: 600;
-      color: var(--text-main);
+      color: var(--swan);
       line-height: 1.15;
     }
 
-    .kpi-num.gold {
-      color: var(--gold-soft);
-    }
+    .kpi-num.gold { color: var(--gold-soft); }
 
     .kpi-meta {
       font-size: 12px;
@@ -725,11 +855,11 @@
       margin-top: 6px;
     }
 
-    /* Segmented Controls */
+    /* Pills & Controls */
     .pill-group {
       display: inline-flex;
-      background: rgba(10, 16, 38, 0.52);
-      border: 1px solid rgba(212, 176, 106, 0.22);
+      background: rgba(10, 16, 38, 0.56);
+      border: 1px solid rgba(224, 198, 143, 0.24);
       border-radius: 999px;
       padding: 3px;
       gap: 2px;
@@ -750,14 +880,12 @@
       transition: background 0.16s ease, color 0.16s ease;
     }
 
-    .pill-btn:hover {
-      color: var(--text-main);
-    }
+    .pill-btn:hover { color: var(--swan); }
 
     .pill-btn.active {
-      background: linear-gradient(135deg, rgba(212, 176, 106, 0.28), rgba(93, 126, 168, 0.35));
+      background: linear-gradient(135deg, rgba(224, 198, 143, 0.28), rgba(60, 80, 125, 0.42));
       color: var(--gold-soft);
-      box-shadow: inset 0 0 0 1px rgba(240, 215, 154, 0.42);
+      box-shadow: inset 0 0 0 1px rgba(240, 215, 154, 0.46);
     }
 
     /* Trend Chart */
@@ -768,7 +896,7 @@
 
     .trend-svg {
       width: 100%;
-      height: 250px;
+      height: 254px;
       display: block;
       overflow: visible;
     }
@@ -776,10 +904,10 @@
     .chart-legend {
       display: flex;
       flex-wrap: wrap;
-      gap: 14px;
+      gap: 16px;
       margin-top: 10px;
       font-size: 12px;
-      color: var(--text-sub);
+      color: var(--shellstone);
     }
 
     .legend-item {
@@ -796,16 +924,16 @@
       background: rgba(10, 16, 38, 0.94);
       backdrop-filter: blur(10px);
       -webkit-backdrop-filter: blur(10px);
-      border: 1px solid rgba(240, 215, 154, 0.45);
+      border: 1px solid rgba(240, 215, 154, 0.48);
       border-radius: 12px;
       padding: 10px 13px;
       font-size: 12px;
-      color: var(--text-main);
-      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.5);
+      color: var(--swan);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.54);
       opacity: 0;
       transform: translateY(4px);
       transition: opacity 0.12s ease, transform 0.12s ease;
-      max-width: 240px;
+      max-width: 245px;
     }
 
     .tooltip.visible {
@@ -814,7 +942,7 @@
     }
 
     .tooltip-title {
-      font-family: var(--font-serif);
+      font-family: var(--font-display);
       color: var(--gold-soft);
       font-size: 14px;
       margin-bottom: 4px;
@@ -828,7 +956,7 @@
     }
 
     .tooltip-row strong {
-      color: var(--text-main);
+      color: var(--swan);
       font-weight: 600;
     }
 
@@ -842,9 +970,9 @@
 
     .select-sort {
       appearance: none;
-      background: rgba(10, 16, 38, 0.58);
-      border: 1px solid rgba(212, 176, 106, 0.28);
-      color: var(--text-main);
+      background: rgba(10, 16, 38, 0.6);
+      border: 1px solid rgba(224, 198, 143, 0.3);
+      color: var(--swan);
       font-family: var(--font-sans);
       font-size: 12px;
       padding: 7px 28px 7px 12px;
@@ -871,19 +999,20 @@
 
     .log-table th {
       text-align: left;
-      font-size: 11px;
-      font-weight: 500;
+      font-family: var(--font-astro);
+      font-size: 12.5px;
+      font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--text-muted);
+      color: var(--shellstone);
       padding: 11px 12px;
-      border-bottom: 1px solid rgba(212, 176, 106, 0.18);
+      border-bottom: 1px solid rgba(224, 198, 143, 0.22);
       white-space: nowrap;
     }
 
     .log-table td {
       padding: 12px 12px;
-      border-bottom: 1px solid rgba(199, 210, 224, 0.08);
+      border-bottom: 1px solid rgba(217, 200, 194, 0.09);
       color: var(--text-sub);
       vertical-align: middle;
       white-space: nowrap;
@@ -891,15 +1020,17 @@
 
     .log-table tbody tr {
       cursor: pointer;
-      transition: background 0.15s ease;
+      transition: background 0.16s ease;
     }
 
-    .log-table tbody tr:hover {
-      background: rgba(93, 126, 168, 0.16);
+    @media (hover: hover) {
+      .log-table tbody tr:hover {
+        background: rgba(224, 198, 143, 0.1);
+      }
     }
 
     .log-table tbody tr.selected {
-      background: rgba(212, 176, 106, 0.14);
+      background: rgba(224, 198, 143, 0.15);
     }
 
     .log-table tbody tr.selected td:first-child {
@@ -907,7 +1038,7 @@
     }
 
     .log-table td.td-date {
-      color: var(--text-main);
+      color: var(--swan);
       font-weight: 600;
     }
 
@@ -918,7 +1049,7 @@
       color: var(--text-muted);
     }
 
-    /* Mobile Cards (hidden on desktop) */
+    /* Mobile Cards */
     .log-cards {
       display: none;
       flex-direction: column;
@@ -926,8 +1057,8 @@
     }
 
     .log-card {
-      background: rgba(10, 16, 38, 0.44);
-      border: 1px solid rgba(212, 176, 106, 0.16);
+      background: rgba(10, 16, 38, 0.48);
+      border: 1px solid rgba(224, 198, 143, 0.18);
       border-radius: var(--radius-md);
       padding: 14px 15px;
       cursor: pointer;
@@ -936,7 +1067,7 @@
 
     .log-card.selected {
       border-color: var(--glass-border-hi);
-      background: rgba(212, 176, 106, 0.12);
+      background: rgba(224, 198, 143, 0.13);
     }
 
     .log-card-top {
@@ -950,7 +1081,7 @@
     .log-card-date {
       font-weight: 600;
       font-size: 14px;
-      color: var(--text-main);
+      color: var(--swan);
     }
 
     .log-card-window {
@@ -964,17 +1095,18 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
       padding-top: 8px;
-      border-top: 1px solid rgba(199, 210, 224, 0.08);
+      border-top: 1px solid rgba(217, 200, 194, 0.1);
       font-size: 12px;
       color: var(--text-sub);
     }
 
     .log-card-stats span {
       display: block;
-      font-size: 10px;
+      font-family: var(--font-astro);
+      font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      color: var(--text-muted);
+      color: var(--shellstone);
     }
 
     .log-card-note {
@@ -986,11 +1118,11 @@
     /* Empty State */
     .empty-state {
       text-align: center;
-      padding: 46px 20px;
+      padding: 50px 20px;
     }
 
     .empty-title {
-      font-family: var(--font-serif);
+      font-family: var(--font-display);
       font-size: 22px;
       color: var(--gold-soft);
       margin: 12px 0 8px;
@@ -1005,125 +1137,112 @@
 
     .footer {
       text-align: center;
-      font-size: 12px;
+      font-family: var(--font-astro);
+      font-size: 14px;
+      letter-spacing: 0.04em;
       color: var(--text-muted);
-      margin-top: 26px;
+      margin-top: 28px;
       padding-top: 14px;
-      border-top: 1px solid rgba(212, 176, 106, 0.12);
+      border-top: 1px solid rgba(224, 198, 143, 0.14);
     }
 
     /* Responsive Breakpoints */
-    @media (max-width: 900px) {
+    @media (max-width: 920px) {
       .hero-grid {
         grid-template-columns: 1fr;
         justify-items: center;
         gap: 20px;
       }
-      .hero-metrics {
-        width: 100%;
-      }
-      .kpi-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .stages-legend {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-      .coach-tri {
-        grid-template-columns: 1fr;
-      }
-      .pillars-grid {
-        grid-template-columns: 1fr;
-      }
+      .hero-metrics { width: 100%; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stages-legend { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .coach-tri { grid-template-columns: 1fr; }
+      .pillars-grid { grid-template-columns: 1fr; }
     }
 
     @media (max-width: 768px) {
-      .log-table-wrap {
-        display: none;
-      }
-      .log-cards {
-        display: flex;
-      }
+      .log-table-wrap { display: none; }
+      .log-cards { display: flex; }
     }
 
     @media (max-width: 560px) {
-      .app-shell {
-        padding: 14px 14px 32px;
-      }
-      .header {
-        flex-wrap: wrap;
-        padding-bottom: 14px;
-      }
-      .hero {
-        padding: 20px 16px 28px;
-      }
-      .hero-metrics {
-        grid-template-columns: 1fr;
-      }
-      .section-card {
-        padding: 16px 15px;
-      }
-      .kpi-card {
-        padding: 14px 14px;
-      }
-      .trend-svg {
-        height: 220px;
-      }
-      .latest-pill {
-        font-size: 11px;
-        padding: 5px 10px;
-      }
+      .app-shell { padding: 14px 14px 34px; }
+      .header { padding-bottom: 14px; }
+      .hero { padding: 20px 16px 28px; }
+      .hero-metrics { grid-template-columns: 1fr; }
+      .section-card, .coach-card { padding: 16px 15px; }
+      .kpi-card { padding: 14px 14px; }
+      .lunar-stage { width: 196px; height: 196px; }
+      .trend-svg { height: 220px; }
+      .latest-pill, .fx-toggle { font-size: 11px; padding: 5px 10px; }
     }
   </style>
 </head>
 <body>
-  <div class="starfield" id="starfield" aria-hidden="true"></div>
+  <canvas id="skyCanvas" aria-hidden="true"></canvas>
+  <div class="aurora-layer" id="auroraLayer" aria-hidden="true"></div>
 
   <div class="app-shell">
-    <header class="header">
+    <header class="header reveal" style="--delay:0ms">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <defs>
+              <filter id="logoGlow" x="-40%" y="-40%" width="180%" height="180%">
+                <feGaussianBlur stdDeviation="1.4" result="blur" />
+                <feMerge>
+                  <feMergeNode in="blur" />
+                  <feMergeNode in="SourceGraphic" />
+                </feMerge>
+              </filter>
+            </defs>
             <path
               d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"
               fill="#F0D79A"
-              stroke="#D4B06A"
-              stroke-width="1.2"
+              stroke="#E0C68F"
+              stroke-width="1.1"
               stroke-linejoin="round"
+              filter="url(#logoGlow)"
             />
-            <circle cx="17.5" cy="5.5" r="1.2" fill="#F0D79A" />
-            <circle cx="20.5" cy="9" r="0.8" fill="#F8F6EE" opacity="0.8" />
+            <path d="M18 4.2 L18.4 5.5 L19.7 5.9 L18.4 6.3 L18 7.6 L17.6 6.3 L16.3 5.9 L17.6 5.5 Z" fill="#F5F0E9" />
           </svg>
         </div>
-        <div class="brand-text">
+        <div>
           <h1 class="brand-title">OYASUMI TRACKLOG</h1>
-          <div class="brand-sub">Celestial Sleep Journal</div>
+          <div class="brand-sub">Celestial Sanctuary • Lunar Orbit Edition</div>
         </div>
       </div>
-      <div class="latest-pill" id="latestPill">
-        <span class="latest-dot"></span>
-        <span id="latestText">Đang tải...</span>
+
+      <div class="header-actions">
+        <button class="fx-toggle active" id="fxToggle" type="button" aria-pressed="true" title="Bật/tắt hiệu ứng sao băng & cực quang">
+          <span id="fxIcon">✦</span>
+          <span id="fxLabel">Sky FX: On</span>
+        </button>
+        <div class="latest-pill" id="latestPill">
+          <span class="latest-dot"></span>
+          <span id="latestText">Đang tải...</span>
+        </div>
       </div>
     </header>
 
     <main id="mainContent">
-      <!-- Hero Section -->
-      <section class="glass hero" id="heroSection" aria-label="Đêm đang chọn">
-        <div class="hero-aurora" aria-hidden="true"></div>
+      <!-- Lunar Orbit Hero -->
+      <section class="glass lift hero reveal" id="heroSection" style="--delay:70ms" aria-label="Đêm đang chọn">
         <svg class="hero-silhouette" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
           <path
-            d="M0,90 L0,62 Q130,34 260,54 T540,46 Q680,26 830,48 T1080,40 L1200,52 L1200,90 Z"
-            fill="#060B1A"
+            d="M0,90 L0,60 Q140,32 280,52 T560,44 Q710,24 860,48 T1100,38 L1200,50 L1200,90 Z"
+            fill="#060B1B"
           />
           <path
-            d="M0,90 L0,74 Q220,58 430,72 T880,66 Q1040,54 1200,70 L1200,90 Z"
-            fill="#040814"
+            d="M0,90 L0,74 Q230,56 440,72 T890,64 Q1050,52 1200,70 L1200,90 Z"
+            fill="#040815"
           />
         </svg>
-        <div class="hero-inner" id="heroInner"></div>
+        <div id="heroInner"></div>
       </section>
 
       <!-- Sleep Stages -->
-      <section class="glass section-card" id="stagesSection" aria-label="Cơ cấu giai đoạn giấc ngủ">
+      <section class="glass lift section-card reveal" id="stagesSection" style="--delay:140ms" aria-label="Cơ cấu giai đoạn giấc ngủ">
         <div class="section-head">
           <h2 class="section-title">Cơ cấu giai đoạn giấc ngủ</h2>
           <div class="section-sub" id="stagesMeta">—</div>
@@ -1133,13 +1252,13 @@
       </section>
 
       <!-- Expert Sleep Coach -->
-      <section class="glass coach-card" id="coachSection" aria-label="Expert Sleep Coach"></section>
+      <section class="glass lift coach-card reveal" id="coachSection" style="--delay:210ms" aria-label="Expert Sleep Coach"></section>
 
       <!-- Overview KPIs -->
-      <section class="kpi-grid" id="kpiGrid" aria-label="Chỉ số tổng quan"></section>
+      <section class="kpi-grid reveal" id="kpiGrid" style="--delay:280ms" aria-label="Chỉ số tổng quan"></section>
 
       <!-- Trend Chart -->
-      <section class="glass section-card" aria-label="Biểu đồ xu hướng">
+      <section class="glass lift section-card reveal" style="--delay:340ms" aria-label="Biểu đồ xu hướng">
         <div class="section-head">
           <div>
             <h2 class="section-title">Xu hướng giấc ngủ</h2>
@@ -1152,20 +1271,16 @@
           </div>
         </div>
         <div class="chart-wrap">
-          <svg id="trendChart" class="trend-svg" viewBox="0 0 860 250" preserveAspectRatio="none"></svg>
+          <svg id="trendChart" class="trend-svg" viewBox="0 0 860 254" preserveAspectRatio="none"></svg>
         </div>
         <div class="chart-legend">
-          <span class="legend-item">
-            <i class="dot" style="background:#F0D79A"></i> Sleep Score (điểm)
-          </span>
-          <span class="legend-item">
-            <i class="dot" style="background:#5D7EA8"></i> Tổng thời gian ngủ (giờ)
-          </span>
+          <span class="legend-item"><i class="dot" style="background:#F0D79A"></i> Sleep Score (điểm)</span>
+          <span class="legend-item"><i class="dot" style="background:#67B7E1"></i> Tổng thời lượng ngủ (giờ)</span>
         </div>
       </section>
 
       <!-- Sleep Log -->
-      <section class="glass section-card" aria-label="Lịch sử giấc ngủ">
+      <section class="glass section-card reveal" style="--delay:400ms" aria-label="Lịch sử giấc ngủ">
         <div class="section-head">
           <div>
             <h2 class="section-title">Lịch sử giấc ngủ</h2>
@@ -1207,7 +1322,7 @@
       </section>
     </main>
 
-    <footer class="footer" id="footerMeta">OYASUMI TRACKLOG • Celestial Night Telemetry</footer>
+    <footer class="footer" id="footerMeta">OYASUMI TRACKLOG • Celestial Sanctuary Telemetry</footer>
   </div>
 
   <div class="tooltip" id="tooltip" role="status" aria-live="polite"></div>
@@ -1219,26 +1334,243 @@
     let selectedFilter = 'all';
     let selectedSort = 'newest';
 
-    /* Generate lightweight static CSS starfield (36 stars) */
-    function initStarfield() {
-      const container = document.getElementById('starfield');
-      const frag = document.createDocumentFragment();
-      const total = 38;
-      for (let i = 0; i < total; i++) {
-        const s = document.createElement('span');
-        const isGold = i % 7 === 0;
-        const size = isGold ? 2.4 : (i % 3 === 0 ? 2 : 1.3);
-        const x = ((i * 29 + 13) % 97) + 1.5;
-        const y = ((i * 41 + 7) % 88) + 2;
-        const dur = (3.4 + (i % 5) * 1.1).toFixed(1);
-        const opa = isGold ? 0.72 : (0.28 + (i % 4) * 0.14).toFixed(2);
-        s.className = isGold ? 'star gold' : 'star';
-        s.style.cssText = `left:${x}%;top:${y}%;width:${size}px;height:${size}px;--d:${dur}s;--o:${opa};animation-delay:-${(i * 0.7).toFixed(1)}s`;
-        frag.appendChild(s);
+    /* ============================================================
+       AMBIENT SKY CANVAS: 3-LAYER STARS + SPARKLES + SHOOTING STARS
+       ============================================================ */
+    const skyState = {
+      enabled: true,
+      rafId: null,
+      stars: [],
+      shooters: [],
+      nextShooterAt: 0,
+      w: 0,
+      h: 0,
+    };
+
+    function initSkyCanvas() {
+      const canvas = document.getElementById('skyCanvas');
+      const ctx = canvas.getContext('2d');
+      const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const savedPref = localStorage.getItem('oyasumi_sky_fx');
+      skyState.enabled = savedPref !== null ? savedPref === 'on' : !prefersReduced;
+
+      const fxBtn = document.getElementById('fxToggle');
+      const fxLabel = document.getElementById('fxLabel');
+
+      function applyFxUI() {
+        document.body.classList.toggle('fx-off', !skyState.enabled);
+        fxBtn.classList.toggle('active', skyState.enabled);
+        fxBtn.setAttribute('aria-pressed', String(skyState.enabled));
+        fxLabel.textContent = skyState.enabled ? 'Sky FX: On' : 'Sky FX: Off';
       }
-      container.appendChild(frag);
+
+      function buildStars() {
+        const area = skyState.w * skyState.h;
+        const count = Math.max(55, Math.min(135, Math.round(area / 12500)));
+        const stars = [];
+        for (let i = 0; i < count; i++) {
+          const layer = i % 3; // 0: distant, 1: mid, 2: foreground sparkle
+          const isGold = layer === 2 && i % 4 === 0;
+          stars.push({
+            x: Math.random() * skyState.w,
+            y: Math.random() * skyState.h,
+            r: layer === 0 ? 0.7 + Math.random() * 0.5 : layer === 1 ? 1.0 + Math.random() * 0.7 : 1.5 + Math.random() * 0.9,
+            baseAlpha: layer === 0 ? 0.25 : layer === 1 ? 0.48 : 0.78,
+            phase: Math.random() * Math.PI * 2,
+            speed: 0.4 + Math.random() * 1.1,
+            sparkle: layer === 2 && i % 3 === 0,
+            color: isGold ? '#F0D79A' : '#F5F0E9',
+          });
+        }
+        skyState.stars = stars;
+      }
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        skyState.w = window.innerWidth;
+        skyState.h = window.innerHeight;
+        canvas.width = Math.floor(skyState.w * dpr);
+        canvas.height = Math.floor(skyState.h * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildStars();
+        drawFrame(performance.now(), true);
+      }
+
+      function spawnShooter(now) {
+        const startX = skyState.w * (0.2 + Math.random() * 0.7);
+        const startY = skyState.h * (0.04 + Math.random() * 0.28);
+        const angle = (Math.PI / 180) * (24 + Math.random() * 16);
+        const speed = 720 + Math.random() * 320;
+        skyState.shooters.push({
+          x: startX,
+          y: startY,
+          vx: -Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          len: 95 + Math.random() * 75,
+          life: 0,
+          maxLife: 0.65 + Math.random() * 0.35,
+        });
+        skyState.nextShooterAt = now + 4800 + Math.random() * 4800;
+      }
+
+      function drawFourPointSparkle(x, y, size, alpha, color) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        ctx.shadowColor = color;
+        ctx.shadowBlur = 7;
+        ctx.beginPath();
+        const inner = size * 0.24;
+        ctx.moveTo(x, y - size);
+        ctx.lineTo(x + inner, y - inner);
+        ctx.lineTo(x + size, y);
+        ctx.lineTo(x + inner, y + inner);
+        ctx.lineTo(x, y + size);
+        ctx.lineTo(x - inner, y + inner);
+        ctx.lineTo(x - size, y);
+        ctx.lineTo(x - inner, y - inner);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      let lastTime = performance.now();
+
+      function drawFrame(now, staticOnly = false) {
+        const dt = Math.min(0.05, (now - lastTime) / 1000);
+        lastTime = now;
+
+        ctx.clearRect(0, 0, skyState.w, skyState.h);
+
+        // Draw 3-layer stars
+        const t = now * 0.001;
+        for (let i = 0; i < skyState.stars.length; i++) {
+          const st = skyState.stars[i];
+          const tw = staticOnly ? 0.8 : 0.55 + 0.45 * Math.sin(t * st.speed + st.phase);
+          const alpha = st.baseAlpha * tw;
+
+          if (st.sparkle) {
+            drawFourPointSparkle(st.x, st.y, st.r * 2.5, alpha, st.color);
+          } else {
+            ctx.beginPath();
+            ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+            ctx.fillStyle = st.color;
+            ctx.globalAlpha = alpha;
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = 1;
+
+        if (staticOnly || !skyState.enabled) return;
+
+        // Shooting stars (sparse, serene)
+        if (now >= skyState.nextShooterAt && skyState.shooters.length < 1) {
+          spawnShooter(now);
+        }
+
+        for (let i = skyState.shooters.length - 1; i >= 0; i--) {
+          const sh = skyState.shooters[i];
+          sh.life += dt;
+          sh.x += sh.vx * dt;
+          sh.y += sh.vy * dt;
+
+          const p = sh.life / sh.maxLife;
+          if (p >= 1) {
+            skyState.shooters.splice(i, 1);
+            continue;
+          }
+
+          const alpha = Math.sin(p * Math.PI) * 0.88;
+          const speedMag = Math.hypot(sh.vx, sh.vy) || 1;
+          const tailX = sh.x - (sh.vx / speedMag) * sh.len;
+          const tailY = sh.y - (sh.vy / speedMag) * sh.len;
+
+          const grad = ctx.createLinearGradient(sh.x, sh.y, tailX, tailY);
+          grad.addColorStop(0, `rgba(245, 240, 233, ${alpha.toFixed(3)})`);
+          grad.addColorStop(0.35, `rgba(240, 215, 154, ${(alpha * 0.65).toFixed(3)})`);
+          grad.addColorStop(1, 'rgba(240, 215, 154, 0)');
+
+          ctx.save();
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 1.6;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(sh.x, sh.y);
+          ctx.lineTo(tailX, tailY);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(sh.x, sh.y, 1.8, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(245, 240, 233, ${alpha.toFixed(3)})`;
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      function loop(now) {
+        if (!skyState.enabled) {
+          skyState.rafId = null;
+          return;
+        }
+        drawFrame(now, false);
+        skyState.rafId = requestAnimationFrame(loop);
+      }
+
+      function startLoop() {
+        if (skyState.rafId) cancelAnimationFrame(skyState.rafId);
+        skyState.nextShooterAt = performance.now() + 2600;
+        lastTime = performance.now();
+        skyState.rafId = requestAnimationFrame(loop);
+      }
+
+      fxBtn.addEventListener('click', () => {
+        skyState.enabled = !skyState.enabled;
+        localStorage.setItem('oyasumi_sky_fx', skyState.enabled ? 'on' : 'off');
+        applyFxUI();
+        if (skyState.enabled) {
+          startLoop();
+        } else {
+          if (skyState.rafId) cancelAnimationFrame(skyState.rafId);
+          skyState.rafId = null;
+          skyState.shooters = [];
+          drawFrame(performance.now(), true);
+        }
+      });
+
+      // Subtle desktop mouse parallax for aurora layer
+      const aurora = document.getElementById('auroraLayer');
+      if (window.matchMedia('(pointer: fine)').matches) {
+        window.addEventListener(
+          'mousemove',
+          (e) => {
+            if (!skyState.enabled) return;
+            const nx = (e.clientX / window.innerWidth - 0.5) * 18;
+            const ny = (e.clientY / window.innerHeight - 0.5) * 12;
+            aurora.style.marginLeft = `${nx.toFixed(1)}px`;
+            aurora.style.marginTop = `${ny.toFixed(1)}px`;
+          },
+          { passive: true }
+        );
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden && skyState.rafId) {
+          cancelAnimationFrame(skyState.rafId);
+          skyState.rafId = null;
+        } else if (!document.hidden && skyState.enabled && !skyState.rafId) {
+          startLoop();
+        }
+      });
+
+      window.addEventListener('resize', resize, { passive: true });
+      applyFxUI();
+      resize();
+      if (skyState.enabled) startLoop();
     }
 
+    /* ============================================================
+       DATA FORMATTING HELPERS
+       ============================================================ */
     function fmtDuration(mins) {
       if (mins === null || mins === undefined || isNaN(mins)) return '—';
       const total = Math.max(0, Math.round(Number(mins)));
@@ -1270,16 +1602,45 @@
         .replace(/"/g, '&quot;');
     }
 
+    function parseBedtimeOffset(hhmm) {
+      if (!hhmm || typeof hhmm !== 'string') return null;
+      const m = hhmm.trim().match(/^(\d{1,2}):(\d{2})/);
+      if (!m) return null;
+      const h = Number(m[1]);
+      const min = Number(m[2]);
+      if (isNaN(h) || isNaN(min)) return null;
+      const minsFromMidnight = h * 60 + min;
+      return minsFromMidnight >= 18 * 60 ? minsFromMidnight - 18 * 60 : minsFromMidnight + 6 * 60;
+    }
+
+    function fmtOffsetClock(offsetMins) {
+      if (offsetMins === null || offsetMins === undefined || isNaN(offsetMins)) return '—';
+      const total = ((Math.round(offsetMins) + 18 * 60) % (24 * 60) + 24 * 60) % (24 * 60);
+      const h = Math.floor(total / 60);
+      const m = total % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function getScoreTheme(score, totalMin) {
+      if ((score !== null && score < 65) || (totalMin != null && Number(totalMin) < 360)) {
+        return { stroke: '#F0A6B8', glow: 'rgba(240, 166, 184, 0.55)', text: '#F7B8C6' };
+      }
+      if (score !== null && score >= 80) {
+        return { stroke: '#F0D79A', glow: 'rgba(240, 215, 154, 0.62)', text: '#F0D79A' };
+      }
+      return { stroke: '#67B7E1', glow: 'rgba(103, 183, 225, 0.52)', text: '#B4E0F8' };
+    }
+
     function getNightTags(rec) {
       const tags = [];
-      if (rec.sleepScore !== null && rec.sleepScore !== undefined && Number(rec.sleepScore) >= 80) {
-        tags.push('<span class="tag tag-gold">★ Đủ giấc</span>');
+      if (rec.sleepScore != null && Number(rec.sleepScore) >= 80) {
+        tags.push('<span class="tag tag-gold">★ Phục hồi tốt</span>');
       }
-      if (rec.totalMinutes !== null && rec.totalMinutes !== undefined && Number(rec.totalMinutes) < 360) {
+      if (rec.totalMinutes != null && Number(rec.totalMinutes) < 360) {
         tags.push('<span class="tag tag-alert">Ngủ ít &lt; 6h</span>');
       }
       if (tags.length === 0) {
-        tags.push('<span class="tag tag-calm">Ổn định</span>');
+        tags.push('<span class="tag tag-sapphire">Tạm ổn</span>');
       }
       return tags.join('');
     }
@@ -1294,11 +1655,14 @@
       return allRecords.slice(0, selectedRangeDays);
     }
 
+    /* ============================================================
+       RENDERERS
+       ============================================================ */
     function renderEmptyState() {
       document.getElementById('latestText').textContent = 'Chưa có dữ liệu';
       document.getElementById('mainContent').innerHTML = `
         <section class="glass empty-state">
-          <svg width="44" height="44" viewBox="0 0 24 24" fill="none">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
             <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z"
               fill="rgba(240,215,154,0.22)" stroke="#F0D79A" stroke-width="1.3" stroke-linejoin="round" />
           </svg>
@@ -1315,10 +1679,10 @@
       if (!rec) return;
 
       const score = rec.sleepScore != null ? Math.max(0, Math.min(100, Number(rec.sleepScore))) : null;
-      const radius = 66;
+      const radius = 64;
       const circumference = 2 * Math.PI * radius;
       const offset = score !== null ? circumference * (1 - score / 100) : circumference;
-      const ringColor = score !== null && score >= 80 ? '#F0D79A' : '#5D7EA8';
+      const theme = getScoreTheme(score, rec.totalMinutes);
 
       const windowText =
         rec.sleepStart || rec.sleepEnd ? `${rec.sleepStart || '--:--'} – ${rec.sleepEnd || '--:--'}` : '—';
@@ -1343,19 +1707,48 @@
         </div>
 
         <div class="hero-grid">
-          <div class="score-ring-wrap">
-            <svg class="score-ring-svg" viewBox="0 0 156 156">
-              <circle class="score-ring-track" cx="78" cy="78" r="${radius}" />
+          <div class="lunar-stage">
+            <svg class="lunar-orbit-svg" viewBox="0 0 214 214" aria-hidden="true">
+              <defs>
+                <filter id="moonGlow" x="-50%" y="-50%" width="200%" height="200%">
+                  <feGaussianBlur stdDeviation="2.6" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+              <!-- Outer Orbit CW -->
+              <g class="orbit-ring-cw">
+                <circle cx="107" cy="107" r="101" fill="none" stroke="rgba(224,198,143,0.22)" stroke-width="0.9" stroke-dasharray="3 5" />
+                <circle cx="107" cy="6" r="4.2" fill="#F0D79A" filter="url(#moonGlow)" />
+                <circle cx="208" cy="107" r="2.2" fill="#D9C8C2" opacity="0.7" />
+                <path d="M107 205 a3.2 3.2 0 1 0 0 6 a2.4 3.2 0 1 1 0 -6 Z" fill="#F0D79A" opacity="0.85" />
+              </g>
+              <!-- Middle Orbit CCW -->
+              <g class="orbit-ring-ccw">
+                <circle cx="107" cy="107" r="88" fill="none" stroke="rgba(103,183,225,0.2)" stroke-width="0.8" />
+                <circle cx="19" cy="107" r="3" fill="#67B7E1" opacity="0.85" />
+                <circle cx="169" cy="45" r="2" fill="#F5F0E9" opacity="0.8" />
+              </g>
+            </svg>
+
+            <svg class="score-ring-svg" viewBox="0 0 152 152" style="filter:drop-shadow(0 0 10px ${theme.glow})">
+              <circle class="score-ring-track" cx="76" cy="76" r="${radius}" />
               <circle
                 class="score-ring-progress"
-                cx="78" cy="78" r="${radius}"
-                stroke="${ringColor}"
+                cx="76" cy="76" r="${radius}"
+                stroke="${theme.stroke}"
                 stroke-dasharray="${circumference.toFixed(1)}"
                 stroke-dashoffset="${offset.toFixed(1)}"
               />
             </svg>
+
             <div class="score-ring-center">
-              <div class="score-value" style="color:${ringColor}">${score !== null ? score : '—'}</div>
+              <svg class="score-moon-mini" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M20.5 14.5A8.5 8.5 0 0 1 9.5 3.5a8.5 8.5 0 1 0 11 11Z" fill="${theme.stroke}" />
+              </svg>
+              <div class="score-value" style="color:${theme.text}">${score !== null ? score : '—'}</div>
               <div class="score-label">Sleep Score</div>
             </div>
           </div>
@@ -1408,10 +1801,10 @@
       document.getElementById('stagesMeta').textContent = `Đêm ${rec.date} • Tổng ${fmtDuration(deep + light + rem)} ngủ + ${awake}m thức`;
 
       const items = [
-        { name: 'Deep', mins: deep, pct: (deep / sum) * 100, bg: 'linear-gradient(90deg, #254A7A, #5D7EA8)', dot: '#5D7EA8' },
-        { name: 'Light', mins: light, pct: (light / sum) * 100, bg: '#4A88E8', dot: '#4A88E8' },
-        { name: 'REM', mins: rem, pct: (rem / sum) * 100, bg: '#F0D79A', dot: '#F0D79A' },
-        { name: 'Awake', mins: awake, pct: (awake / sum) * 100, bg: 'rgba(255,255,255,0.24)', dot: 'rgba(255,255,255,0.45)' },
+        { name: 'Deep', mins: deep, pct: (deep / sum) * 100, bg: 'linear-gradient(90deg, #3C507D, #6787C2)', dot: '#6787C2' },
+        { name: 'Light', mins: light, pct: (light / sum) * 100, bg: '#4D8CE8', dot: '#4D8CE8' },
+        { name: 'REM', mins: rem, pct: (rem / sum) * 100, bg: 'linear-gradient(90deg, #E0C68F, #F0D79A)', dot: '#F0D79A' },
+        { name: 'Awake', mins: awake, pct: (awake / sum) * 100, bg: 'rgba(245,240,233,0.24)', dot: 'rgba(245,240,233,0.5)' },
       ];
 
       document.getElementById('stagesBar').innerHTML = items
@@ -1434,26 +1827,6 @@
         .join('');
     }
 
-    function parseBedtimeOffset(hhmm) {
-      if (!hhmm || typeof hhmm !== 'string') return null;
-      const m = hhmm.trim().match(/^(\d{1,2}):(\d{2})/);
-      if (!m) return null;
-      const h = Number(m[1]);
-      const min = Number(m[2]);
-      if (isNaN(h) || isNaN(min)) return null;
-      // Quy đổi từ mốc 18:00 (18:00 = 0, 00:00 = 360, 02:00 = 480)
-      let minsFromMidnight = h * 60 + min;
-      return minsFromMidnight >= 18 * 60 ? minsFromMidnight - 18 * 60 : minsFromMidnight + 6 * 60;
-    }
-
-    function fmtOffsetClock(offsetMins) {
-      if (offsetMins === null || offsetMins === undefined || isNaN(offsetMins)) return '—';
-      const total = ((Math.round(offsetMins) + 18 * 60) % (24 * 60) + 24 * 60) % (24 * 60);
-      const h = Math.floor(total / 60);
-      const m = total % 60;
-      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
-    }
-
     function renderCoach() {
       const box = document.getElementById('coachSection');
       if (!box || !allRecords.length) return;
@@ -1464,38 +1837,32 @@
       const totalMin = Number(rec.totalMinutes || 0);
       const deepMin = Number(rec.deepMinutes || 0);
       const remMin = Number(rec.remMinutes || 0);
-      const lightMin = Number(rec.lightMinutes || 0);
       const awakeMin = Number(rec.awakeMinutes || 0);
 
-      // 1. Verdict classification
       let verdictLabel = 'Tạm ổn';
-      let verdictClass = 'tag-calm';
+      let verdictClass = 'tag-sapphire';
       let verdictSummary = '';
       if ((score !== null && score < 65) || totalMin < 360) {
         verdictLabel = 'Thiếu ngủ / Báo động';
         verdictClass = 'tag-alert';
         verdictSummary =
           totalMin < 360
-            ? `Đêm ${rec.date} bạn chỉ ngủ ${fmtDuration(totalMin)} (dưới ngưỡng tối thiểu 6 giờ). Cơ thể chưa đủ chu kỳ phục hồi sâu.`
+            ? `Đêm ${rec.date} bạn chỉ ngủ ${fmtDuration(totalMin)} (dưới ngưỡng 6 giờ). Cơ thể chưa đủ chu kỳ phục hồi sâu.`
             : `Điểm giấc ngủ đêm ${rec.date} đạt ${score} — chất lượng hồi phục thấp hơn ngưỡng tối ưu.`;
       } else if (score !== null && score >= 80) {
         verdictLabel = 'Phục hồi tốt';
         verdictClass = 'tag-gold';
         verdictSummary = `Đêm ${rec.date} đạt ${score} điểm với ${fmtDuration(totalMin)} ngủ — nhịp hồi phục thể chất và thần kinh rất tích cực.`;
       } else {
-        verdictSummary = `Đêm ${rec.date} ở mức tạm ổn (${score ?? '—'} điểm, ${fmtDuration(totalMin)}). Chỉ cần tối ưu thêm giờ lên giường hoặc độ sâu giấc ngủ.`;
+        verdictSummary = `Đêm ${rec.date} ở mức tạm ổn (${score ?? '—'} điểm, ${fmtDuration(totalMin)}). Tối ưu thêm giờ lên giường sẽ đẩy chất lượng lên ngưỡng vàng.`;
       }
 
-      // 2. Metric A: Sleep Debt (7 đêm gần nhất tính từ đêm đang chọn)
       const window7 = allRecords.slice(idx, idx + 7);
-      const targetPerNight = 450; // 7h30
-      const debtDiff = window7.reduce((s, r) => s + Number(r.totalMinutes || 0), 0) - targetPerNight * window7.length;
+      const debtDiff = window7.reduce((s, r) => s + Number(r.totalMinutes || 0), 0) - 450 * window7.length;
       const isDebt = debtDiff < 0;
       const debtAbs = Math.abs(debtDiff);
       const debtValText = isDebt ? `Nợ ngủ ${fmtDuration(debtAbs)}` : `Dư hồi phục +${fmtDuration(debtAbs)}`;
-      const debtSubText = `So với chuẩn 7h30 × ${window7.length} đêm gần nhất`;
 
-      // 3. Metric B: REM + Deep Ratio
       const restRatio = totalMin > 0 ? Math.round(((deepMin + remMin) / totalMin) * 100) : 0;
       const restNote =
         restRatio >= 40
@@ -1504,18 +1871,16 @@
             ? 'Mức cân bằng chấp nhận được'
             : 'Tỷ lệ Deep + REM còn mỏng';
 
-      // 4. Metric C: Midpoint / Giờ đi ngủ
       const bedOff = parseBedtimeOffset(rec.sleepStart);
       const midClock = bedOff !== null ? fmtOffsetClock(bedOff + totalMin / 2) : '—';
-      const isVeryLate = bedOff !== null && bedOff > 8 * 60; // sau 02:00
-      const isLate = bedOff !== null && bedOff > 7.5 * 60; // sau 01:30
+      const isVeryLate = bedOff !== null && bedOff > 8 * 60;
+      const isLate = bedOff !== null && bedOff > 7.5 * 60;
       const bedNote = isVeryLate
         ? 'Cảnh báo: đi ngủ rất muộn (sau 02:00)'
         : isLate
           ? 'Lưu ý: đi ngủ muộn (sau 01:30)'
-          : `Giờ ngủ ${rec.sleepStart || '--:--'} • Trung điểm hợp lý`;
+          : `Giờ ngủ ${rec.sleepStart || '--:--'} • Khung giờ hợp lý`;
 
-      // 5. 4 Pillars (tính trên toàn bộ chuỗi dữ liệu hiện có)
       const nAll = allRecords.length;
       const shortNights = allRecords.filter((r) => Number(r.totalMinutes || 0) < 360).length;
       const avgAllMins = Math.round(allRecords.reduce((s, r) => s + Number(r.totalMinutes || 0), 0) / nAll);
@@ -1530,7 +1895,6 @@
       const pLightAll = Math.round((sumLight / sumStagesAll) * 100);
       const pAwakeAll = Math.round((sumAwake / sumStagesAll) * 100);
 
-      // RHR & stability
       const rhrAll = allRecords.filter((r) => r.restingHr != null);
       const avgRhrAll = rhrAll.length
         ? Math.round(rhrAll.reduce((s, r) => s + Number(r.restingHr), 0) / rhrAll.length)
@@ -1544,7 +1908,7 @@
           diffRhr >= 3
             ? ` Đêm đang chọn cao hơn nền +${diffRhr} bpm (dấu hiệu cơ thể còn căng hoặc hồi phục chưa hết).`
             : diffRhr <= -2
-              ? ` Đêm đang chọn thấp hơn nền ${diffRhr} bpm (hệ thần kinh phó giao cảm hồi phục tốt).`
+              ? ` Đêm đang chọn thấp hơn nền ${diffRhr} bpm (hệ thần kinh hồi phục tốt).`
               : ` Đêm đang chọn (${rec.restingHr} bpm) bám sát nền ổn định.`;
       }
       if (rhrShort.length >= 2 && rhrGood.length >= 2) {
@@ -1555,7 +1919,6 @@
         }
       }
 
-      // Bedtime regularity
       const bedOffsets = allRecords
         .map((r) => ({ date: r.date, start: r.sleepStart, off: parseBedtimeOffset(r.sleepStart) }))
         .filter((x) => x.off !== null);
@@ -1571,43 +1934,42 @@
             : bedSpread <= 120
               ? 'dao động vừa phải'
               : 'lệch pha khá lớn (social jetlag)';
-        regInsight = `Giờ lên giường sớm nhất ${earliest.start} (${fmtShortDate(earliest.date)}), muộn nhất ${latestBed.start} (${fmtShortDate(latestBed.date)}) — biên độ lệch ${fmtDuration(bedSpread)} (${regLabel}).`;
+        regInsight = `Sớm nhất ${earliest.start} (${fmtShortDate(earliest.date)}), muộn nhất ${latestBed.start} (${fmtShortDate(latestBed.date)}) — biên độ lệch ${fmtDuration(bedSpread)} (${regLabel}).`;
       }
 
-      // 6. Actionable Advice (3–4 concise items)
       const advice = [];
       if (isLate || (bedOff !== null && bedOff > 6.5 * 60)) {
         const targetClock = fmtOffsetClock(bedOff - 40);
         advice.push(
-          `<strong>Tối nay:</strong> Kéo giờ lên giường sớm hơn ~35–45 phút (mục tiêu quanh <strong>${targetClock}</strong>) để giảm lệch nhịp sinh học.`
+          `<strong>Tối nay:</strong> Kéo giờ lên giường sớm hơn 35–45 phút (mục tiêu quanh <strong>${targetClock}</strong>) để giảm lệch nhịp sinh học.`
         );
       } else if (isDebt && debtAbs >= 90) {
         advice.push(
-          `<strong>Tối nay:</strong> Ưu tiên ngủ sớm thêm 30–45 phút để trả dần khoản nợ ngủ ${fmtDuration(debtAbs)} trong 7 ngày qua.`
+          `<strong>Tối nay:</strong> Ưu tiên lên giường sớm thêm 30–45 phút để trả dần khoản nợ ngủ ${fmtDuration(debtAbs)} trong 7 ngày gần nhất.`
         );
       } else {
         advice.push(
-          `<strong>Tối nay:</strong> Giữ nguyên khung giờ lên giường quanh <strong>${rec.sleepStart || '23:00'}</strong> để khóa nhịp sinh học ổn định.`
+          `<strong>Tối nay:</strong> Giữ khung giờ lên giường quanh <strong>${rec.sleepStart || '23:00'}</strong> để khóa nhịp sinh học ổn định.`
         );
       }
 
       if (awakeMin >= 20 || restRatio < 32) {
         advice.push(
-          '<strong>Cữ tối:</strong> Dừng caffeine trước giờ ngủ tối thiểu 8 tiếng, tắt màn hình sáng 45 phút trước khi nằm và giữ phòng mát, tối.'
+          '<strong>Cữ tối:</strong> Dừng caffeine trước giờ ngủ tối thiểu 8 tiếng, hạ ánh sáng màn hình 45 phút trước khi nằm và giữ phòng mát, tối.'
         );
       } else {
         advice.push(
-          '<strong>Giữ chất lượng ngủ sâu:</strong> Duy trì thói quen hạ nhiệt 20–30 phút trước khi ngủ (đọc sách, thở chậm 4-7-8) và tránh ăn no sát giờ nằm.'
+          '<strong>Giữ chất lượng ngủ sâu:</strong> Dành 20–30 phút hạ nhiệt trước khi ngủ (đọc sách, thở chậm) và tránh ăn no sát giờ nằm.'
         );
       }
 
       if (totalMin < 360 || (rec.restingHr != null && avgRhrAll != null && Number(rec.restingHr) - avgRhrAll >= 3)) {
         advice.push(
-          '<strong>Nhịp vận động hôm nay:</strong> Tránh tập cường độ cao sát tối; ưu tiên đi bộ nhẹ hoặc giãn cơ để RHR hạ nhanh vào đêm nay.'
+          '<strong>Nhịp vận động hôm nay:</strong> Giảm cường độ tập nặng sát tối; ưu tiên đi bộ nhẹ hoặc giãn cơ để RHR hạ êm vào đêm nay.'
         );
       } else if (bedSpread > 120) {
         advice.push(
-          '<strong>Ổn định đồng hồ sinh học:</strong> Cố định giờ thức dậy chênh lệch không quá 45 phút kể cả cuối tuần để giảm mệt mỏi ban ngày.'
+          '<strong>Ổn định đồng hồ sinh học:</strong> Giữ giờ thức dậy chênh lệch không quá 45 phút kể cả cuối tuần để giảm mệt mỏi ban ngày.'
         );
       }
 
@@ -1615,7 +1977,7 @@
         <div class="coach-header">
           <div>
             <h2 class="section-title">Expert Sleep Coach</h2>
-            <div class="section-sub">Nhận xét tức thì cho đêm ${rec.date} &amp; phân tích ${nAll} đêm dữ liệu thật</div>
+            <div class="section-sub">Nhận xét tức thì cho đêm ${rec.date} • Phân tích ${nAll} đêm dữ liệu thật</div>
           </div>
           <span class="tag ${verdictClass}">${verdictLabel}</span>
         </div>
@@ -1628,7 +1990,7 @@
           <div class="coach-metric">
             <div class="coach-metric-label">Sleep Debt (7 ngày)</div>
             <div class="coach-metric-val ${isDebt ? 'alert' : 'gold'}">${debtValText}</div>
-            <div class="coach-metric-sub">${debtSubText}</div>
+            <div class="coach-metric-sub">Chuẩn 7h30 × ${window7.length} đêm gần nhất</div>
           </div>
           <div class="coach-metric">
             <div class="coach-metric-label">REM + Deep Ratio</div>
@@ -1645,7 +2007,7 @@
         <div class="pillars-grid">
           <div class="pillar-box">
             <div class="pillar-title">1. Thời lượng &amp; Nợ ngủ</div>
-            <div class="pillar-body">Trung bình đạt <strong>${fmtDuration(avgAllMins)}</strong>/đêm; có <strong>${shortNights}/${nAll}</strong> đêm ngủ ngắn (&lt;6h). ${shortNights > 0 ? 'Giảm dần các đêm dưới 6 giờ sẽ kéo Sleep Score tăng rõ rệt nhất.' : 'Không có đêm nào dưới 6 giờ — nền thời lượng rất tốt.'}</div>
+            <div class="pillar-body">Trung bình <strong>${fmtDuration(avgAllMins)}</strong>/đêm; có <strong>${shortNights}/${nAll}</strong> đêm ngủ ngắn (&lt;6h). ${shortNights > 0 ? 'Giảm dần các đêm dưới 6 giờ sẽ kéo Sleep Score tăng rõ rệt nhất.' : 'Không có đêm nào dưới 6 giờ — nền thời lượng rất vững.'}</div>
           </div>
           <div class="pillar-box">
             <div class="pillar-title">2. Cấu trúc giai đoạn</div>
@@ -1666,7 +2028,7 @@
           <ul class="coach-advice-list">
             ${advice.slice(0, 4).map((item) => `<li>${item}</li>`).join('')}
           </ul>
-          <p class="coach-disclaimer">Lưu ý: Đây là phân tích tham khảo tự động từ dữ liệu đồng hồ Garmin, không thay thế tư vấn y tế chuyên môn nếu tình trạng mất ngủ kéo dài hoặc có triệu chứng bất thường.</p>
+          <p class="coach-disclaimer">Lưu ý: Đây là phân tích tham khảo tự động từ dữ liệu đồng hồ Garmin, không thay thế tư vấn y tế chuyên môn nếu mất ngủ kéo dài hoặc có triệu chứng bất thường.</p>
         </div>
       `;
     }
@@ -1694,22 +2056,22 @@
         : null;
 
       document.getElementById('kpiGrid').innerHTML = `
-        <article class="glass kpi-card">
+        <article class="glass lift kpi-card">
           <div class="kpi-kicker">Điểm trung bình</div>
           <div class="kpi-num ${avgScore != null && avgScore >= 80 ? 'gold' : ''}">${avgScore ?? '—'}</div>
           <div class="kpi-meta">${rangeLabel}</div>
         </article>
-        <article class="glass kpi-card">
+        <article class="glass lift kpi-card">
           <div class="kpi-kicker">Ngủ trung bình</div>
           <div class="kpi-num">${fmtDuration(avgMins)}</div>
           <div class="kpi-meta">${avgMins != null ? `${avgMins} phút / đêm` : '—'}</div>
         </article>
-        <article class="glass kpi-card">
+        <article class="glass lift kpi-card">
           <div class="kpi-kicker">Nhịp tim nghỉ TB</div>
-          <div class="kpi-num">${avgRhr != null ? `${avgRhr} <span style="font-size:0.52em;font-family:var(--font-sans);color:var(--text-sub)">bpm</span>` : '—'}</div>
+          <div class="kpi-num">${avgRhr != null ? `${avgRhr} <span style="font-size:0.5em;font-family:var(--font-sans);color:var(--text-sub)">bpm</span>` : '—'}</div>
           <div class="kpi-meta">Resting HR (${validRhr.length} đêm)</div>
         </article>
-        <article class="glass kpi-card">
+        <article class="glass lift kpi-card">
           <div class="kpi-kicker">Đêm tốt nhất</div>
           <div class="kpi-num gold">${best ? `★ ${best.sleepScore}` : '—'}</div>
           <div class="kpi-meta">${best ? `${fmtShortDate(best.date)} • ${fmtDuration(best.totalMinutes)}` : '—'}</div>
@@ -1770,7 +2132,7 @@
         return;
       }
 
-      const W = 860, H = 250;
+      const W = 860, H = 254;
       const padL = 40, padR = 42, padT = 20, padB = 32;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
@@ -1790,32 +2152,29 @@
             <stop offset="100%" stop-color="#F0D79A" stop-opacity="0.01" />
           </linearGradient>
           <linearGradient id="durBarGrad" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#5D7EA8" stop-opacity="0.48" />
-            <stop offset="100%" stop-color="#254A7A" stop-opacity="0.12" />
+            <stop offset="0%" stop-color="#67B7E1" stop-opacity="0.44" />
+            <stop offset="100%" stop-color="#3C507D" stop-opacity="0.12" />
           </linearGradient>
         </defs>
       `;
 
-      // Horizontal gridlines for Score (left axis) & Hours (right axis)
       [20, 40, 60, 80, 100].forEach((gv) => {
         const y = yScore(gv);
         const is80 = gv === 80;
         html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}"
-          stroke="${is80 ? 'rgba(240,215,154,0.35)' : 'rgba(199,210,224,0.1)'}"
+          stroke="${is80 ? 'rgba(240,215,154,0.36)' : 'rgba(217,200,194,0.1)'}"
           stroke-dasharray="${is80 ? '5 5' : 'none'}" stroke-width="1" />`;
-        html += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="rgba(199,210,224,0.62)">${gv}</text>`;
+        html += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="rgba(217,200,194,0.68)">${gv}</text>`;
       });
 
-      const hourTicks = [0, 3, 6, 9];
-      hourTicks.forEach((h) => {
+      [0, 3, 6, 9].forEach((h) => {
         if (h * 60 > maxMins) return;
         const y = yMins(h * 60);
-        html += `<text x="${W - padR + 8}" y="${y + 4}" text-anchor="start" font-size="10" fill="rgba(93,126,168,0.85)">${h}h</text>`;
+        html += `<text x="${W - padR + 8}" y="${y + 4}" text-anchor="start" font-size="10" fill="rgba(103,183,225,0.85)">${h}h</text>`;
       });
 
-      // Duration soft bars
       const slotW = plotW / Math.max(1, ordered.length);
-      const barW = Math.max(6, Math.min(26, slotW * 0.45));
+      const barW = Math.max(6, Math.min(26, slotW * 0.44));
       ordered.forEach((r, i) => {
         const x = xFor(i) - barW / 2;
         const y = yMins(r.totalMinutes || 0);
@@ -1823,7 +2182,6 @@
         html += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="4" fill="url(#durBarGrad)" />`;
       });
 
-      // Smooth Score curve + area
       const scorePts = ordered
         .map((r, i) => (r.sleepScore != null ? { x: xFor(i), y: yScore(r.sleepScore), rec: r } : null))
         .filter(Boolean);
@@ -1835,23 +2193,21 @@
         html += `<path d="${curveD}" fill="none" stroke="#F0D79A" stroke-width="2.4" stroke-linecap="round" />`;
       }
 
-      // X-axis date labels
       const step = Math.max(1, Math.ceil(ordered.length / 8));
       ordered.forEach((r, i) => {
         if (i % step === 0 || i === ordered.length - 1) {
-          html += `<text x="${xFor(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="rgba(199,210,224,0.65)">${fmtShortDate(r.date)}</text>`;
+          html += `<text x="${xFor(i).toFixed(1)}" y="${H - 8}" text-anchor="middle" font-size="10" fill="rgba(217,200,194,0.68)">${fmtShortDate(r.date)}</text>`;
         }
       });
 
-      // Interactive dots + wide hit targets
       ordered.forEach((r, i) => {
         const cx = xFor(i);
         const cy = r.sleepScore != null ? yScore(r.sleepScore) : yMins(r.totalMinutes || 0);
         const isSel = r.date === selectedDate;
-        const isHigh = r.sleepScore != null && Number(r.sleepScore) >= 80;
+        const theme = getScoreTheme(r.sleepScore, r.totalMinutes);
         if (r.sleepScore != null) {
           html += `<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${isSel ? 6 : 4}"
-            fill="${isHigh ? '#F0D79A' : '#5D7EA8'}" stroke="#0A1026" stroke-width="1.8" />`;
+            fill="${theme.stroke}" stroke="#0A1026" stroke-width="1.8" />`;
         }
         html += `<rect class="chart-hit" data-idx="${i}" x="${(cx - Math.max(12, slotW / 2)).toFixed(1)}" y="${padT}" width="${Math.max(24, slotW).toFixed(1)}" height="${plotH}" fill="transparent" style="cursor:pointer" />`;
       });
@@ -1890,7 +2246,7 @@
 
     function renderLog() {
       const list = getFilteredSortedLog();
-      document.getElementById('logCount').textContent = `${list.length} đêm • Chạm để xem chi tiết ở đầu trang`;
+      document.getElementById('logCount').textContent = `${list.length} đêm • Chạm vào một đêm để xem chi tiết`;
 
       const tbody = document.getElementById('logTableBody');
       const cards = document.getElementById('logCards');
@@ -1910,7 +2266,9 @@
           const scoreBadge =
             r.sleepScore != null && Number(r.sleepScore) >= 80
               ? `<span class="tag tag-gold">★ ${r.sleepScore}</span>`
-              : `<span class="tag tag-calm">${r.sleepScore ?? '—'}</span>`;
+              : r.sleepScore != null && Number(r.sleepScore) < 65
+                ? `<span class="tag tag-alert">${r.sleepScore}</span>`
+                : `<span class="tag tag-sapphire">${r.sleepScore ?? '—'}</span>`;
           const shortWarn =
             r.totalMinutes != null && Number(r.totalMinutes) < 360
               ? ' <span class="tag tag-alert">&lt;6h</span>'
@@ -1920,7 +2278,7 @@
             <tr class="${isSel ? 'selected' : ''}" data-date="${esc(r.date)}">
               <td class="td-date">${esc(r.date)}</td>
               <td>${scoreBadge}</td>
-              <td><strong style="color:var(--text-main)">${fmtDuration(r.totalMinutes)}</strong>${shortWarn}</td>
+              <td><strong style="color:var(--swan)">${fmtDuration(r.totalMinutes)}</strong>${shortWarn}</td>
               <td>${windowText}</td>
               <td>${r.deepMinutes ?? 0}m / ${r.lightMinutes ?? 0}m / ${r.remMinutes ?? 0}m</td>
               <td>${hrText}</td>
@@ -1939,7 +2297,9 @@
           const scoreBadge =
             r.sleepScore != null && Number(r.sleepScore) >= 80
               ? `<span class="tag tag-gold">★ ${r.sleepScore}</span>`
-              : `<span class="tag tag-calm">${r.sleepScore ?? '—'}</span>`;
+              : r.sleepScore != null && Number(r.sleepScore) < 65
+                ? `<span class="tag tag-alert">${r.sleepScore}</span>`
+                : `<span class="tag tag-sapphire">${r.sleepScore ?? '—'}</span>`;
           const shortBadge =
             r.totalMinutes != null && Number(r.totalMinutes) < 360
               ? `<span class="tag tag-alert">&lt; 6h</span>`
@@ -2015,7 +2375,7 @@
     }
 
     async function init() {
-      initStarfield();
+      initSkyCanvas();
 
       let payload = { updatedAt: null, records: [] };
       try {
