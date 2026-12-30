@@ -541,6 +541,151 @@
       font-weight: 400;
     }
 
+    /* Expert Sleep Coach */
+    .coach-card {
+      padding: 22px 24px;
+      margin-bottom: 18px;
+      background:
+        radial-gradient(520px 220px at 95% 0%, rgba(212, 176, 106, 0.12) 0%, transparent 65%),
+        var(--glass-bg);
+    }
+
+    .coach-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .coach-verdict-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: rgba(10, 16, 38, 0.48);
+      border: 1px solid rgba(212, 176, 106, 0.22);
+      margin-bottom: 14px;
+    }
+
+    .coach-verdict-text {
+      font-size: 13.5px;
+      color: var(--text-main);
+      line-height: 1.55;
+    }
+
+    .coach-tri {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .coach-metric {
+      background: rgba(10, 16, 38, 0.4);
+      border: 1px solid rgba(199, 210, 224, 0.12);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+    }
+
+    .coach-metric-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    .coach-metric-val {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+    }
+
+    .coach-metric-val.gold { color: var(--gold-soft); }
+    .coach-metric-val.alert { color: var(--alert-text); }
+
+    .coach-metric-sub {
+      font-size: 11.5px;
+      color: var(--text-sub);
+      margin-top: 3px;
+    }
+
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .pillar-box {
+      background: rgba(10, 16, 38, 0.36);
+      border: 1px solid rgba(212, 176, 106, 0.15);
+      border-radius: var(--radius-sm);
+      padding: 13px 15px;
+    }
+
+    .pillar-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gold-soft);
+      letter-spacing: 0.03em;
+      margin-bottom: 5px;
+    }
+
+    .pillar-body {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+
+    .coach-advice {
+      background: rgba(212, 176, 106, 0.08);
+      border: 1px solid rgba(212, 176, 106, 0.24);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .coach-advice-title {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold-soft);
+      margin-bottom: 8px;
+    }
+
+    .coach-advice-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .coach-advice-list li {
+      position: relative;
+      padding-left: 16px;
+      font-size: 13px;
+      color: var(--text-main);
+      line-height: 1.5;
+    }
+
+    .coach-advice-list li::before {
+      content: '✦';
+      position: absolute;
+      left: 0;
+      top: 0;
+      color: var(--gold-soft);
+      font-size: 11px;
+    }
+
+    .coach-disclaimer {
+      margin-top: 12px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+      font-style: italic;
+    }
+
     /* Overview KPI Grid */
     .kpi-grid {
       display: grid;
@@ -883,6 +1028,12 @@
       .stages-legend {
         grid-template-columns: repeat(2, minmax(0, 1fr));
       }
+      .coach-tri {
+        grid-template-columns: 1fr;
+      }
+      .pillars-grid {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media (max-width: 768px) {
@@ -980,6 +1131,9 @@
         <div class="stages-bar" id="stagesBar"></div>
         <div class="stages-legend" id="stagesLegend"></div>
       </section>
+
+      <!-- Expert Sleep Coach -->
+      <section class="glass coach-card" id="coachSection" aria-label="Expert Sleep Coach"></section>
 
       <!-- Overview KPIs -->
       <section class="kpi-grid" id="kpiGrid" aria-label="Chỉ số tổng quan"></section>
@@ -1278,6 +1432,243 @@
         `
         )
         .join('');
+    }
+
+    function parseBedtimeOffset(hhmm) {
+      if (!hhmm || typeof hhmm !== 'string') return null;
+      const m = hhmm.trim().match(/^(\d{1,2}):(\d{2})/);
+      if (!m) return null;
+      const h = Number(m[1]);
+      const min = Number(m[2]);
+      if (isNaN(h) || isNaN(min)) return null;
+      // Quy đổi từ mốc 18:00 (18:00 = 0, 00:00 = 360, 02:00 = 480)
+      let minsFromMidnight = h * 60 + min;
+      return minsFromMidnight >= 18 * 60 ? minsFromMidnight - 18 * 60 : minsFromMidnight + 6 * 60;
+    }
+
+    function fmtOffsetClock(offsetMins) {
+      if (offsetMins === null || offsetMins === undefined || isNaN(offsetMins)) return '—';
+      const total = ((Math.round(offsetMins) + 18 * 60) % (24 * 60) + 24 * 60) % (24 * 60);
+      const h = Math.floor(total / 60);
+      const m = total % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+    }
+
+    function renderCoach() {
+      const box = document.getElementById('coachSection');
+      if (!box || !allRecords.length) return;
+
+      const idx = getSelectedIndex();
+      const rec = allRecords[idx];
+      const score = rec.sleepScore != null ? Number(rec.sleepScore) : null;
+      const totalMin = Number(rec.totalMinutes || 0);
+      const deepMin = Number(rec.deepMinutes || 0);
+      const remMin = Number(rec.remMinutes || 0);
+      const lightMin = Number(rec.lightMinutes || 0);
+      const awakeMin = Number(rec.awakeMinutes || 0);
+
+      // 1. Verdict classification
+      let verdictLabel = 'Tạm ổn';
+      let verdictClass = 'tag-calm';
+      let verdictSummary = '';
+      if ((score !== null && score < 65) || totalMin < 360) {
+        verdictLabel = 'Thiếu ngủ / Báo động';
+        verdictClass = 'tag-alert';
+        verdictSummary =
+          totalMin < 360
+            ? `Đêm ${rec.date} bạn chỉ ngủ ${fmtDuration(totalMin)} (dưới ngưỡng tối thiểu 6 giờ). Cơ thể chưa đủ chu kỳ phục hồi sâu.`
+            : `Điểm giấc ngủ đêm ${rec.date} đạt ${score} — chất lượng hồi phục thấp hơn ngưỡng tối ưu.`;
+      } else if (score !== null && score >= 80) {
+        verdictLabel = 'Phục hồi tốt';
+        verdictClass = 'tag-gold';
+        verdictSummary = `Đêm ${rec.date} đạt ${score} điểm với ${fmtDuration(totalMin)} ngủ — nhịp hồi phục thể chất và thần kinh rất tích cực.`;
+      } else {
+        verdictSummary = `Đêm ${rec.date} ở mức tạm ổn (${score ?? '—'} điểm, ${fmtDuration(totalMin)}). Chỉ cần tối ưu thêm giờ lên giường hoặc độ sâu giấc ngủ.`;
+      }
+
+      // 2. Metric A: Sleep Debt (7 đêm gần nhất tính từ đêm đang chọn)
+      const window7 = allRecords.slice(idx, idx + 7);
+      const targetPerNight = 450; // 7h30
+      const debtDiff = window7.reduce((s, r) => s + Number(r.totalMinutes || 0), 0) - targetPerNight * window7.length;
+      const isDebt = debtDiff < 0;
+      const debtAbs = Math.abs(debtDiff);
+      const debtValText = isDebt ? `Nợ ngủ ${fmtDuration(debtAbs)}` : `Dư hồi phục +${fmtDuration(debtAbs)}`;
+      const debtSubText = `So với chuẩn 7h30 × ${window7.length} đêm gần nhất`;
+
+      // 3. Metric B: REM + Deep Ratio
+      const restRatio = totalMin > 0 ? Math.round(((deepMin + remMin) / totalMin) * 100) : 0;
+      const restNote =
+        restRatio >= 40
+          ? 'Phục hồi thể chất & trí nhớ tốt'
+          : restRatio >= 30
+            ? 'Mức cân bằng chấp nhận được'
+            : 'Tỷ lệ Deep + REM còn mỏng';
+
+      // 4. Metric C: Midpoint / Giờ đi ngủ
+      const bedOff = parseBedtimeOffset(rec.sleepStart);
+      const midClock = bedOff !== null ? fmtOffsetClock(bedOff + totalMin / 2) : '—';
+      const isVeryLate = bedOff !== null && bedOff > 8 * 60; // sau 02:00
+      const isLate = bedOff !== null && bedOff > 7.5 * 60; // sau 01:30
+      const bedNote = isVeryLate
+        ? 'Cảnh báo: đi ngủ rất muộn (sau 02:00)'
+        : isLate
+          ? 'Lưu ý: đi ngủ muộn (sau 01:30)'
+          : `Giờ ngủ ${rec.sleepStart || '--:--'} • Trung điểm hợp lý`;
+
+      // 5. 4 Pillars (tính trên toàn bộ chuỗi dữ liệu hiện có)
+      const nAll = allRecords.length;
+      const shortNights = allRecords.filter((r) => Number(r.totalMinutes || 0) < 360).length;
+      const avgAllMins = Math.round(allRecords.reduce((s, r) => s + Number(r.totalMinutes || 0), 0) / nAll);
+
+      const sumDeep = allRecords.reduce((s, r) => s + Number(r.deepMinutes || 0), 0);
+      const sumRem = allRecords.reduce((s, r) => s + Number(r.remMinutes || 0), 0);
+      const sumLight = allRecords.reduce((s, r) => s + Number(r.lightMinutes || 0), 0);
+      const sumAwake = allRecords.reduce((s, r) => s + Number(r.awakeMinutes || 0), 0);
+      const sumStagesAll = Math.max(1, sumDeep + sumRem + sumLight + sumAwake);
+      const pDeepAll = Math.round((sumDeep / sumStagesAll) * 100);
+      const pRemAll = Math.round((sumRem / sumStagesAll) * 100);
+      const pLightAll = Math.round((sumLight / sumStagesAll) * 100);
+      const pAwakeAll = Math.round((sumAwake / sumStagesAll) * 100);
+
+      // RHR & stability
+      const rhrAll = allRecords.filter((r) => r.restingHr != null);
+      const avgRhrAll = rhrAll.length
+        ? Math.round(rhrAll.reduce((s, r) => s + Number(r.restingHr), 0) / rhrAll.length)
+        : null;
+      const rhrShort = rhrAll.filter((r) => Number(r.totalMinutes || 0) < 360);
+      const rhrGood = rhrAll.filter((r) => Number(r.totalMinutes || 0) >= 420);
+      let rhrInsight = avgRhrAll != null ? `RHR trung bình toàn chuỗi: ${avgRhrAll} bpm.` : 'Chưa đủ dữ liệu nhịp tim nghỉ.';
+      if (rec.restingHr != null && avgRhrAll != null) {
+        const diffRhr = Number(rec.restingHr) - avgRhrAll;
+        rhrInsight +=
+          diffRhr >= 3
+            ? ` Đêm đang chọn cao hơn nền +${diffRhr} bpm (dấu hiệu cơ thể còn căng hoặc hồi phục chưa hết).`
+            : diffRhr <= -2
+              ? ` Đêm đang chọn thấp hơn nền ${diffRhr} bpm (hệ thần kinh phó giao cảm hồi phục tốt).`
+              : ` Đêm đang chọn (${rec.restingHr} bpm) bám sát nền ổn định.`;
+      }
+      if (rhrShort.length >= 2 && rhrGood.length >= 2) {
+        const mShort = Math.round(rhrShort.reduce((s, r) => s + Number(r.restingHr), 0) / rhrShort.length);
+        const mGood = Math.round(rhrGood.reduce((s, r) => s + Number(r.restingHr), 0) / rhrGood.length);
+        if (mShort > mGood) {
+          rhrInsight += ` Các đêm ngủ <6h có RHR TB ${mShort} bpm so với ${mGood} bpm ở đêm ngủ đủ.`;
+        }
+      }
+
+      // Bedtime regularity
+      const bedOffsets = allRecords
+        .map((r) => ({ date: r.date, start: r.sleepStart, off: parseBedtimeOffset(r.sleepStart) }))
+        .filter((x) => x.off !== null);
+      let regInsight = 'Chưa đủ dữ liệu giờ đi ngủ để đo độ đều.';
+      let bedSpread = 0;
+      if (bedOffsets.length >= 2) {
+        const earliest = bedOffsets.reduce((a, b) => (b.off < a.off ? b : a));
+        const latestBed = bedOffsets.reduce((a, b) => (b.off > a.off ? b : a));
+        bedSpread = latestBed.off - earliest.off;
+        const regLabel =
+          bedSpread <= 60
+            ? 'nhịp sinh học rất đều'
+            : bedSpread <= 120
+              ? 'dao động vừa phải'
+              : 'lệch pha khá lớn (social jetlag)';
+        regInsight = `Giờ lên giường sớm nhất ${earliest.start} (${fmtShortDate(earliest.date)}), muộn nhất ${latestBed.start} (${fmtShortDate(latestBed.date)}) — biên độ lệch ${fmtDuration(bedSpread)} (${regLabel}).`;
+      }
+
+      // 6. Actionable Advice (3–4 concise items)
+      const advice = [];
+      if (isLate || (bedOff !== null && bedOff > 6.5 * 60)) {
+        const targetClock = fmtOffsetClock(bedOff - 40);
+        advice.push(
+          `<strong>Tối nay:</strong> Kéo giờ lên giường sớm hơn ~35–45 phút (mục tiêu quanh <strong>${targetClock}</strong>) để giảm lệch nhịp sinh học.`
+        );
+      } else if (isDebt && debtAbs >= 90) {
+        advice.push(
+          `<strong>Tối nay:</strong> Ưu tiên ngủ sớm thêm 30–45 phút để trả dần khoản nợ ngủ ${fmtDuration(debtAbs)} trong 7 ngày qua.`
+        );
+      } else {
+        advice.push(
+          `<strong>Tối nay:</strong> Giữ nguyên khung giờ lên giường quanh <strong>${rec.sleepStart || '23:00'}</strong> để khóa nhịp sinh học ổn định.`
+        );
+      }
+
+      if (awakeMin >= 20 || restRatio < 32) {
+        advice.push(
+          '<strong>Cữ tối:</strong> Dừng caffeine trước giờ ngủ tối thiểu 8 tiếng, tắt màn hình sáng 45 phút trước khi nằm và giữ phòng mát, tối.'
+        );
+      } else {
+        advice.push(
+          '<strong>Giữ chất lượng ngủ sâu:</strong> Duy trì thói quen hạ nhiệt 20–30 phút trước khi ngủ (đọc sách, thở chậm 4-7-8) và tránh ăn no sát giờ nằm.'
+        );
+      }
+
+      if (totalMin < 360 || (rec.restingHr != null && avgRhrAll != null && Number(rec.restingHr) - avgRhrAll >= 3)) {
+        advice.push(
+          '<strong>Nhịp vận động hôm nay:</strong> Tránh tập cường độ cao sát tối; ưu tiên đi bộ nhẹ hoặc giãn cơ để RHR hạ nhanh vào đêm nay.'
+        );
+      } else if (bedSpread > 120) {
+        advice.push(
+          '<strong>Ổn định đồng hồ sinh học:</strong> Cố định giờ thức dậy chênh lệch không quá 45 phút kể cả cuối tuần để giảm mệt mỏi ban ngày.'
+        );
+      }
+
+      box.innerHTML = `
+        <div class="coach-header">
+          <div>
+            <h2 class="section-title">Expert Sleep Coach</h2>
+            <div class="section-sub">Nhận xét tức thì cho đêm ${rec.date} &amp; phân tích ${nAll} đêm dữ liệu thật</div>
+          </div>
+          <span class="tag ${verdictClass}">${verdictLabel}</span>
+        </div>
+
+        <div class="coach-verdict-box">
+          <div class="coach-verdict-text">${verdictSummary}</div>
+        </div>
+
+        <div class="coach-tri">
+          <div class="coach-metric">
+            <div class="coach-metric-label">Sleep Debt (7 ngày)</div>
+            <div class="coach-metric-val ${isDebt ? 'alert' : 'gold'}">${debtValText}</div>
+            <div class="coach-metric-sub">${debtSubText}</div>
+          </div>
+          <div class="coach-metric">
+            <div class="coach-metric-label">REM + Deep Ratio</div>
+            <div class="coach-metric-val ${restRatio >= 40 ? 'gold' : ''}">${restRatio}% <span style="font-size:12px;font-weight:400;color:var(--text-muted)">(${deepMin + remMin}m)</span></div>
+            <div class="coach-metric-sub">${restNote}</div>
+          </div>
+          <div class="coach-metric">
+            <div class="coach-metric-label">Midpoint / Giờ đi ngủ</div>
+            <div class="coach-metric-val ${isLate ? 'alert' : ''}">${midClock}</div>
+            <div class="coach-metric-sub">${bedNote}</div>
+          </div>
+        </div>
+
+        <div class="pillars-grid">
+          <div class="pillar-box">
+            <div class="pillar-title">1. Thời lượng &amp; Nợ ngủ</div>
+            <div class="pillar-body">Trung bình đạt <strong>${fmtDuration(avgAllMins)}</strong>/đêm; có <strong>${shortNights}/${nAll}</strong> đêm ngủ ngắn (&lt;6h). ${shortNights > 0 ? 'Giảm dần các đêm dưới 6 giờ sẽ kéo Sleep Score tăng rõ rệt nhất.' : 'Không có đêm nào dưới 6 giờ — nền thời lượng rất tốt.'}</div>
+          </div>
+          <div class="pillar-box">
+            <div class="pillar-title">2. Cấu trúc giai đoạn</div>
+            <div class="pillar-body">Trung bình <strong>Deep ${pDeepAll}%</strong> (hồi phục cơ bắp), <strong>REM ${pRemAll}%</strong> (trí nhớ &amp; cảm xúc), <strong>Light ${pLightAll}%</strong> (nền giấc ngủ), <strong>Awake ${pAwakeAll}%</strong> (tỉnh giấc ngắn).</div>
+          </div>
+          <div class="pillar-box">
+            <div class="pillar-title">3. Nhịp tim nghỉ (RHR) &amp; Ổn định</div>
+            <div class="pillar-body">${rhrInsight}</div>
+          </div>
+          <div class="pillar-box">
+            <div class="pillar-title">4. Độ đều giờ ngủ</div>
+            <div class="pillar-body">${regInsight}</div>
+          </div>
+        </div>
+
+        <div class="coach-advice">
+          <div class="coach-advice-title">Khuyến nghị hành động</div>
+          <ul class="coach-advice-list">
+            ${advice.slice(0, 4).map((item) => `<li>${item}</li>`).join('')}
+          </ul>
+          <p class="coach-disclaimer">Lưu ý: Đây là phân tích tham khảo tự động từ dữ liệu đồng hồ Garmin, không thay thế tư vấn y tế chuyên môn nếu tình trạng mất ngủ kéo dài hoặc có triệu chứng bất thường.</p>
+        </div>
+      `;
     }
 
     function renderKPIs() {
@@ -1587,6 +1978,7 @@
       selectedDate = dateStr;
       renderHero();
       renderStages();
+      renderCoach();
       renderTrendChart();
       renderLog();
       if (scrollToHero) {
@@ -1658,6 +2050,7 @@
       bindControls();
       renderHero();
       renderStages();
+      renderCoach();
       renderKPIs();
       renderTrendChart();
       renderLog();
