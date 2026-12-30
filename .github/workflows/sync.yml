@@ -1,9 +1,9 @@
 name: Sync Garmin Sleep (OYASUMI TRACKLOG)
 
 on:
-  schedule:
-    # Chạy mỗi ngày lúc 07:30 GMT+7 (00:30 UTC)
-    - cron: '30 0 * * *'
+  # Đã tắt lịch tự động trên GitHub Actions (chạy local bằng macOS launchd lúc 08:30 hằng ngày để tránh Garmin HTTP 429)
+  # schedule:
+  #   - cron: '30 0 * * *'
   workflow_dispatch:
     inputs:
       days:
