@@ -16,6 +16,7 @@ var OYASUMI_RAW_CONFIG = {
   SPREADSHEET_ID: '1MGFj0ZvUCmj7nCsrJ5jMmn6I5IeKVp83-3F1Ikg--hk',
   TARGET_SHEET_NAME: 'RAW_DATA',
   TIMEZONE: 'Asia/Ho_Chi_Minh',
+  CALENDAR_EVENT_TITLE: 'Oyasumi Bedtime',
   HEADERS: [
     'date',
     'sleepScore',
@@ -115,6 +116,13 @@ function doPost(e) {
     }
 
     const payload = JSON.parse(e.postData.contents);
+
+    // Action 1: Tạo / cập nhật sự kiện nhắc giờ ngủ trên Google Calendar
+    if (payload.action === 'sync_bedtime_reminder') {
+      return oyasumiSyncBedtimeReminder_(payload);
+    }
+
+    // Action 2 (mặc định): Đồng bộ dữ liệu giấc ngủ vào tab RAW_DATA
     const requestedSheet = payload.sheetName
       ? String(payload.sheetName).trim()
       : cfg.TARGET_SHEET_NAME;
@@ -238,6 +246,97 @@ function doPost(e) {
       // Ignore if lock was not acquired
     }
   }
+}
+
+function oyasumiSyncBedtimeReminder_(payload) {
+  const cfg = OYASUMI_RAW_CONFIG;
+  const cal = CalendarApp.getDefaultCalendar();
+  const title = payload.title ? String(payload.title).trim() : cfg.CALENDAR_EVENT_TITLE;
+  const reminderMinutes =
+    payload.reminderMinutes !== undefined && !isNaN(Number(payload.reminderMinutes))
+      ? Math.max(0, Number(payload.reminderMinutes))
+      : 30;
+  const durationMinutes =
+    payload.durationMinutes !== undefined && !isNaN(Number(payload.durationMinutes))
+      ? Math.max(15, Number(payload.durationMinutes))
+      : 30;
+
+  let startTime = null;
+  let endTime = null;
+
+  if (payload.startIso) {
+    startTime = new Date(payload.startIso);
+  } else if (payload.date && payload.bedtime) {
+    const dateStr = oyasumiNormalizeDate_(payload.date);
+    const timeStr = oyasumiNormalizeTime_(payload.bedtime);
+    if (dateStr && timeStr) {
+      startTime = new Date(`${dateStr}T${timeStr}:00+07:00`);
+    }
+  }
+
+  if (!startTime || isNaN(startTime.getTime())) {
+    return oyasumiJsonResponse_({
+      status: 'error',
+      action: 'sync_bedtime_reminder',
+      message: 'Thiếu hoặc sai định dạng thời gian (cần startIso hoặc date + bedtime HH:MM).',
+    });
+  }
+
+  if (payload.endIso) {
+    endTime = new Date(payload.endIso);
+  }
+  if (!endTime || isNaN(endTime.getTime()) || endTime <= startTime) {
+    endTime = new Date(startTime.getTime() + durationMinutes * 60 * 1000);
+  }
+
+  const descriptionParts = [];
+  if (payload.description) {
+    descriptionParts.push(String(payload.description).trim());
+  } else {
+    if (payload.bedtime) descriptionParts.push(`Recommended Bedtime: ${oyasumiNormalizeTime_(payload.bedtime)}`);
+    if (payload.waketime) descriptionParts.push(`Recommended Wake: ${oyasumiNormalizeTime_(payload.waketime)}`);
+    if (payload.cycles) descriptionParts.push(`Target: ${payload.cycles} cycles (90m each)`);
+    if (payload.sleepDebt) descriptionParts.push(`7D Sleep Debt: ${payload.sleepDebt}`);
+    descriptionParts.push('Auto-synced by OYASUMI TRACKLOG');
+  }
+  const description = descriptionParts.join('\n');
+
+  // Tìm sự kiện "Oyasumi Bedtime" đã tồn tại trong ±12 giờ quanh startTime để cập nhật (không tạo trùng)
+  const searchStart = new Date(startTime.getTime() - 12 * 60 * 60 * 1000);
+  const searchEnd = new Date(startTime.getTime() + 12 * 60 * 60 * 1000);
+  const existingEvents = cal.getEvents(searchStart, searchEnd).filter((ev) => ev.getTitle() === title);
+
+  let event;
+  let mode = 'created';
+
+  if (existingEvents.length > 0) {
+    event = existingEvents[0];
+    event.setTime(startTime, endTime);
+    event.setDescription(description);
+    event.removeAllReminders();
+    if (reminderMinutes > 0) event.addPopupReminder(reminderMinutes);
+    // Xóa các bản trùng nếu có
+    for (let i = 1; i < existingEvents.length; i++) {
+      existingEvents[i].deleteEvent();
+    }
+    mode = 'updated';
+  } else {
+    event = cal.createEvent(title, startTime, endTime, { description: description });
+    event.removeAllReminders();
+    if (reminderMinutes > 0) event.addPopupReminder(reminderMinutes);
+  }
+
+  return oyasumiJsonResponse_({
+    status: 'ok',
+    action: 'sync_bedtime_reminder',
+    mode: mode,
+    eventId: event.getId(),
+    title: title,
+    startTime: Utilities.formatDate(startTime, cfg.TIMEZONE, "yyyy-MM-dd'T'HH:mm:ssXXX"),
+    endTime: Utilities.formatDate(endTime, cfg.TIMEZONE, "yyyy-MM-dd'T'HH:mm:ssXXX"),
+    reminderMinutes: reminderMinutes,
+    message: `Đã ${mode === 'updated' ? 'cập nhật' : 'tạo mới'} sự kiện "${title}".`,
+  });
 }
 
 function oyasumiGetRawDataSheet_() {

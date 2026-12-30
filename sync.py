@@ -620,6 +620,82 @@ def push_to_apps_script(url: str, records: list[dict[str, Any]]) -> None:
     )
 
 
+def push_bedtime_reminder_to_apps_script(url: str, records: list[dict[str, Any]]) -> None:
+    """
+    Gửi POST `{action: "sync_bedtime_reminder", ...}` lên Google Apps Script
+    để tự động tạo/cập nhật sự kiện `Oyasumi Bedtime` trên Google Calendar.
+    """
+    if not url or not records:
+        return
+
+    plan = compute_bedtime_plan(records)
+    if not plan:
+        return
+
+    try:
+        import requests
+    except ImportError:
+        print("[WARN] Chưa cài thư viện `requests`, bỏ qua bước nhắc lịch Google Calendar.")
+        return
+
+    now = get_vietnam_now()
+    bh, bm = map(int, plan["bedtime"].split(":"))
+    target_date = now.date() + timedelta(days=1) if bh < 12 else now.date()
+    start_dt = datetime(target_date.year, target_date.month, target_date.day, bh, bm, tzinfo=get_tz())
+
+    debt_m = plan["debtMinutes"]
+    debt_str = (
+        f"-{abs(debt_m) // 60}h {abs(debt_m) % 60:02d}m"
+        if debt_m < 0
+        else f"+{debt_m // 60}h {debt_m % 60:02d}m"
+    )
+    ns = plan["noSleepDays"]
+    sleep_debt_label = f"{debt_str} ({ns} No Sleep)" if ns > 0 else debt_str
+
+    payload = {
+        "action": "sync_bedtime_reminder",
+        "title": "Oyasumi Bedtime",
+        "startIso": start_dt.isoformat(),
+        "bedtime": plan["bedtime"],
+        "waketime": plan["waketime"],
+        "cycles": plan["cycles"],
+        "debtMinutes": debt_m,
+        "noSleepDays": ns,
+        "sleepDebt": sleep_debt_label,
+        "reminderMinutes": 30,
+        "durationMinutes": 30,
+    }
+
+    print(
+        f"[INFO] Đang đồng bộ lịch nhắc ngủ `Oyasumi Bedtime` ({plan['bedtime']} → {plan['waketime']}, "
+        f"{plan['cycles']} cycles)..."
+    )
+    try:
+        response = requests.post(url, json=payload, timeout=30, allow_redirects=True)
+    except requests.RequestException as exc:
+        print(f"[WARN] Không gửi được sync_bedtime_reminder ({type(exc).__name__}).")
+        return
+
+    if response.status_code < 200 or response.status_code >= 300:
+        print(f"[WARN] sync_bedtime_reminder trả về HTTP {response.status_code}.")
+        return
+
+    try:
+        body = response.json()
+    except ValueError:
+        print("[WARN] sync_bedtime_reminder không trả về JSON hợp lệ.")
+        return
+
+    if body.get("status") != "ok":
+        print(f"[WARN] sync_bedtime_reminder báo lỗi: {body.get('message', 'Không rõ nguyên nhân')}")
+        return
+
+    print(
+        f"[OK] Calendar `Oyasumi Bedtime`: mode={body.get('mode')}, "
+        f"start={body.get('startTime')}, reminder={body.get('reminderMinutes')}m"
+    )
+
+
 def parse_args() -> argparse.Namespace:
     env_days = os.environ.get("SYNC_DAYS", str(DEFAULT_SYNC_DAYS)).strip()
     try:
@@ -728,6 +804,8 @@ def main() -> None:
                 time.sleep(1.0)
 
         dates = sorted(r["date"] for r in existing if r.get("date"))
+        if apps_script_url and existing:
+            push_bedtime_reminder_to_apps_script(apps_script_url, existing)
         print(
             f"\n[DONE] Hoàn tất {start_d} → {end_d}: kéo được {total_new_fetched} bản ghi trong đợt chạy, "
             f"tổng trong {args.output} = {len(dates)} ngày "
@@ -743,11 +821,13 @@ def main() -> None:
         print(f"[INFO] Bắt đầu kéo dữ liệu Garmin {days} ngày gần nhất (múi giờ {TZ_NAME})...")
         fetched = fetch_garmin_records(days)
 
+    existing = load_existing_records(args.output)
     if not fetched:
         print("[WARN] Không có bản ghi giấc ngủ mới nào để cập nhật.")
+        if not args.demo and apps_script_url and existing:
+            push_bedtime_reminder_to_apps_script(apps_script_url, existing)
         return
 
-    existing = load_existing_records(args.output)
     merged = merge_records(existing, fetched)
     save_sleep_json(args.output, merged, is_demo=args.demo)
 
@@ -757,6 +837,7 @@ def main() -> None:
 
     if apps_script_url:
         push_to_apps_script(apps_script_url, fetched)
+        push_bedtime_reminder_to_apps_script(apps_script_url, merged)
     else:
         print("[INFO] Chưa cấu hình `APPS_SCRIPT_URL`, bỏ qua bước đồng bộ Google Sheet.")
 
