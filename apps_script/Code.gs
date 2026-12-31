@@ -17,6 +17,7 @@ var OYASUMI_RAW_CONFIG = {
   TARGET_SHEET_NAME: 'RAW_DATA',
   TIMEZONE: 'Asia/Ho_Chi_Minh',
   CALENDAR_EVENT_TITLE: 'Oyasumi Bedtime',
+  DEFAULT_REMINDER_TIME: '21:00',
   HEADERS: [
     'date',
     'sleepScore',
@@ -248,14 +249,28 @@ function doPost(e) {
   }
 }
 
+function oyasumiComputeReminderMinutes_(startTime, reminderTimeStr) {
+  const cfg = OYASUMI_RAW_CONFIG;
+  const hhmm = oyasumiNormalizeTime_(reminderTimeStr || cfg.DEFAULT_REMINDER_TIME) || '21:00';
+  const startDateStr = Utilities.formatDate(startTime, cfg.TIMEZONE, 'yyyy-MM-dd');
+  const startHour = Number(Utilities.formatDate(startTime, cfg.TIMEZONE, 'H'));
+  let reminderDate = new Date(`${startDateStr}T${hhmm}:00+07:00`);
+  if (isNaN(reminderDate.getTime())) {
+    reminderDate = new Date(`${startDateStr}T21:00:00+07:00`);
+  }
+  if (startHour < 12) {
+    reminderDate = new Date(reminderDate.getTime() - 24 * 60 * 60 * 1000);
+  }
+  return Math.max(0, Math.round((startTime.getTime() - reminderDate.getTime()) / 60000));
+}
+
 function oyasumiSyncBedtimeReminder_(payload) {
   const cfg = OYASUMI_RAW_CONFIG;
   const cal = CalendarApp.getDefaultCalendar();
   const title = payload.title ? String(payload.title).trim() : cfg.CALENDAR_EVENT_TITLE;
-  const reminderMinutes =
-    payload.reminderMinutes !== undefined && !isNaN(Number(payload.reminderMinutes))
-      ? Math.max(0, Number(payload.reminderMinutes))
-      : 30;
+  const reminderTime = payload.reminderTime
+    ? oyasumiNormalizeTime_(payload.reminderTime)
+    : cfg.DEFAULT_REMINDER_TIME;
   const durationMinutes =
     payload.durationMinutes !== undefined && !isNaN(Number(payload.durationMinutes))
       ? Math.max(15, Number(payload.durationMinutes))
@@ -282,6 +297,11 @@ function oyasumiSyncBedtimeReminder_(payload) {
     });
   }
 
+  const reminderMinutes =
+    payload.reminderMinutes !== undefined && !isNaN(Number(payload.reminderMinutes))
+      ? Math.max(0, Number(payload.reminderMinutes))
+      : oyasumiComputeReminderMinutes_(startTime, reminderTime);
+
   if (payload.endIso) {
     endTime = new Date(payload.endIso);
   }
@@ -297,6 +317,7 @@ function oyasumiSyncBedtimeReminder_(payload) {
     if (payload.waketime) descriptionParts.push(`Recommended Wake: ${oyasumiNormalizeTime_(payload.waketime)}`);
     if (payload.cycles) descriptionParts.push(`Target: ${payload.cycles} cycles (90m each)`);
     if (payload.sleepDebt) descriptionParts.push(`7D Sleep Debt: ${payload.sleepDebt}`);
+    descriptionParts.push(`Daily Reminder: ${reminderTime} (${cfg.TIMEZONE})`);
     descriptionParts.push('Auto-synced by OYASUMI TRACKLOG');
   }
   const description = descriptionParts.join('\n');
@@ -314,7 +335,7 @@ function oyasumiSyncBedtimeReminder_(payload) {
     event.setTime(startTime, endTime);
     event.setDescription(description);
     event.removeAllReminders();
-    if (reminderMinutes > 0) event.addPopupReminder(reminderMinutes);
+    event.addPopupReminder(reminderMinutes);
     // Xóa các bản trùng nếu có
     for (let i = 1; i < existingEvents.length; i++) {
       existingEvents[i].deleteEvent();
@@ -323,7 +344,7 @@ function oyasumiSyncBedtimeReminder_(payload) {
   } else {
     event = cal.createEvent(title, startTime, endTime, { description: description });
     event.removeAllReminders();
-    if (reminderMinutes > 0) event.addPopupReminder(reminderMinutes);
+    event.addPopupReminder(reminderMinutes);
   }
 
   return oyasumiJsonResponse_({
@@ -334,6 +355,7 @@ function oyasumiSyncBedtimeReminder_(payload) {
     title: title,
     startTime: Utilities.formatDate(startTime, cfg.TIMEZONE, "yyyy-MM-dd'T'HH:mm:ssXXX"),
     endTime: Utilities.formatDate(endTime, cfg.TIMEZONE, "yyyy-MM-dd'T'HH:mm:ssXXX"),
+    reminderTime: reminderTime,
     reminderMinutes: reminderMinutes,
     message: `Đã ${mode === 'updated' ? 'cập nhật' : 'tạo mới'} sự kiện "${title}".`,
   });

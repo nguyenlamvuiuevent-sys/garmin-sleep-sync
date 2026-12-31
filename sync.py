@@ -643,6 +643,13 @@ def push_bedtime_reminder_to_apps_script(url: str, records: list[dict[str, Any]]
     target_date = now.date() + timedelta(days=1) if bh < 12 else now.date()
     start_dt = datetime(target_date.year, target_date.month, target_date.day, bh, bm, tzinfo=get_tz())
 
+    # Daily reminder fixed at 21:00 (Asia/Ho_Chi_Minh) on the evening of bedtime
+    reminder_date = target_date - timedelta(days=1) if bh < 12 else target_date
+    reminder_dt = datetime(
+        reminder_date.year, reminder_date.month, reminder_date.day, 21, 0, tzinfo=get_tz()
+    )
+    reminder_minutes = max(0, int(round((start_dt - reminder_dt).total_seconds() / 60)))
+
     debt_m = plan["debtMinutes"]
     debt_str = (
         f"-{abs(debt_m) // 60}h {abs(debt_m) % 60:02d}m"
@@ -662,13 +669,14 @@ def push_bedtime_reminder_to_apps_script(url: str, records: list[dict[str, Any]]
         "debtMinutes": debt_m,
         "noSleepDays": ns,
         "sleepDebt": sleep_debt_label,
-        "reminderMinutes": 30,
+        "reminderTime": "21:00",
+        "reminderMinutes": reminder_minutes,
         "durationMinutes": 30,
     }
 
     print(
         f"[INFO] Đang đồng bộ lịch nhắc ngủ `Oyasumi Bedtime` ({plan['bedtime']} → {plan['waketime']}, "
-        f"{plan['cycles']} cycles)..."
+        f"{plan['cycles']} cycles, reminder at 21:00 GMT+7 / {reminder_minutes}m before)..."
     )
     try:
         response = requests.post(url, json=payload, timeout=30, allow_redirects=True)
