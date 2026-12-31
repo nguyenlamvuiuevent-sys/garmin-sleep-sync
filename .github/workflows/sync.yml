@@ -1,9 +1,9 @@
 name: Sync Garmin Sleep (OYASUMI TRACKLOG)
 
 on:
-  # Đã tắt lịch tự động trên GitHub Actions (chạy local bằng macOS launchd lúc 08:30 hằng ngày để tránh Garmin HTTP 429)
-  # schedule:
-  #   - cron: '30 0 * * *'
+  schedule:
+    - cron: '0 1 * * *'    # 01:00 UTC (08:00 Asia/Ho_Chi_Minh)
+    - cron: '30 5 * * *'   # 05:30 UTC (12:30 Asia/Ho_Chi_Minh)
   workflow_dispatch:
     inputs:
       days:
@@ -14,6 +14,10 @@ on:
 
 permissions:
   contents: write
+
+concurrency:
+  group: garmin-sleep-sync
+  cancel-in-progress: false
 
 jobs:
   sync-sleep:
@@ -41,13 +45,13 @@ jobs:
           APPS_SCRIPT_URL: ${{ secrets.APPS_SCRIPT_URL || 'https://script.google.com/macros/s/AKfycbyhNgR946JHnxEmDCjEk3uOzQd-lvnScVkTXmhtHSQCEEtBVQA4SlzCjkbitxbJKPq3/exec' }}
         run: python sync.py --days ${{ inputs.days || 7 }}
 
-      - name: Commit and push updated sleep.json
+      - name: Commit and push updated data files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/sleep.json
+          git add data/
           if git diff --cached --quiet; then
-            echo "Không có thay đổi mới trong data/sleep.json."
+            echo "No changes in data/."
           else
             git commit -m "chore(sync): update sleep data ($(TZ=Asia/Ho_Chi_Minh date +%Y-%m-%d))"
             git push
