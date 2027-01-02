@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02T09:00:25+07:00",
+  "updatedAt": "2027-01-02T13:00:19+07:00",
   "timezone": "Asia/Ho_Chi_Minh",
   "sheetName": "RAW_DATA",
   "source": "garmin",
@@ -18,8 +18,23 @@
     "sleepEnd",
     "note"
   ],
-  "count": 59,
+  "count": 60,
   "records": [
+    {
+      "date": "2027-01-02",
+      "sleepScore": 71,
+      "totalMinutes": 399,
+      "deepMinutes": 98,
+      "lightMinutes": 272,
+      "remMinutes": 29,
+      "awakeMinutes": 32,
+      "avgHr": 51,
+      "restingHr": 48,
+      "avgSpo2": null,
+      "sleepStart": "03:39",
+      "sleepEnd": "10:50",
+      "note": ""
+    },
     {
       "date": "2027-01-01",
       "sleepScore": 74,
